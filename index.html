@@ -698,8 +698,13 @@ input::placeholder{text-overflow:ellipsis}
     <div class="rowb"><button class="pri" id="dlGo">Vista previa</button></div><p class="hint">Antes de descargar, compartir o imprimir verás el documento completo.</p></div>
 </section>
 <!-- COPIAS DE SEGURIDAD -->
+<section class="view" id="v-cuenta" aria-label="Cuenta y sincronización" hidden>
+  <button class="back" data-back="1"></button>
+  <div id="acBox"></div>
+</section>
 <section class="view" id="v-copias" aria-label="Copias de seguridad" hidden>
   <button class="back" data-back="1"></button>
+  <div class="card" id="rescueCard" hidden><div class="ch"><h2>Copia de rescate</h2></div><p class="line m" style="margin-top:0">ADS 360 no pudo leer tus registros al abrirse y guardó una copia intacta de lo que había. Descárgala e impórtala con «Importar copia».</p><div class="rowb"><button class="pri" id="rescueDl">Descargar copia de rescate</button></div></div>
   <div class="card"><div class="ch"><h2>Copias de seguridad</h2></div>
     <p class="line m" style="margin-top:0">Exporta una copia cada semana y siempre antes de cambiar de móvil o de navegador. Admite copias de versiones anteriores de ADS 360.</p>
     <label class="chk2"><input type="checkbox" id="cPhotos"> Incluir las fotos de los tickets (archivo más grande)</label>
@@ -919,9 +924,10 @@ var MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','sep
 var DIAS=['L','M','X','J','V','S','D'];
 var H=3600000,MIN=60000;
 var FIN_IN={salario:'Salario',dietas:'Dietas',extras:'Horas extraordinarias',complementos:'Complementos',otrosin:'Otros ingresos'};
-var FIN_OUT={alimentacion:'Alimentación',transporte:'Transporte',cafe:'Café',aparcamiento:'Aparcamiento',alojamiento:'Alojamiento',multa:'Multas confirmadas',otrosout:'Otros gastos'};
+var FIN_OUT={alimentacion:'Alimentación',transporte:'Transporte',cafe:'Café',aparcamiento:'Aparcamiento',alojamiento:'Alojamiento',multa:'Multas confirmadas',otrosout:'Otros gastos',vivienda:'Vivienda',combpers:'Combustible personal',moto:'Gastos de moto'};
 var FREE={descanso:'Descanso',libre:'Día libre',vacaciones:'Vacaciones'};
 var IC={
+ cloud:'<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.6A6 6 0 0 0 6.2 9.3 4.6 4.6 0 0 0 7 18.5z"/><path d="M12 11.5v5M9.8 14.3l2.2 2.2 2.2-2.2"/>',
  cond:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M3.4 10.6c3.2.9 5.6 1.2 6.5 1.2M20.6 10.6c-3.2.9-5.6 1.2-6.5 1.2M12 14.2V21"/>',
  otros:'<path d="M4.5 19.5l9-9M19.5 19.5l-9-9"/><path d="M12.5 6.5l3-3 3 3-3 3zM11.5 6.5l-3-3-3 3 3 3z"/>',
  disp:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M5 19 19 5"/>',
@@ -1047,14 +1053,14 @@ function clean(o){
     out.fin.push({id:String(f.id||uid()).slice(0,40),d:f.d,kind:f.kind,cat:f.cat,amt:a,note:String(f.note||'').slice(0,120)})});
   cleanPro(o,out);out.bad=bad;return out;
 }
-function load(k){if(!canStore)return emptyData();try{var r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;return o}}}catch(e){}return emptyData()}
+var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;return o}}}catch(e){}if(r){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
 var REAL=load(KEY),SIM=load(SIMKEY),MODE='real',S=REAL;
 if(canStore){try{var c0=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c0&&typeof c0==='object')Object.keys(CFG).forEach(function(k){if(c0[k]!==undefined&&typeof c0[k]===typeof CFG[k]||(k==='budget'||k==='saveGoal')&&(c0[k]===null||typeof c0[k]==='number'))CFG[k]=c0[k]})}catch(e){}
   try{var u0=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u0&&!localStorage.getItem(CFGKEY)){['theme','smetric','smode'].forEach(function(k){if(typeof u0[k]==='string')CFG[k]=u0[k]})}}catch(e){}}
 if(!Array.isArray(CFG.th))CFG.th=[60,30,15,10,5];
 var AC={};try{AC=JSON.parse(localStorage.getItem(ACKEY)||'{}')||{}}catch(e){AC={}}
-function save(){if(!canStore)return;try{localStorage.setItem(MODE==='sim'?SIMKEY:KEY,JSON.stringify(S))}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}}
-function saveCfg(){if(!canStore)return;try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}}
+function save(){if(!canStore)return;try{localStorage.setItem(MODE==='sim'?SIMKEY:KEY,JSON.stringify(S))}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+function saveCfg(){if(!canStore)return;try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
 function saveAc(){if(!canStore)return;try{localStorage.setItem(ACKEY,JSON.stringify(AC))}catch(e){}}
 var persisted=null;
 if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){persisted=p},function(){})}
@@ -1430,7 +1436,7 @@ function render(){
   var navTab=SUB.indexOf(UI.tab)>=0?'mas':UI.tab;
   document.querySelectorAll('#tabs button').forEach(function(b){if(b.dataset.tab===navTab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   var f={partes:renderPartes,historial:renderHistorial,vehiculos:renderVehiculos,infracciones:renderInfracciones,perfil:renderPerfil,descargas:renderDescargas,copias:renderAjustes,inicio:renderInicio,jornada:renderJornada,calendario:renderHist,finanzas:renderFinPro,mas:function(){},estadisticas:renderStats,ia:function(){},academia:renderAcad,ajustes:renderAjustes}[UI.tab];if(f)f();
-  tick();checkAlerts();
+  tick();checkAlerts();try{if(window.ADS360_afterRender)window.ADS360_afterRender()}catch(e){}
 }
 function dayJ(dk){return M.A.filter(function(r){return r.J.sd===dk})}
 
@@ -1440,7 +1446,7 @@ function renderInicio(){
   var L=live(),now=M.now,w=wall(Date.now());
   var gastHoy=S.fin.filter(function(f){return f.d===w.d&&f.kind==='out'}).reduce(function(s,f){return s+f.amt},0);
   // Héroe
-  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>Hola, '+esc(CFG.name||'conductor')+'.</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
+  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><button type="button" id="syncChip" class="synchip" data-menu="cuenta" hidden></button><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>Hola, '+esc(CFG.name||'conductor')+'.</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
     '<div class="clockbig" id="heroClock">'+w.t+'</div><div class="motto">Hora peninsular española · UTC+'+w.o+(w.o===2?' (verano)':' (invierno)')+'</div>';
   if(!L){
     h+=truck()+'<div class="motto" style="text-align:center">Cada kilómetro cuenta.</div><button type="button" class="go" data-start="1">INICIAR JORNADA</button>';
@@ -1693,6 +1699,12 @@ document.querySelectorAll('.sheet').forEach(function(s){s.addEventListener('clic
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.sheet.on').forEach(function(s){closeS(s.id)})});
 function snap(){return JSON.stringify(S)}
 function restore(t){var o=JSON.parse(t);if(MODE==='sim')SIM=o;else REAL=o;S=o;save();render()}
+window.ADS360_core={getReal:function(){return REAL},
+  setReal:function(d){var c=clean(d);if(!c)return false;delete c.bad;REAL=c;if(MODE!=='sim')S=c;try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
+  getCfg:function(){return CFG},
+  setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});saveCfg();render()},
+  reset:function(){REAL=emptyData();if(MODE!=='sim')S=REAL;try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
+  confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
 $('cOk').onclick=function(){closeS('sC');var f=cFn;cFn=null;if(f)f()};
@@ -2245,8 +2257,8 @@ function cleanPro(o,out){
   function dt(v){return/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v||'')?v:''}
   out.fuel=[];(Array.isArray(o.fuel)?o.fuel:[]).forEach(function(f){if(!f||!reD.test(f.d))return;out.fuel.push({id:s(f.id||uid(),40),d:f.d,t:reT.test(f.t||'')?f.t:'',driver:s(f.driver,60),truckNo:s(f.truckNo,20),plate:s(f.plate,20),km:num(f.km),gas:num(f.gas),ad:num(f.ad),full:!!f.full,base:s(f.base,40),card:s(f.card,30),place:s(f.place,80),photo:!!f.photo,obs:s(f.obs,200)})});
   out.trips=[];(Array.isArray(o.trips)?o.trips:[]).forEach(function(t){if(!t||!reD.test(t.d))return;out.trips.push({id:s(t.id||uid(),40),d:t.d,driver:s(t.driver,60),tractor:s(t.tractor,20),tr1:s(t.tr1,20),tr2:s(t.tr2,20),vc:t.vc==='V'||t.vc==='C'?t.vc:'',km0:num(t.km0),km1:num(t.km1),ld:dt(t.ld),ud:dt(t.ud),from:s(t.from,60),to:s(t.to,60),goods:s(t.goods,60),obs:s(t.obs,200)})});
-  out.nights=[];(Array.isArray(o.nights)?o.nights:[]).forEach(function(n){if(!n||!reD.test(n.d))return;out.nights.push({id:s(n.id||uid(),40),d:n.d,plate:s(n.plate,20),town:s(n.town,60),prov:s(n.prov,40),country:s(n.country||'España',40),spot:s(n.spot,80),kind:NKIND[n.kind]?n.kind:'pend',status:n.status==='conf'?'conf':'prev',obs:s(n.obs,200)})});
-  out.veh=[];(Array.isArray(o.veh)?o.veh:[]).forEach(function(v){if(!v||!v.plate)return;out.veh.push({id:s(v.id||uid(),40),plate:s(v.plate,20).toUpperCase(),kind:VKIND[v.kind]?v.kind:'tractora',num:s(v.num,20),model:s(v.model,60),notes:s(v.notes,200)})});
+  out.nights=[];(Array.isArray(o.nights)?o.nights:[]).forEach(function(n){if(!n||!reD.test(n.d))return;out.nights.push({id:s(n.id||uid(),40),d:n.d,plate:s(n.plate,20),town:s(n.town,60),prov:s(n.prov,40),country:s(n.country||'España',40),spot:s(n.spot,80),kind:{camion:1,casa:1,hotel:1,otro:1,pend:1}[n.kind]?n.kind:'pend',status:n.status==='conf'?'conf':'prev',obs:s(n.obs,200)})});
+  out.veh=[];(Array.isArray(o.veh)?o.veh:[]).forEach(function(v){if(!v||!v.plate)return;out.veh.push({id:s(v.id||uid(),40),plate:s(v.plate,20).toUpperCase(),kind:{tractora:1,remolque:1,rigido:1,otro:1}[v.kind]?v.kind:'tractora',num:s(v.num,20),model:s(v.model,60),notes:s(v.notes,200)})});
   out.comp={};if(o.comp&&typeof o.comp==='object')Object.keys(o.comp).forEach(function(k){if(o.comp[k])out.comp[String(k).slice(0,40)]=true});
 }
 function ensurePro(d){['fuel','trips','nights','veh'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});if(!d.comp||typeof d.comp!=='object')d.comp={};return d}
@@ -2818,9 +2830,9 @@ document.querySelectorAll('.sheet').forEach(function(s){var pan=s.querySelector(
 
 /* ---------- Navegación renovada ---------- */
 TABS=[['inicio','Inicio','home'],['jornada','Jornada','jor'],['partes','Partes','doc'],['finanzas','Finanzas','wallet'],['mas','Más','more']];
-SUB=['calendario','historial','ia','academia','infracciones','estadisticas','vehiculos','descargas','copias','ajustes','perfil'];
+SUB=['calendario','historial','ia','academia','infracciones','estadisticas','vehiculos','descargas','copias','ajustes','perfil','cuenta'];
 $('tabs').innerHTML=TABS.map(function(t){return'<button type="button" data-tab="'+t[0]+'"><span class="p">'+ic(t[2])+'</span>'+t[1]+'</button>'}).join('');
-$('menu').innerHTML=[['calendario','cal','Calendario','Días trabajados, descansos y vacaciones'],['historial','list','Historial','Jornadas, viajes, repostajes y noches'],['ia','ai','Asistente inteligente','Escribe o dicta y lo reparto'],['academia','acad','Academia','IA, tacógrafo, finanzas y más'],['ayuda','law','Normativa','Reglas que se aplican y límites'],['infracciones','warn','Infracciones','Estado, compensaciones e historial'],['estadisticas','chart','Estadísticas','Gráficos y comparativas'],['vehiculos','truck','Vehículos','Historial por matrícula'],['descargas','pdf','Centro de descargas','Empresa, personal o a medida'],['copias','save','Copias de seguridad','Exportar e importar tus datos'],['ajustes','set','Configuración','Avisos, apariencia y guardado'],['perfil','user','Perfil personal','Conductor, vehículo, firma y PIN'],['sim','sim','Simulador','Practica sin tocar tu historial']].map(function(x){return'<button type="button" data-menu="'+x[0]+'">'+ic(x[1])+'<b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
+$('menu').innerHTML=[['cuenta','cloud','Cuenta y sincronización','Tus datos en Android y iPhone'],['calendario','cal','Calendario','Días trabajados, descansos y vacaciones'],['historial','list','Historial','Jornadas, viajes, repostajes y noches'],['ia','ai','Asistente inteligente','Escribe o dicta y lo reparto'],['academia','acad','Academia','IA, tacógrafo, finanzas y más'],['ayuda','law','Normativa','Reglas que se aplican y límites'],['infracciones','warn','Infracciones','Estado, compensaciones e historial'],['estadisticas','chart','Estadísticas','Gráficos y comparativas'],['vehiculos','truck','Vehículos','Historial por matrícula'],['descargas','pdf','Centro de descargas','Empresa, personal o a medida'],['copias','save','Copias de seguridad','Exportar e importar tus datos'],['ajustes','set','Configuración','Avisos, apariencia y guardado'],['perfil','user','Perfil personal','Conductor, vehículo, firma y PIN'],['sim','sim','Simulador','Practica sin tocar tu historial']].map(function(x){return'<button type="button" data-menu="'+x[0]+'">'+ic(x[1])+'<b>'+x[2]+'</b><small>'+x[3]+'</small></button>'}).join('');
 document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('back')+' Más'});
 
 /* ---------- Finanzas protegidas ---------- */
@@ -2889,6 +2901,12 @@ function importPhotos(ph){if(!ph||typeof ph!=='object')return;Object.keys(ph).fo
 function planTarget(L){if(!L||!L.r.J.live||!L.r.J.live.plan||(L.type!=='pausa'&&L.type!=='desc'))return null;var pl=L.r.J.live.plan,left=pl-(M.now-L.since)/MIN;
   return{k:'f',ths:[5,0],left:left,id:L.r.J.id+'|'+L.since,at:L.since+pl*MIN,title:'Fin de la pausa',msg:function(m){return m?CFG.name+', quedan '+m+' minutos para completar la pausa de '+pl+' minutos.':CFG.name+', ya has completado la pausa de '+pl+' minutos.'}}}
 
+/* ---------- Copia de rescate ---------- */
+(function(){var K='ads360-tacografo-v1-rescate',raw=null;try{raw=localStorage.getItem(K)}catch(e){}
+  if(raw&&$('rescueCard')){$('rescueCard').hidden=false;$('rescueDl').onclick=function(){var o=null;try{o=JSON.parse(raw)}catch(e){}var t=JSON.stringify(Object.assign({app:'ADS 360',version:3},o||{}),null,1);
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ADS360_copia_rescate.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}}
+  if(LOADFAIL)setTimeout(function(){toast('No se pudieron leer tus registros. Hay una copia de rescate en Más → Copias de seguridad.')},1200)})();
+
 /* ---------- Panel permanente de la jornada en curso ---------- */
 function liveGrid(L,r,now,gastHoy){function c(l,v,raw,cls){return'<div'+(cls?' class="'+cls+'"':'')+'><small>'+l+'</small><b class="n">'+(raw?v:esc(v))+'</b></div>'}
   var nInf=0;try{nInf=checks().filter(function(x){return x.lvl==='inf'}).length}catch(e){}
@@ -2926,6 +2944,276 @@ window.ADS360_test={fuelInfo:fuelInfo,fuelAgg:fuelAgg,tripAgg:tripAgg,nightAgg:n
   data:function(){return S},mode:function(){return MODE},setData:function(d){var c=clean(d);delete c.bad;if(MODE==='sim')SIM=c;else REAL=c;S=c;save();render()},cfg:CFG};
 render();
 })();
+</script>
+<style>
+.synchip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 12px;margin:0 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:650;max-width:100%;white-space:normal;text-align:left}
+.synchip[hidden]{display:none!important}
+.synchip:before{content:"";width:9px;height:9px;border-radius:50%;background:#9aa4b2;flex:none}
+.synchip.ok:before{background:#2ed39a}.synchip.sync:before{background:#5aa2ff;animation:spulse 1s ease-in-out infinite}.synchip.pend:before{background:#f2b33d}.synchip.err:before{background:#ff6b5e}
+@keyframes spulse{50%{opacity:.3}}
+.acmsg{border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14.5px;line-height:1.4}
+.acmsg[hidden]{display:none!important}
+.acmsg.ok{background:var(--ok-bg);color:var(--ok)}.acmsg.err{background:var(--bad-bg);color:var(--bad)}
+.acor{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mute);font-size:13px}.acor:before,.acor:after{content:"";flex:1;height:1px;background:var(--line)}
+.acg{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:650}
+.lnk{background:transparent;border:0;color:var(--acc);font-weight:650;padding:6px 0;min-height:44px}
+.acdet{margin-top:12px}.acdet summary{cursor:pointer;font-weight:650;color:var(--acc);min-height:44px;display:flex;align-items:center}
+#v-cuenta .seg3 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style>
+<script src="ads360-config.js"></script>
+<script>
+/* ===== ADS 360 PRO · Cuenta y sincronización con Supabase =====
+   - Sin librerías externas: usa directamente la API REST de Supabase Auth y de la base de datos.
+   - Funciona sin conexión: los cambios se apuntan en una cola y se envían al recuperar internet.
+   - Cada usuario solo ve sus propias filas (Row Level Security en la tabla ads360_records).
+   - No se sincronizan: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes del aparato. */
+(function(){'use strict';
+var core=window.ADS360_core;if(!core)return;
+var $=function(i){return document.getElementById(i)};
+var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
+var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
+var CFG_SYNC=['prof','name','budget','saveGoal'];
+var TABLE='ads360_records',BATCH=200,PAGE=500;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function lsj(k,v){if(v===undefined){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}ls(k,v===null?null:JSON.stringify(v))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function now(){return Date.now()}
+function hm(ms){var d=new Date(ms);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function dhm(ms){var d=new Date(ms),t=new Date();return(d.toDateString()===t.toDateString()?'hoy':('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2))+' a las '+hm(ms)}
+var DEV=ls(KDEV);if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10)+now().toString(36);ls(KDEV,DEV)}
+
+/* ---------- Configuración del proyecto ---------- */
+function b64json(s){try{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+function conf(){var c=window.ADS360_CONFIG||{},o=lsj(KCONF)||{};
+  var url=String(o.url||c.supabaseUrl||'').trim().replace(/\/+$/,''),key=String(o.key||c.supabaseKey||'').trim(),err='';
+  var placeholder=/TU-PROYECTO/i.test(url)||/^PEGA_AQUI/i.test(key);
+  if(!url||!key||placeholder)err='sin';
+  else if(!/^https:\/\/[^\s\/?#]+$/i.test(url)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url))err='La dirección del proyecto debe empezar por https:// (por ejemplo https://abcd.supabase.co).';
+  else if(/^sb_secret_/i.test(key))err='Has puesto la clave SECRETA. Bórrala de inmediato y usa la clave «publishable» (sb_publishable_…). Si la subiste a GitHub, regénerala en Supabase.';
+  else{var p=key.split('.');if(p.length===3){var pl=b64json(p[1]);if(pl&&pl.role==='service_role')err='Has puesto la clave service_role (secreta). Usa la clave publishable o anon.'}}
+  return{url:url,key:key,ok:!err,err:err,local:!!(o.url||o.key)}}
+var C=conf();
+
+/* ---------- Sesión ---------- */
+var A=lsj(KAUTH);
+function jwtInfo(t){var p=String(t||'').split('.');return p.length===3?b64json(p[1]):null}
+function setAuth(s){if(!s||!s.access_token){A=null;lsj(KAUTH,null);return}
+  var info=jwtInfo(s.access_token)||{},u=s.user||{};
+  A={access_token:s.access_token,refresh_token:s.refresh_token||(A&&A.refresh_token)||'',expires_at:s.expires_at?+s.expires_at:(now()/1000|0)+(+s.expires_in||3600),
+     user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||''}};
+  lsj(KAUTH,A)}
+function Err(msg,code,status){var e=new Error(msg);e.code=code||'';e.status=status||0;return e}
+var ERRS={invalid_credentials:'Correo o contraseña incorrectos.',invalid_grant:'Correo o contraseña incorrectos.',email_not_confirmed:'Todavía no has confirmado tu correo. Abre el enlace que te enviamos.',
+  user_already_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',email_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',
+  weak_password:'La contraseña es demasiado débil. Usa al menos 8 caracteres, con letras y números.',over_email_send_rate_limit:'Se han enviado demasiados correos. Espera un rato y vuelve a intentarlo.',
+  over_request_rate_limit:'Demasiados intentos seguidos. Espera un minuto.',email_address_not_authorized:'Supabase no puede enviar correos a esa dirección con su servidor de pruebas. Usa el correo de tu cuenta de Supabase o configura un SMTP propio (consulta la guía).',
+  same_password:'La nueva contraseña debe ser distinta de la anterior.',signup_disabled:'El registro de cuentas nuevas está desactivado en tu proyecto de Supabase.',
+  validation_failed:'Revisa el correo y la contraseña.',email_address_invalid:'Ese correo no es válido.',session_not_found:'La sesión ha caducado. Vuelve a iniciar sesión.',
+  refresh_token_not_found:'La sesión ha caducado. Vuelve a iniciar sesión.',bad_jwt:'La sesión ha caducado. Vuelve a iniciar sesión.',provider_disabled:'El inicio con Google no está activado en tu proyecto de Supabase.',
+  otp_expired:'El enlace ha caducado o ya se usó. Pide uno nuevo.',access_denied:'Has cancelado el inicio de sesión o el enlace no es válido.',
+  '42P01':'Falta la tabla en Supabase. Ejecuta el archivo ads360_supabase.sql (paso 3 de la guía).','42501':'Supabase ha denegado el acceso a la tabla. Vuelve a ejecutar ads360_supabase.sql (incluye los permisos).',
+  PGRST205:'Falta la tabla en Supabase. Ejecuta el archivo ads360_supabase.sql (paso 3 de la guía).'};
+function errText(e){if(!e)return'';if(e.code&&ERRS[e.code])return ERRS[e.code];
+  if(e.status===0)return'Sin conexión con el servidor. Se reintentará automáticamente.';
+  var m=String(e.message||'');if(/not authorized/i.test(m))return ERRS.email_address_not_authorized;if(/Invalid login/i.test(m))return ERRS.invalid_credentials;if(/not confirmed/i.test(m))return ERRS.email_not_confirmed;
+  if(/already registered/i.test(m))return ERRS.user_already_exists;if(/rate limit/i.test(m))return ERRS.over_email_send_rate_limit;if(/Invalid API key|No API key/i.test(m))return'La clave de Supabase no es válida. Revisa ads360-config.js.';
+  return'Error del servidor'+(e.status?' ('+e.status+')':'')+(m?': '+m:'')}
+function api(path,o){o=o||{};if(!C.ok)return Promise.reject(Err('Sin configurar','noconf'));
+  var h={apikey:C.key,'Content-Type':'application/json'};if(o.token)h.Authorization='Bearer '+o.token;if(o.prefer)h.Prefer=o.prefer;
+  return fetch(C.url+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){var code=j&&(j.error_code||j.code||j.error)||'',msg=j&&(j.msg||j.message||j.error_description||j.error)||t||r.statusText;throw Err(String(msg),String(code),r.status)}
+      return j})},function(e){throw Err('red','network',0)})}
+var refreshing=null;
+function token(){if(!A)return Promise.reject(Err('Sin sesión','nosession'));
+  if(A.expires_at-(now()/1000)>90)return Promise.resolve(A.access_token);
+  if(!refreshing)refreshing=api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:A.refresh_token}}).then(function(s){setAuth(s);refreshing=null;return A.access_token},function(e){refreshing=null;
+    if(e.status===400||e.status===401||e.status===403){var em=A&&A.user.email;setAuth(null);status('err','La sesión ha caducado. Vuelve a iniciar sesión'+(em?' con '+em:'')+'. Tus registros siguen en este móvil.');renderUI(true)}
+    throw e});
+  return refreshing}
+function authed(path,o){return token().then(function(t){o=o||{};o.token=t;return api(path,o).catch(function(e){
+  if(e.status===401&&A){A.expires_at=0;return token().then(function(t2){o.token=t2;return api(path,o)})}throw e})})}
+
+/* ---------- Estado de sincronización ---------- */
+var ST=lsj(KSTATE)||{};function saveST(){lsj(KSTATE,ST)}
+function blankST(uid,email){ST={uid:uid,email:email||'',init:false,cursor:'1970-01-01T00:00:00Z',shadow:{},out:{},last:0};saveST()}
+function sh(k){return ST.shadow[k]||(ST.shadow[k]={})}
+function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)+'.'+s.length.toString(36)}
+function pick(o,keys){var r={};keys.forEach(function(k){if(o[k]!==undefined)r[k]=o[k]});return r}
+function snapshot(){var R=core.getReal(),s={};
+  ARR.forEach(function(k){var m=s[k]={};(R[k]||[]).forEach(function(x){if(x&&x.id!=null)m[String(x.id)]=x})});
+  MAPS.forEach(function(k){var m=s[k]={},o=R[k]||{};Object.keys(o).forEach(function(rid){m[rid]=o[rid]})});
+  s.cfg={main:pick(core.getCfg(),CFG_SYNC)};return s}
+function pendingCount(){return ST.out?Object.keys(ST.out).length:0}
+var applying=false;
+function detect(){if(applying||!ST.init||!A||ST.uid!==A.user.id)return 0;var s=snapshot(),t=now(),n=0;
+  KINDS.forEach(function(k){var cur=s[k]||{},S=sh(k);
+    Object.keys(cur).forEach(function(rid){var h=fnv(JSON.stringify(cur[rid]));if(!S[rid]||S[rid][0]!==h){S[rid]=[h,t];ST.out[k+'|'+rid]=t;n++}});
+    Object.keys(S).forEach(function(rid){if(S[rid][0]!=='-'&&!(rid in cur)){S[rid]=['-',t];ST.out[k+'|'+rid]=t;n++}})});
+  if(n)saveST();return n}
+function rowsFor(keys,s){return keys.map(function(key){var i=key.indexOf('|'),k=key.slice(0,i),rid=key.slice(i+1),d=s[k]&&s[k][rid];
+  return{user_id:A.user.id,kind:k,rid:rid,data:d===undefined?null:d,deleted:d===undefined,client_ts:ST.out[key],device:DEV}})}
+function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringify(core.getReal())),cfgP=null,touched=[],chg=false;
+  rows.forEach(function(r){if(KINDS.indexOf(r.kind)<0)return;var key=r.kind+'|'+r.rid,pend=ST.out[key],S=sh(r.kind),loc=S[r.rid],ts=+r.client_ts||0;
+    if(r.updated_at&&r.updated_at>ST.cursor)ST.cursor=r.updated_at;
+    if(pend&&pend>ts)return;if(!pend&&loc&&loc[1]>ts)return;
+    if(loc&&loc[1]===ts&&!pend&&loc[0]!=='?')return;
+    if(r.kind==='cfg'){if(!r.deleted&&r.data)cfgP=r.data}
+    else if(ARR.indexOf(r.kind)>=0){var a=R[r.kind]||(R[r.kind]=[]),ix=-1;for(var i=0;i<a.length;i++)if(String(a[i].id)===r.rid){ix=i;break}
+      if(r.deleted){if(ix>=0){a.splice(ix,1);chg=true}}else{var d=r.data||{};d.id=d.id||r.rid;if(ix>=0)a[ix]=d;else a.push(d);chg=true}}
+    else{var m=R[r.kind]||(R[r.kind]={});if(r.deleted){if(r.rid in m){delete m[r.rid];chg=true}}else{m[r.rid]=r.data;chg=true}}
+    delete ST.out[key];S[r.rid]=[r.deleted?'-':'?',ts];if(!r.deleted)touched.push([r.kind,r.rid])});
+  applying=true;try{if(chg){R.jor=(R.jor||[]).sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:1});core.setReal(R)}if(cfgP)core.setCfg(pick(cfgP,CFG_SYNC))}finally{applying=false}
+  var s=snapshot();touched.forEach(function(x){var S=sh(x[0]),v=s[x[0]]&&s[x[0]][x[1]];if(S[x[1]]&&S[x[1]][0]==='?')S[x[1]][0]=v===undefined?'-':fnv(JSON.stringify(v))});
+  saveST()}
+function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.\d{3})\d+/,'$1'),d=new Date(Date.parse(since)-5000).toISOString(),all=[];
+  function page(off){return authed('/rest/v1/'+TABLE+'?select=kind,rid,data,deleted,client_ts,updated_at&updated_at=gt.'+encodeURIComponent(d)+'&order=updated_at.asc,kind.asc,rid.asc&limit='+PAGE+'&offset='+off).then(function(rows){
+    rows=rows||[];all=all.concat(rows);return rows.length===PAGE?page(off+PAGE):all})}
+  return page(0).then(function(rows){applyRemote(rows);return rows.length})}
+function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.resolve(0);var s=snapshot(),sent=0;
+  function batch(i){if(i>=keys.length)return Promise.resolve(sent);var part=keys.slice(i,i+BATCH),rows=rowsFor(part,s),ts={};part.forEach(function(k){ts[k]=ST.out[k]});
+    return authed('/rest/v1/'+TABLE+'?on_conflict=user_id,kind,rid',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=representation'}).then(function(back){
+      var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid;if(+r.client_ts>ts[key])newer.push(r)});
+      part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);return batch(i+BATCH)})}
+  return batch(0)}
+function backupLocal(why){var R=core.getReal(),n=(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length;if(!n)return false;
+  try{ls(KBACK,JSON.stringify({app:'ADS 360',why:why,date:new Date().toISOString(),data:R,cfg:pick(core.getCfg(),CFG_SYNC)}));return true}catch(e){return false}}
+function firstSync(){backupLocal('primera sincronización');ST.shadow={};ST.out={};ST.cursor='1970-01-01T00:00:00Z';
+  return pull().then(function(n){ST.init=true;saveST();detect();return push()}).then(function(){ST.last=now();saveST()})}
+
+/* ---------- Ciclo de sincronización ---------- */
+var busy=null,again=false,STATUS={k:'off',msg:''};
+function status(k,msg){STATUS={k:k,msg:msg||''};paintChip();paintState()}
+function sync(manual){if(!C.ok){status('off');return Promise.resolve()}if(!A){status('out');return Promise.resolve()}
+  if(busy){again=true;return busy}
+  if(!navigator.onLine){status('pend');return Promise.resolve()}
+  if(ST.uid!==A.user.id){if(ST.uid&&ST.init){askOwner();return Promise.resolve()}blankST(A.user.id,A.user.email)}
+  status('sync');
+  busy=(ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync())
+    .then(function(){busy=null;status('ok');renderUI();if(again){again=false;return sync()}},function(e){busy=null;
+      if(e.code==='nosession'){status('out');renderUI(true);return}
+      status(e.status===0?'pend':'err',e.status===0?'':errText(e));renderUI()});
+  return busy}
+var asked=false;
+function ownerMsg(){return'Este móvil tiene registros de la cuenta '+(ST.email||'anterior')+'. Para usar '+(A&&A.user.email)+', guardaré y descargaré una copia de los registros actuales y cargaré los de la nueva cuenta.'}
+function askOwner(){status('err','Este móvil tiene registros de otra cuenta ('+(ST.email||'anterior')+'). Confírmalo en Cuenta y sincronización.');renderUI();if(asked)return;asked=true;core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)}
+function switchOwner(){if(!A)return;backupLocal('cambio de cuenta');dlBackup();applying=true;try{core.reset()}finally{applying=false}blankST(A.user.id,A.user.email);asked=false;renderUI(true);sync(true)}
+function dlBackup(){var t=ls(KBACK);if(!t)return;try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ADS360_copia_previa_sincronizacion.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}}
+var deb=null;
+window.ADS360_onSave=function(){if(applying)return;var n=detect();if(n){paintChip();clearTimeout(deb);deb=setTimeout(function(){sync()},2500)}};
+addEventListener('online',function(){sync()});
+addEventListener('offline',function(){status(A&&C.ok?'pend':STATUS.k)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
+setInterval(function(){if(document.visibilityState==='visible'&&A&&C.ok&&navigator.onLine)sync()},60000);
+
+/* ---------- Acciones de cuenta ---------- */
+function redirect(){return location.origin+location.pathname}
+function signIn(email,pw){return api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}}).then(function(s){setAuth(s);return sync(true)})}
+function signUp(email,pw){return api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email,password:pw}}).then(function(s){
+  if(s&&s.access_token){setAuth(s);return sync(true).then(function(){return'in'})}
+  if(s&&s.user&&Array.isArray(s.user.identities)&&s.user.identities.length===0)return'exists';return'mail'})}
+function recover(email){return api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email}})}
+function newPassword(pw){return authed('/auth/v1/user',{method:'PUT',body:{password:pw}})}
+function google(){if(!navigator.onLine){uiErr('Necesitas conexión a internet para iniciar sesión con Google.');return}
+  location.href=C.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect())}
+function signOut(wipe,silent){var t=A&&A.access_token;if(t&&navigator.onLine)api('/auth/v1/logout',{method:'POST',token:t}).catch(function(){});
+  setAuth(null);if(wipe){applying=true;try{core.reset()}finally{applying=false}ST={};lsj(KSTATE,null)}
+  status('out');mode='login';renderUI(true);if(!silent)core.toast(wipe?'Sesión cerrada y registros borrados de este móvil.':'Sesión cerrada. Tus registros siguen en este móvil.')}
+function wipeCloud(){return authed('/rest/v1/'+TABLE+'?user_id=eq.'+encodeURIComponent(A.user.id),{method:'DELETE'}).then(function(){var e=A.user.email;ST={};lsj(KSTATE,null);setAuth(null);status('out');mode='login';renderUI(true);core.toast('Datos borrados de la nube. Tus registros siguen en este móvil. ('+e+')')})}
+
+/* ---------- Vuelta desde correo o Google (#access_token=…) ---------- */
+var mode='login',pendingMsg='',pendingErr='';
+(function(){var h=location.hash.replace(/^#/,''),q=location.search.replace(/^\?/,'');if(!/access_token=|error=|error_description=/.test(h+'&'+q))return;
+  var p={};(h+'&'+q).split('&').forEach(function(kv){if(!kv)return;var i=kv.indexOf('=');var k=decodeURIComponent(i<0?kv:kv.slice(0,i)),v=i<0?'':decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));p[k]=v});
+  try{history.replaceState(null,'',location.pathname+(p.origen?'?origen='+p.origen:''))}catch(e){}
+  if(p.access_token){setAuth({access_token:p.access_token,refresh_token:p.refresh_token,expires_in:p.expires_in,expires_at:p.expires_at});
+    if(p.type==='recovery'){mode='recovery';pendingMsg='Escribe tu nueva contraseña.'}
+    else if(p.type==='signup'||p.type==='email_change')pendingMsg='Correo confirmado. Ya has iniciado sesión.';
+    else pendingMsg='Has iniciado sesión'+(A&&A.user.email?' como '+A.user.email:'')+'.'}
+  else pendingErr=ERRS[p.error_code]||ERRS[p.error]||('No se pudo completar: '+(p.error_description||p.error));
+  window.__ADS360_openCuenta=true})();
+
+/* ---------- Interfaz ---------- */
+var GICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+var shown='';
+function uiErr(m){var e=$('acErr');if(e){e.textContent=m||'';e.hidden=!m}if(m){var i=$('acMsg');if(i)i.hidden=true}}
+function uiMsg(m){var e=$('acMsg');if(e){e.textContent=m||'';e.hidden=!m}if(m)uiErr('')}
+function busyBtn(b,on,txt){if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=txt||'Un momento…';b.disabled=true}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false}}
+function screen(){if(!C.ok)return'conf';if(mode==='recovery'&&A)return'recovery';if(A)return'in'+(ST.uid&&ST.init&&ST.uid!==A.user.id?'-own':'');return mode==='signup'?'signup':mode==='forgot'?'forgot':'login'}
+function renderUI(force){var box=$('acBox');if(!box||$('v-cuenta').hidden&&!force)return;var sc=screen();
+  if(force||sc!==shown){shown=sc;box.innerHTML=html(sc);bind(sc);if(pendingMsg){uiMsg(pendingMsg);pendingMsg=''}if(pendingErr){uiErr(pendingErr);pendingErr=''}}
+  paintState()}
+function field(id,label,type,ac,ph){return'<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" autocomplete="'+ac+'"'+(ph?' placeholder="'+ph+'"':'')+(type==='email'?' inputmode="email" autocapitalize="none" spellcheck="false"':'')+'>'}
+function pwToggle(){return'<button type="button" class="lnk" id="acShow" aria-pressed="false">Mostrar contraseña</button>'}
+function html(sc){var intro='<p class="line m" style="margin-top:0">Guarda tus registros en tu base de datos privada y sincronízalos entre Android y iPhone. Sin cuenta, ADS 360 sigue funcionando solo en este móvil.</p>';
+  var msgs='<p class="acmsg ok" id="acMsg" role="status" hidden></p><p class="acmsg err" id="acErr" role="alert" hidden></p>';
+  if(sc==='conf')return'<div class="card"><div class="ch"><h2>Cuenta y sincronización</h2><span>Sin configurar</span></div>'+intro+
+    '<p class="line">Falta conectar la app con tu proyecto de Supabase. La forma recomendada es editar el archivo <b>ads360-config.js</b> en GitHub (paso 5 de la guía).</p>'+(C.err&&C.err!=='sin'?'<p class="acmsg err">'+esc(C.err)+'</p>':'')+msgs+
+    '<details class="acdet"><summary>Configurar solo en este móvil</summary><label for="acUrl">Project URL</label><input id="acUrl" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://xxxx.supabase.co" value="'+esc(C.local?C.url:'')+'"><label for="acKey">Clave publishable (pública)</label><input id="acKey" autocapitalize="none" spellcheck="false" placeholder="sb_publishable_…" value="'+esc(C.local?C.key:'')+'">'+
+    '<p class="hint">Nunca pongas aquí la clave secreta (sb_secret_… o service_role).</p><div class="rowb"><button class="pri" id="acConfSave">Guardar configuración</button>'+(C.local?'<button id="acConfDel" class="del">Quitar</button>':'')+'</div></details></div>';
+  if(sc.indexOf('in')===0)return'<div class="card"><div class="ch"><h2>Mi cuenta</h2><span id="acChip"></span></div><div class="pwast" id="acState"></div>'+msgs+
+    (ST.uid&&ST.init&&A&&ST.uid!==A.user.id?'<div class="acmsg err">'+esc(ownerMsg())+'</div><div class="rowb"><button class="pri" id="acOwner">Cambiar a esta cuenta</button></div>':'')+
+    '<div class="rowb"><button class="pri" id="acSync">Sincronizar ahora</button><button id="acOut">Cerrar sesión</button></div></div>'+
+    '<div class="card"><div class="ch"><h2>Privacidad</h2></div><ul class="mlist"><li>Tus registros solo son visibles con tu cuenta: la base de datos bloquea el acceso a cualquier otro usuario.</li><li>No se suben: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes de avisos y apariencia de cada móvil.</li><li>Si usas la jornada abierta en dos móviles a la vez, se queda el último cambio.</li></ul>'+
+    '<div class="rowb"><button id="acOutWipe" class="del">Cerrar sesión y borrar datos de este móvil</button><button id="acWipeCloud" class="del">Borrar mis datos de la nube</button></div>'+(ls(KBACK)?'<div class="rowb"><button id="acBack">Descargar la copia previa a la sincronización</button></div>':'')+'</div>';
+  if(sc==='recovery')return'<div class="card"><div class="ch"><h2>Nueva contraseña</h2></div>'+msgs+field('acPw','Nueva contraseña','password','new-password','Mínimo 8 caracteres')+field('acPw2','Repite la contraseña','password','new-password')+pwToggle()+
+    '<div class="rowb"><button class="pri" id="acPwSave">Guardar contraseña</button><button id="acPwSkip">Ahora no</button></div></div>';
+  if(sc==='forgot')return'<div class="card"><div class="ch"><h2>Recuperar contraseña</h2></div><p class="line m" style="margin-top:0">Te enviaremos un enlace a tu correo. Ábrelo en este móvil y podrás escribir una contraseña nueva.</p>'+msgs+field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+
+    '<div class="rowb"><button class="pri" id="acSend">Enviar enlace</button><button id="acBackLogin">Volver</button></div></div>';
+  var up=sc==='signup';
+  return'<div class="card"><div class="ch"><h2>Cuenta ADS 360</h2></div>'+intro+'<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="acTabIn" aria-pressed="'+!up+'">Iniciar sesión</button><button id="acTabUp" aria-pressed="'+up+'">Crear cuenta</button></div>'+msgs+
+    field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+field('acPw','Contraseña','password',up?'new-password':'current-password',up?'Mínimo 8 caracteres':'')+(up?field('acPw2','Repite la contraseña','password','new-password'):'')+pwToggle()+
+    '<div class="rowb"><button class="pri" id="acGo">'+(up?'Crear cuenta':'Entrar')+'</button></div>'+
+    '<div class="acor"><span>o</span></div><button class="acg" id="acGoogle">'+GICON+' Continuar con Google</button>'+
+    (up?'':'<div class="rowb"><button class="lnk" id="acForgot">¿Has olvidado tu contraseña?</button></div>')+'</div>'}
+function val(id){var e=$(id);return e?e.value.trim():''}
+function okEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)}
+function bind(sc){function on(id,f){var e=$(id);if(e)e.onclick=f}
+  var sw=$('acShow');if(sw)sw.onclick=function(){var on=sw.getAttribute('aria-pressed')!=='true';sw.setAttribute('aria-pressed',String(on));sw.textContent=on?'Ocultar contraseña':'Mostrar contraseña';['acPw','acPw2'].forEach(function(i){var e=$(i);if(e)e.type=on?'text':'password'})};
+  on('acTabIn',function(){mode='login';renderUI()});on('acTabUp',function(){mode='signup';renderUI()});
+  on('acForgot',function(){var em=val('acEmail');mode='forgot';renderUI();if(em)$('acEmail').value=em});on('acBackLogin',function(){mode='login';renderUI()});
+  on('acGoogle',google);
+  on('acGo',function(){var b=this,em=val('acEmail'),pw=$('acPw').value,up=sc==='signup';uiErr('');
+    if(!okEmail(em)){uiErr('Escribe un correo válido.');return}if(pw.length<(up?8:1)){uiErr(up?'La contraseña debe tener al menos 8 caracteres.':'Escribe tu contraseña.');return}
+    if(up&&pw!==$('acPw2').value){uiErr('Las dos contraseñas no coinciden.');return}if(!navigator.onLine){uiErr('Necesitas conexión a internet para entrar. La app sigue funcionando sin conexión.');return}
+    busyBtn(b,true,up?'Creando cuenta…':'Entrando…');
+    (up?signUp(em,pw):signIn(em,pw).then(function(){return'in'})).then(function(r){busyBtn(b,false);
+      if(r==='in'){mode='login';renderUI();uiMsg('Sesión iniciada. Tus registros se están sincronizando.')}
+      else if(r==='exists')uiErr(ERRS.user_already_exists);
+      else{mode='login';renderUI();$('acEmail').value=em;uiMsg('Te hemos enviado un correo a '+em+'. Ábrelo y toca el enlace para confirmar la cuenta. Después inicia sesión aquí.')}},
+      function(e){busyBtn(b,false);uiErr(errText(e))})});
+  on('acSend',function(){var b=this,em=val('acEmail');if(!okEmail(em)){uiErr('Escribe un correo válido.');return}busyBtn(b,true,'Enviando…');
+    recover(em).then(function(){busyBtn(b,false);uiMsg('Si existe una cuenta con '+em+', recibirás un enlace en unos minutos. Revisa también la carpeta de spam.')},function(e){busyBtn(b,false);uiErr(errText(e))})});
+  on('acPwSave',function(){var b=this,pw=$('acPw').value;if(pw.length<8){uiErr('La contraseña debe tener al menos 8 caracteres.');return}if(pw!==$('acPw2').value){uiErr('Las dos contraseñas no coinciden.');return}
+    busyBtn(b,true,'Guardando…');newPassword(pw).then(function(){busyBtn(b,false);mode='login';renderUI();uiMsg('Contraseña cambiada. Ya has iniciado sesión.');sync(true)},function(e){busyBtn(b,false);uiErr(errText(e))})});
+  on('acPwSkip',function(){mode='login';renderUI();sync(true)});
+  on('acSync',function(){var b=this;busyBtn(b,true,'Sincronizando…');sync(true).then(function(){busyBtn(b,false);if(STATUS.k==='ok')uiMsg('Todo sincronizado.');else if(STATUS.k==='err')uiErr(STATUS.msg);else if(STATUS.k==='pend')uiErr('Sin conexión. Los cambios se enviarán cuando vuelva internet.')})});
+  on('acOut',function(){var n=pendingCount();core.confirm(n?'Hay '+n+' cambios sin enviar a la nube. Si cierras sesión, se enviarán la próxima vez que entres con esta cuenta. Tus registros se quedan en este móvil.':'Tus registros se quedan en este móvil.','Cerrar sesión',function(){signOut(false)})});
+  on('acOutWipe',function(){var n=pendingCount();if(n){uiErr('Hay '+n+' cambios sin enviar. Conéctate y toca «Sincronizar ahora» antes de borrar este móvil.');return}
+    core.confirm('Se cerrará la sesión y se borrarán TODOS los registros de este móvil. Siguen guardados en tu cuenta y volverán al iniciar sesión.','Borrar este móvil',function(){signOut(true)})});
+  on('acWipeCloud',function(){core.confirm('Se borrarán de la nube TODOS tus registros sincronizados. Los de este móvil se conservan. Esta acción no se puede deshacer.','Borrar de la nube',function(){
+    core.confirm('Última confirmación: tus registros se borrarán definitivamente de Supabase.','Sí, borrar definitivamente',function(){wipeCloud().catch(function(e){uiErr(errText(e))})})})});
+  on('acBack',dlBackup);on('acOwner',function(){core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)});
+  on('acConfSave',function(){var u=val('acUrl').replace(/\/+$/,''),k=val('acKey');lsj(KCONF,{url:u,key:k});C=conf();if(!C.ok){lsj(KCONF,null);var er=C.err==='sin'?'Rellena la dirección y la clave.':C.err;C=conf();renderUI(true);uiErr(er);return}renderUI(true);uiMsg('Configuración guardada en este móvil.');sync()});
+  on('acConfDel',function(){lsj(KCONF,null);C=conf();renderUI(true)});
+}
+function paintState(){var st=$('acState');if(st&&A){var p=pendingCount(),k=STATUS.k;
+  function row(a,b){return'<div><span>'+a+'</span><b>'+b+'</b></div>'}
+  st.innerHTML=row('Correo',esc(A.user.email||'—'))+row('Acceso',A.user.provider==='google'?'Google':'Correo y contraseña')+
+    row('Estado',k==='sync'?'Sincronizando…':k==='ok'?'Sincronizado':k==='pend'?'Sin conexión':k==='err'?'Error':'—')+
+    row('Última sincronización',ST.last&&ST.uid===A.user.id?dhm(ST.last):'Todavía no')+row('Cambios pendientes',String(p));
+  var c=$('acChip');if(c)c.textContent=k==='ok'&&!p?'Al día':p?p+' pendientes':'';if(k==='err'&&STATUS.msg)uiErr(STATUS.msg)}}
+function chipTxt(){var p=pendingCount(),k=STATUS.k;if(!C.ok)return null;if(!A)return['out','Sin cuenta · solo en este móvil'];
+  if(k==='sync')return['sync','Sincronizando…'];if(k==='err')return['err','Error de sincronización'];if(!navigator.onLine||k==='pend')return['pend','Sin conexión'+(p?' · '+p+' pendientes':'')];
+  if(p)return['pend',p+' cambios por enviar'];return['ok','Sincronizado'+(ST.last?' · '+hm(ST.last):'')]}
+function paintChip(){var el=$('syncChip');if(!el)return;var t=chipTxt();if(!t){el.hidden=true;return}el.hidden=false;el.className='synchip '+t[0];el.textContent=t[1];el.setAttribute('data-menu','cuenta')}
+window.ADS360_afterRender=function(){paintChip();var v=$('v-cuenta');if(v&&!v.hidden)renderUI()};
+window.ADS360_sync={sync:sync,status:function(){return{k:STATUS.k,msg:STATUS.msg,pending:pendingCount(),signedIn:!!A,email:A&&A.user.email,uid:A&&A.user.id,init:!!ST.init,last:ST.last}},conf:function(){return C}};
+/* Arranque */
+function start(){if(window.__ADS360_openCuenta){window.__ADS360_openCuenta=false;core.go('cuenta')}renderUI();paintChip();if(A&&C.ok)sync();else status(C.ok?'out':'off')}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
+})();
+
 </script>
 <style>
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 30%,#16294a 0%,#0b1628 55%,#060d18 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;transition:opacity .45s ease;pointer-events:none;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
@@ -2974,7 +3262,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.1.1',$=function(i){return document.getElementById(i)};
+var VER='2027.2.0',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
