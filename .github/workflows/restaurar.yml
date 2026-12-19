@@ -1,0 +1,40 @@
+# Restaurar una versión anterior SIN tocar la web directamente:
+# crea una rama con los archivos de esa versión y abre una propuesta (pull request).
+# La web solo cambia cuando tú apruebas y fusionas la propuesta.
+name: Restaurar versión anterior
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a restaurar (por ejemplo 2027.2.0)'
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preparar la restauración
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.version }}
+        run: |
+          git rev-parse "v$V" >/dev/null 2>&1 || { echo "No existe la versión v$V. Mira la lista en Releases."; exit 1; }
+          B="restaurar-$V-$(date +%Y%m%d%H%M)"
+          git config user.name "ADS 360 bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$B"
+          for f in $(git diff --name-only --diff-filter=A "v$V" HEAD -- . ':!.github'); do git rm -q "$f"; done
+          git checkout "v$V" -- . ':!.github'
+          # Fuerza que los móviles detecten el cambio: nueva versión con sufijo de restauración
+          export STAMP="$V-r$(date +%Y%m%d%H%M)"
+          sed -i "s/const VERSION = '[^']*'/const VERSION = '$STAMP'/" service-worker.js
+          sed -i "s/window.ADS360_VERSION=\"[^\"]*\"/window.ADS360_VERSION=\"$STAMP\"/" index.html
+          [ -f version.json ] && node -e "const f='version.json',v=require('./'+f);v.version=process.env.STAMP;require('fs').writeFileSync(f,JSON.stringify(v,null,1))" || true
+          git commit -am "Restaurar ADS 360 PRO $V" || { echo "Sin cambios: la web ya tiene esa versión."; exit 0; }
+          git push origin "$B"
+          gh pr create --base main --head "$B" --title "Restaurar ADS 360 PRO $V" --body "Propuesta para volver a la versión $V. Revísala y fusiónala solo si estás de acuerdo. Los registros de los usuarios no se tocan." \
+            || echo "Rama $B creada. Ábrela en GitHub y pulsa «Compare & pull request»."

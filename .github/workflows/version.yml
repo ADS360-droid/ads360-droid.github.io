@@ -1,0 +1,25 @@
+# Cada vez que una versión nueva llega a main, guarda una etiqueta y una «Release» con sus novedades.
+# Así queda un historial de versiones y se puede volver a cualquiera de ellas.
+name: Registrar versión
+on:
+  push:
+    branches: [main]
+    paths: [version.json]
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Crear etiqueta y release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./version.json').version")
+          if git rev-parse "v$V" >/dev/null 2>&1; then echo "La versión v$V ya está registrada."; exit 0; fi
+          node -e "const v=require('./version.json');console.log('Novedades de ADS 360 PRO '+v.version+':\n\n'+(v.notes&&v.notes.es||[]).map(n=>'- '+n).join('\n'))" > notas.md
+          git tag "v$V" && git push origin "v$V"
+          gh release create "v$V" --title "ADS 360 PRO $V" --notes-file notas.md

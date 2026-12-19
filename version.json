@@ -1,0 +1,24 @@
+{
+ "version": "2027.3.0",
+ "date": "2026-12-18",
+ "notes": {
+  "es": [
+   "Conectada a tu base de datos de Supabase: crea tu cuenta y sincroniza Android e iPhone sin configurar nada.",
+   "Saludo con tu propio nombre (ya no aparece «Sanogo» a todos).",
+   "Idioma francés (Más → Configuración → Idioma).",
+   "Copias automáticas diarias en el móvil y recuperación de registros borrados o en conflicto.",
+   "Exportación de tus datos y eliminación de la cuenta (RGPD) y política de privacidad.",
+   "Avisos de actualización con novedades, sin interrumpir una jornada en curso.",
+   "Estado de conexión y última sincronización en la cabecera."
+  ],
+  "fr": [
+   "Connectée à ta base de données Supabase : crée ton compte et synchronise Android et iPhone sans rien configurer.",
+   "Salut avec ton propre prénom (plus de « Sanogo » pour tout le monde).",
+   "Langue française (Plus → Configuration → Langue).",
+   "Copies automatiques quotidiennes sur le téléphone et récupération des enregistrements supprimés ou en conflit.",
+   "Export de tes données, suppression du compte (RGPD) et politique de confidentialité.",
+   "Alertes de mise à jour avec les nouveautés, sans interrompre une journée en cours.",
+   "État de la connexion et dernière synchronisation dans l’en-tête."
+  ]
+ }
+}

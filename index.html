@@ -521,6 +521,7 @@ input::placeholder{text-overflow:ellipsis}
 <header class="appbar"><div class="wrap">
   <div class="brand"><span id="logoTop"></span><div><b>ADS 360 PRO</b><small>Cada kilómetro cuenta</small></div></div>
   <div class="clock"><b id="clk">--:--</b><small id="clkD"></small></div>
+  <button type="button" class="netst" id="netSt" data-menu="cuenta"><i></i><span></span></button>
   <button class="icb" id="bHelpTop" aria-label="Ayuda y normativa"></button>
 </div></header>
 
@@ -592,7 +593,7 @@ input::placeholder{text-overflow:ellipsis}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión 4.0</div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO · Versión 2027.3.0</div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -638,14 +639,15 @@ input::placeholder{text-overflow:ellipsis}
 <!-- AJUSTES -->
 <section class="view" id="v-ajustes" aria-label="Ajustes" hidden>
   <button class="back" data-back="1"></button>
+  <div class="card"><div class="ch"><h2>Idioma · Langue</h2></div><select id="langSel" data-noi18n aria-label="Idioma · Langue"><option value="es">Español</option><option value="fr">Français</option></select><p class="hint">Los partes de empresa se generan siempre en español, como los formularios originales de la empresa.</p></div>
   <div class="card" id="pwaCard"><div class="ch"><h2>Aplicación</h2><span id="pwaVer"></span></div>
     <div id="pwaState"></div>
     <div class="rowb"><button class="pri" id="pwaInstall">Instalar aplicación</button><button id="pwaUpd">Buscar actualizaciones</button></div>
-    <p class="hint" id="pwaHint"></p></div>
+    <p class="hint" id="pwaHint"></p><p class="hint"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p></div>
   <div class="card"><div class="ch"><h2>Avisos</h2></div>
     <p class="line m" style="margin-top:0">Avisan cuando falten estos minutos para la pausa de 4 h 30, para las 9 h de conducción y para la hora límite del descanso diario.</p>
     <div class="ths" id="cThs"></div>
-    <div class="setrow"><span>Mensajes de voz en español</span><label class="sw2"><input type="checkbox" id="cVoice"><span></span></label></div>
+    <div class="setrow"><span>Mensajes de voz</span><label class="sw2"><input type="checkbox" id="cVoice"><span></span></label></div>
     <div class="setrow"><span>Sonido</span><label class="sw2"><input type="checkbox" id="cSound"><span></span></label></div>
     <div class="setrow"><span>Vibración</span><label class="sw2"><input type="checkbox" id="cVib"><span></span></label></div>
     <div class="rowb"><button id="bTestAlert">Probar aviso</button><button id="bNotif" hidden>Permitir notificaciones</button></div>
@@ -702,8 +704,10 @@ input::placeholder{text-overflow:ellipsis}
   <button class="back" data-back="1"></button>
   <div id="acBox"></div>
 </section>
+<div id="updSheet" hidden role="dialog" aria-modal="true"><div class="pan"></div></div>
 <section class="view" id="v-copias" aria-label="Copias de seguridad" hidden>
   <button class="back" data-back="1"></button>
+  <div class="card"><div class="ch"><h2>Copias automáticas en este móvil</h2></div><p class="line m" style="margin-top:0">Se guarda una copia al día durante 14 días. Sirven para volver atrás si algo sale mal.</p><div id="snapBox"></div><div class="rowb"><button id="snapNow">Guardar una copia ahora</button></div></div>
   <div class="card" id="rescueCard" hidden><div class="ch"><h2>Copia de rescate</h2></div><p class="line m" style="margin-top:0">ADS 360 no pudo leer tus registros al abrirse y guardó una copia intacta de lo que había. Descárgala e impórtala con «Importar copia».</p><div class="rowb"><button class="pri" id="rescueDl">Descargar copia de rescate</button></div></div>
   <div class="card"><div class="ch"><h2>Copias de seguridad</h2></div>
     <p class="line m" style="margin-top:0">Exporta una copia cada semana y siempre antes de cambiar de móvil o de navegador. Admite copias de versiones anteriores de ADS 360.</p>
@@ -912,7 +916,7 @@ input::placeholder{text-overflow:ellipsis}
 'use strict';
 /* =================================================================
    ADS 360 · Asistente inteligente del conductor profesional
-   Creador: Adama D. S. · Versión 3.0 · Todo funciona sin conexión.
+   Creador: Adama D. S. · Versión 2027.3.0 · Todo funciona sin conexión.
    ================================================================= */
 var VERSION='4.0 PRO';
 var KEY='ads360-tacografo-v1',SIMKEY='ads360-simulador-v1',CFGKEY='ads360-config-v3',ACKEY='ads360-academia-v1',UIKEY='ads360-tacografo-ui';
@@ -1028,7 +1032,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 var canStore=false;
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canStore=true}catch(e){}
 function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}}
-var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'Sanogo',budget:null,th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
+var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',budget:null,th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
 function cleanJ(j){
   if(!j||!reD.test(j.sd)||!reT.test(j.st))return null;
   function km(v){return(typeof v==='number'&&isFinite(v)&&v>=0&&v<1e8)?v:null}
@@ -1409,10 +1413,10 @@ setInterval(tick,1000);
 
 var fired={};try{fired=JSON.parse(sessionStorage.getItem('ads360-fired')||'{}')}catch(e){}
 function alertTargets(L){var T=[];if(!L)return T;var now=M.now;
-  if(L.type==='cond'&&!L.pend)T.push({k:'p',left:270-L.acc,id:L.r.J.id+'|'+L.since,msg:function(m){return CFG.name+', según los tiempos registrados, te quedan '+m+' minutos de conducción antes de alcanzar las cuatro horas y media.'},at:now+(270-L.acc)*MIN,title:'Pausa de 4 h 30'});
-  if(L.type==='cond'&&!(L.r.tot.unc||L.r.tot.sol))T.push({k:'d',left:540-L.day,id:L.r.J.id,msg:function(m){return CFG.name+', según los tiempos registrados, te quedan '+m+' minutos para alcanzar las nueve horas de conducción diaria.'},at:now+(540-L.day)*MIN,title:'Conducción diaria de 9 h'});
+  if(L.type==='cond'&&!L.pend)T.push({k:'p',left:270-L.acc,id:L.r.J.id+'|'+L.since,msg:function(m){return nmc()+'según los tiempos registrados, te quedan '+m+' minutos de conducción antes de alcanzar las cuatro horas y media.'},at:now+(270-L.acc)*MIN,title:'Pausa de 4 h 30'});
+  if(L.type==='cond'&&!(L.r.tot.unc||L.r.tot.sol))T.push({k:'d',left:540-L.day,id:L.r.J.id,msg:function(m){return nmc()+'según los tiempos registrados, te quedan '+m+' minutos para alcanzar las nueve horas de conducción diaria.'},at:now+(540-L.day)*MIN,title:'Conducción diaria de 9 h'});
   var pt=planTarget(L);if(pt)T.push(pt);
-  if(L.periodKnown)T.push({k:'r',left:(L.dlNormal-now)/MIN,id:L.r.J.id,msg:function(m){return CFG.name+', quedan '+m+' minutos para la hora límite de inicio del descanso diario normal, a las '+hm(L.dlNormal)+'.'},at:L.dlNormal,title:'Descanso diario normal'});
+  if(L.periodKnown)T.push({k:'r',left:(L.dlNormal-now)/MIN,id:L.r.J.id,msg:function(m){return nmc()+'quedan '+m+' minutos para la hora límite de inicio del descanso diario normal, a las '+hm(L.dlNormal)+'.'},at:L.dlNormal,title:'Descanso diario normal'});
   return T}
 function checkAlerts(){if(MODE==='sim'&&false)return;var L=live();var T=alertTargets(L);
   T.forEach(function(t){(t.ths||CFG.th).forEach(function(th){var key=t.k+'|'+t.id+'|'+th;if(fired[key])return;if(t.left<=th&&t.left>th-2){fired[key]=1;try{sessionStorage.setItem('ads360-fired',JSON.stringify(fired))}catch(e){}fire(t.msg(th),t.title)}})});
@@ -1422,8 +1426,8 @@ function scheduleNative(T){if(!AB||!AB.scheduleAlerts)return;var list=[];T.forEa
   var sig=JSON.stringify(list);if(sig===schedSig)return;schedSig=sig;try{AB.scheduleAlerts(sig)}catch(e){}}
 var actx=null;
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.5);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.55)}catch(e){}}
-function speak(t){if(!CFG.voice)return;try{if(AB&&AB.speak){AB.speak(t);return}if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1;var v=speechSynthesis.getVoices().filter(function(v){return/^es/i.test(v.lang)})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
-function fire(text,title){$('alertTxt').textContent=text;$('alertBox').classList.add('on');
+function speak(t){if(!CFG.voice)return;try{if(AB&&AB.speak){AB.speak(t);return}if(window.speechSynthesis){var SL=window.ADS360_i18n?ADS360_i18n.speechLang():'es-ES';var u=new SpeechSynthesisUtterance(t);u.lang=SL;u.rate=1;var v=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.slice(0,2).toLowerCase()===SL.slice(0,2)})[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
+function fire(text,title){text=String(text||'');text=text.charAt(0).toUpperCase()+text.slice(1);try{if(window.ADS360_i18n){text=ADS360_i18n.tr(text);if(title)title=ADS360_i18n.tr(title)}}catch(e){}$('alertTxt').textContent=text;$('alertBox').classList.add('on');
   if(CFG.vib){try{if(AB&&AB.vibrate)AB.vibrate(600);else if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}}
   if(CFG.sound)beep();speak(text);try{if(!AB&&window.ADS360_notify)window.ADS360_notify(text,title)}catch(e){}}
 $('alertOk').onclick=function(){$('alertBox').classList.remove('on')};
@@ -1441,12 +1445,13 @@ function render(){
 function dayJ(dk){return M.A.filter(function(r){return r.J.sd===dk})}
 
 /* ---- Inicio ---- */
+function nmc(){return CFG.name?CFG.name+', ':''}
 function greet(){var h=+wall(Date.now()).t.slice(0,2);return(h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches')}
 function renderInicio(){
   var L=live(),now=M.now,w=wall(Date.now());
   var gastHoy=S.fin.filter(function(f){return f.d===w.d&&f.kind==='out'}).reduce(function(s,f){return s+f.amt},0);
   // Héroe
-  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><button type="button" id="syncChip" class="synchip" data-menu="cuenta" hidden></button><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>Hola, '+esc(CFG.name||'conductor')+'.</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
+  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><button type="button" id="syncChip" class="synchip" data-menu="cuenta" hidden></button><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>'+(CFG.name?'Hola, '+esc(CFG.name)+'.':'Hola.')+'</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
     '<div class="clockbig" id="heroClock">'+w.t+'</div><div class="motto">Hora peninsular española · UTC+'+w.o+(w.o===2?' (verano)':' (invierno)')+'</div>';
   if(!L){
     h+=truck()+'<div class="motto" style="text-align:center">Cada kilómetro cuenta.</div><button type="button" class="go" data-start="1">INICIAR JORNADA</button>';
@@ -1865,7 +1870,7 @@ $('fA').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eA');if(!
   J.live={type:aType,sd:w.d,st:w.t,note:$('aNote').value.trim().slice(0,120),plan:aOpts.plan||null};
   save();closeS('sA');render();toast((aOpts.title||TYPES[aType])+' desde las '+w.t,function(){restore(old)});
   if(aOpts.after){var af=aOpts.after;setTimeout(function(){af(w)},260)}
-  if(aType==='cond'){var L2=live();if(L2&&!L2.pend)speak(CFG.name+', '+(L2.acc>0?'llevas '+Math.floor(L2.acc/60)+' horas y '+Math.round(L2.acc%60)+' minutos de conducción desde la última pausa válida. ':'')+'La próxima pausa está prevista a las '+hm(L2.nextBreakAt)+'.')}
+  if(aType==='cond'){var L2=live();if(L2&&!L2.pend)speak(nmc()+''+(L2.acc>0?'llevas '+Math.floor(L2.acc/60)+' horas y '+Math.round(L2.acc%60)+' minutos de conducción desde la última pausa válida. ':'')+'La próxima pausa está prevista a las '+hm(L2.nextBreakAt)+'.')}
 };
 
 /* ---- Finalizar jornada ---- */
@@ -1948,7 +1953,7 @@ $('bMDel').onclick=function(){var f=mEdit;confirmDlg('¿Eliminar este movimiento
 /* ---- Ajustes: perfil y avisos ---- */
 $('cThs').addEventListener('change',function(e){var t=+e.target.dataset.th2;if(!t)return;var i=CFG.th.indexOf(t);if(e.target.checked&&i<0)CFG.th.push(t);if(!e.target.checked&&i>=0)CFG.th.splice(i,1);CFG.th.sort(function(a,b){return b-a});saveCfg();schedSig=''});
 ['cVoice','cSound','cVib'].forEach(function(id){$(id).onchange=function(){CFG[{cVoice:'voice',cSound:'sound',cVib:'vib'}[id]]=$(id).checked;saveCfg()}});
-$('bTestAlert').onclick=function(){fire(CFG.name+', según los tiempos registrados, te quedan 15 minutos de conducción antes de alcanzar las cuatro horas y media.','Prueba')};
+$('bTestAlert').onclick=function(){fire(nmc()+'según los tiempos registrados, te quedan 15 minutos de conducción antes de alcanzar las cuatro horas y media.','Prueba')};
 $('bNotif').onclick=function(){try{if(AB&&AB.requestNotifications)AB.requestNotifications();else if(window.ADS360_askNotif)window.ADS360_askNotif()}catch(e){}};
 
 /* ---- Copias de seguridad ---- */
@@ -2544,7 +2549,7 @@ function renderPerfil(){var p=prof();$('pfDrv').value=p.driver;$('cName').value=
   $('pfPin').innerHTML=CFG.pinHash?nt('cf',['Finanzas protegidas con PIN.'+(pinOK?' Ahora están desbloqueadas.':'')]):nt('pd',['Sin PIN: cualquiera con tu móvil puede ver tus finanzas.']);
   $('pfPinSet').textContent=CFG.pinHash?'Cambiar PIN':'Crear PIN';$('pfPinDel').hidden=!CFG.pinHash;$('pfLock').hidden=!CFG.pinHash||!pinOK}
 function savePerfil(){var p=prof();p.driver=$('pfDrv').value.trim().slice(0,60);p.company=$('pfCo').value.trim().slice(0,60);p.truckNo=$('pfNo').value.trim().slice(0,20);p.tractor=$('pfTr').value.trim().toUpperCase().slice(0,20);p.tr1=$('pfR1').value.trim().toUpperCase().slice(0,20);p.tr2=$('pfR2').value.trim().toUpperCase().slice(0,20);p.base=$('pfBase').value.trim().slice(0,40);p.card=$('pfCard').value.trim().slice(0,30);
-  CFG.name=$('cName').value.trim().slice(0,30)||'conductor';saveCfg();render();toast('Perfil guardado. Se reutiliza en partes, repostajes y viajes.')}
+  CFG.name=$('cName').value.trim().slice(0,30);saveCfg();render();toast('Perfil guardado. Se reutiliza en partes, repostajes y viajes.')}
 
 /* ---------- Firma ---------- */
 var sgCtx=null,sgDrawn=false;
@@ -2899,7 +2904,7 @@ function importPhotos(ph){if(!ph||typeof ph!=='object')return;Object.keys(ph).fo
 
 /* ---------- Avisos de fin de pausa planificada ---------- */
 function planTarget(L){if(!L||!L.r.J.live||!L.r.J.live.plan||(L.type!=='pausa'&&L.type!=='desc'))return null;var pl=L.r.J.live.plan,left=pl-(M.now-L.since)/MIN;
-  return{k:'f',ths:[5,0],left:left,id:L.r.J.id+'|'+L.since,at:L.since+pl*MIN,title:'Fin de la pausa',msg:function(m){return m?CFG.name+', quedan '+m+' minutos para completar la pausa de '+pl+' minutos.':CFG.name+', ya has completado la pausa de '+pl+' minutos.'}}}
+  return{k:'f',ths:[5,0],left:left,id:L.r.J.id+'|'+L.since,at:L.since+pl*MIN,title:'Fin de la pausa',msg:function(m){return m?nmc()+'quedan '+m+' minutos para completar la pausa de '+pl+' minutos.':nmc()+'ya has completado la pausa de '+pl+' minutos.'}}}
 
 /* ---------- Copia de rescate ---------- */
 (function(){var K='ads360-tacografo-v1-rescate',raw=null;try{raw=localStorage.getItem(K)}catch(e){}
@@ -2960,7 +2965,373 @@ render();
 .acdet{margin-top:12px}.acdet summary{cursor:pointer;font-weight:650;color:var(--acc);min-height:44px;display:flex;align-items:center}
 #v-cuenta .seg3 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
+<script>window.ADS360_VERSION="2027.3.0";window.ADS360_CHANGELOG={"2027.3.0": {"es": ["Conectada a tu base de datos de Supabase: crea tu cuenta y sincroniza Android e iPhone sin configurar nada.", "Saludo con tu propio nombre (ya no aparece «Sanogo» a todos).", "Idioma francés (Más → Configuración → Idioma).", "Copias automáticas diarias en el móvil y recuperación de registros borrados o en conflicto.", "Exportación de tus datos y eliminación de la cuenta (RGPD) y política de privacidad.", "Avisos de actualización con novedades, sin interrumpir una jornada en curso.", "Estado de conexión y última sincronización en la cabecera."], "fr": ["Connectée à ta base de données Supabase : crée ton compte et synchronise Android et iPhone sans rien configurer.", "Salut avec ton propre prénom (plus de « Sanogo » pour tout le monde).", "Langue française (Plus → Configuration → Langue).", "Copies automatiques quotidiennes sur le téléphone et récupération des enregistrements supprimés ou en conflit.", "Export de tes données, suppression du compte (RGPD) et politique de confidentialité.", "Alertes de mise à jour avec les nouveautés, sans interrompre une journée en cours.", "État de la connexion et dernière synchronisation dans l’en-tête."]}};</script>
+<style>
+.appbar .wrap{gap:8px}
+.appbar .brand{min-width:0;flex:1 1 auto}.appbar .brand>div{min-width:0}.appbar .brand b,.appbar .brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.netst{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8edf3;font-size:12.5px;font-weight:650;white-space:nowrap;flex:none}
+.netst i{width:8px;height:8px;border-radius:50%;background:#9aa4b2;flex:none}
+.netst.ok i,.netst.on i{background:#2ed39a}.netst.off i{background:#ff6b5e}.netst.pend i{background:#f2b33d}.netst.sync i{background:#5aa2ff;animation:spulse 1s ease-in-out infinite}.netst.err i{background:#ff6b5e}
+@media (max-width:430px){.netst span{display:none}.netst{padding:0 11px;min-width:34px;justify-content:center}}
+#updSheet{position:fixed;inset:0;z-index:9001;background:rgba(4,9,18,.6);display:flex;align-items:flex-end;justify-content:center}
+#updSheet[hidden]{display:none!important}
+#updSheet .pan{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(var(--vvh,100vh) - 20px);overflow:auto}
+#updSheet h2{margin:4px 0 4px;font-size:20px;line-height:1.25}#updSheet h3{margin:14px 0 4px;font-size:16px}#updSheet p{margin:4px 0;color:var(--mute);font-size:14.5px}
+#updSheet .hd{display:flex;gap:12px;align-items:center}#updSheet .hd img{width:52px;height:52px;border-radius:13px;flex:none}
+#updSheet .b{display:grid;gap:8px;margin-top:14px}#updSheet .b button{min-height:50px}
+.snapb{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.acapple{background:#000;color:#fff;border-color:#000;margin-top:8px}
+html[data-mode=dark] .acapple{background:#fff;color:#000;border-color:#fff}
+#langSel{width:100%}
+.welname{margin-top:12px}
+.langrow{display:flex;gap:8px;margin-top:10px}.langrow button{flex:1;min-height:44px}
+</style>
 <script src="ads360-config.js"></script>
+<script>
+/* ADS 360 PRO · Diccionario español → francés.
+   Claves normalizadas: "#" = número, "@" = fecha corta (12 ene), "§" = fecha larga (Lunes, 12 de enero de 2027). */
+var FR_DICT={
+// --- Navegación y general ---
+"Inicio":"Accueil","Jornada":"Journée","Partes":"Rapports","Finanzas":"Finances","Más":"Plus","Navegación principal":"Navigation principale",
+"Aceptar":"Accepter","Cancelar":"Annuler","Cerrar":"Fermer","Guardar":"Enregistrer","Borrar":"Supprimer","Volver":"Retour","Sí":"Oui","No":"Non","o":"ou","y":"et",
+"Confirmar":"Confirmer","Entendido":"Compris","Deshacer":"Annuler l’action","Siguiente":"Suivant","Anterior":"Précédent","Hoy":"Aujourd’hui","Ahora":"Maintenant","ahora":"maintenant",
+"Día":"Jour","Semana":"Semaine","Mes":"Mois","Año":"Année","Meses":"Mois","Semanas":"Semaines","Todo":"Tout","Opcional":"Facultatif","Opciones":"Options","Incluir":"Inclure",
+"Quitar":"Retirer","Más tarde":"Plus tard","Empezar":"Commencer","Instalar":"Installer","Actualizar":"Mettre à jour","Compartir":"Partager","Imprimir":"Imprimer","WhatsApp":"WhatsApp",
+"Vista previa":"Aperçu","Ver documento":"Voir le document","Cerrar vista previa":"Fermer l’aperçu","Actualizar vista previa":"Actualiser l’aperçu","Estado":"État","Modo":"Mode",
+"Tipo":"Type","Fecha":"Date","Hora":"Heure","Desde":"Du","Hasta":"Au","Notas":"Notes","Nota (opcional)":"Note (facultative)","Observaciones":"Observations","Periodo":"Période",
+"Pendiente":"En attente","Pendientes":"En attente","Prevista":"Prévue","Previstas":"Prévues","Confirmada":"Confirmée","En curso":"En cours","Futuro":"À venir","Orientativo":"Indicatif",
+"Ajustes":"Réglages","Configuración":"Configuration","Seguridad":"Sécurité","Apariencia":"Apparence","Claro":"Clair","Oscuro":"Sombre","Automático":"Automatique","Normal":"Normal",
+"Sonido":"Son","Vibración":"Vibration","Aviso":"Alerte","Avisos":"Alertes","Temas":"Thèmes","Zona de peligro":"Zone sensible","Guardado":"Enregistrement","Personal":"Personnel",
+"Personalizado":"Personnalisé","Empresa":"Entreprise","Documentos":"Documents","Excel":"Excel","Excel (.xlsx)":"Excel (.xlsx)","CSV":"CSV","PDF A#":"PDF A#","Otro":"Autre",
+// --- Cabecera / Inicio ---
+"ADS # PRO · Cada kilómetro cuenta.":"ADS # PRO · Chaque kilomètre compte.","Cada kilómetro cuenta.":"Chaque kilomètre compte.","Cada kilómetro cuenta":"Chaque kilomètre compte",
+"Buenos días":"Bonjour","Buenas tardes":"Bon après-midi","Buenas noches":"Bonsoir","Hola.":"Bonjour.",
+"Hora peninsular española · UTC+# (invierno)":"Heure de l’Espagne péninsulaire · UTC+# (hiver)","Hora peninsular española · UTC+# (verano)":"Heure de l’Espagne péninsulaire · UTC+# (été)",
+"Hora peninsular española · horario de invierno, UTC+#":"Heure de l’Espagne péninsulaire · heure d’hiver, UTC+#","Hora peninsular española · horario de verano, UTC+#":"Heure de l’Espagne péninsulaire · heure d’été, UTC+#",
+"Hora peninsular española (Europe/Madrid).":"Heure de l’Espagne péninsulaire (Europe/Madrid).",
+"Hora peninsular española, con los cambios de hora. El tacógrafo registra en UTC: sus días y semanas pueden empezar # o # h antes.":"Heure de l’Espagne péninsulaire, avec les changements d’heure. Le chronotachygraphe enregistre en UTC : ses jours et semaines peuvent commencer # ou # h plus tôt.",
+"INICIAR JORNADA":"COMMENCER LA JOURNÉE","Iniciar jornada":"Commencer la journée","Finalizar jornada":"Terminer la journée","Jornada en curso":"Journée en cours","Jornada de hoy":"Journée d’aujourd’hui",
+"Registro rápido":"Saisie rapide","Panel en tiempo real":"Tableau de bord en temps réel","Hora de inicio":"Heure de début","Inicio de conducción":"Début de conduite","Tiempo transcurrido":"Temps écoulé",
+"Conducción acumulada":"Conduite cumulée","Conducción restante":"Conduite restante","Próxima pausa":"Prochaine pause","Tiempo para la pausa":"Temps avant la pause","Disponibilidad":"Disponibilité",
+"Otros trabajos":"Autres tâches","Km recorridos":"Km parcourus","Límite del descanso diario":"Limite du repos journalier","Reincorporación si descansas ahora":"Reprise si tu te reposes maintenant",
+"Gastos de hoy":"Dépenses du jour","Posibles infracciones":"Infractions possibles","Al finalizar":"À la fin","Al conducir":"En conduisant","No evaluable":"Non évaluable",
+"Conducción":"Conduite","Pausa":"Pause","Descanso":"Repos","Carga":"Chargement","Descarga":"Déchargement","Repostaje":"Ravitaillement","Pausa # min":"Pause # min",
+"Cambiar actividad":"Changer d’activité","Confirma la hora al cambiar":"Confirme l’heure au changement","Hora confirmada":"Heure confirmée","Registro confirmado":"Saisie confirmée",
+"Ya estoy en el lugar (confirmar ahora)":"Je suis sur place (confirmer maintenant)","Carga, descarga y repostaje se registran como «Otros trabajos» y abren su parte.":"Chargement, déchargement et ravitaillement sont enregistrés comme « Autres tâches » et ouvrent leur rapport.",
+"Planificador":"Planificateur","Si sigues conduciendo sin interrupciones":"Si tu continues à conduire sans interruption","Jornada hasta el descanso":"Journée jusqu’au repos",
+"Se recalcula al registrar pausas, cargas, descargas, disponibilidad u otras actividades.":"Recalculé quand tu enregistres pauses, chargements, déchargements, disponibilité ou autres activités.",
+"Inicio límite del descanso normal (# h)":"Début limite du repos normal (# h)","Inicio límite del descanso reducido (# h)":"Début limite du repos réduit (# h)","límite descanso":"limite repos",
+"Hora límite: # (normal) · # (reducido).":"Heure limite : # (normal) · # (réduit).","Conducción desde la última pausa válida":"Conduite depuis la dernière pause valable","Desde la última pausa válida":"Depuis la dernière pause valable",
+"Conducción desde las #":"Conduite depuis #","Conducción restante hoy":"Conduite restante aujourd’hui","Conducción diaria":"Conduite journalière","Conducción · en curso":"Conduite · en cours",
+"Ampliación a # h disponible (# de # usadas)":"Extension à # h disponible (# sur # utilisées)","Con ampliación a # h (# de #)":"Avec extension à # h (# sur #)","# (+# h ampl.)":"# (+# h ext.)",
+"Restante: no evaluable":"Restant : non évaluable","Inicio real de la conducción":"Début réel de la conduite","Línea de tiempo de la jornada":"Chronologie de la journée","Actividad":"Activité","Actividades":"Activités",
+"Reparto de actividades":"Répartition des activités","Duración total":"Durée totale","Fin":"Fin","Trabajo efectivo":"Travail effectif","Trabajo efectivo:":"Travail effectif :",
+"Sin clasificar":"Non classé","Sin clasif.":"Non cl.","Superpuesto (sin atribuir)":"Chevauchement (non attribué)","Cond.":"Cond.","Disp.":"Disp.","Desc.":"Repos",
+"MODO SIMULADOR · Practicas sin modificar tu historial real":"MODE SIMULATEUR · Entraîne-toi sans modifier ton historique réel","Simulador":"Simulateur","Practica sin tocar tu historial":"Entraîne-toi sans toucher à ton historique",
+"Ilustración de un camión europeo con semirremolque":"Illustration d’un camion européen avec semi-remorque","Logotipo ADS #":"Logo ADS #",
+// --- Jornada / tramos ---
+"Editar jornada":"Modifier la journée","Eliminar jornada":"Supprimer la journée","Ver jornada":"Voir la journée","Añadir jornada este día":"Ajouter une journée ce jour-là","Añadir jornada pasada":"Ajouter une journée passée",
+"Añadir tramo":"Ajouter un segment","Eliminar tramo":"Supprimer le segment","Tramos (#)":"Segments (#)","Fecha y hora de inicio":"Date et heure de début","Fecha y hora de finalización":"Date et heure de fin",
+"Fecha y hora de finalización (vacío si sigue abierta)":"Date et heure de fin (vide si elle est encore ouverte)","Fecha de inicio":"Date de début","Fecha de fin":"Date de fin",
+"Fecha de inicio del tramo":"Date de début du segment","Fecha de fin del tramo":"Date de fin du segment","Hora de inicio del tramo":"Heure de début du segment","Hora de fin del tramo":"Heure de fin du segment",
+"Hora de fin":"Heure de fin","Hora de fin (si ya terminaste)":"Heure de fin (si tu as terminé)","Km inicial":"Km de départ","Km iniciales":"Km de départ","Km final":"Km d’arrivée","Km finales":"Km d’arrivée",
+"Tipo de transporte":"Type de transport","Ej.: doble tráiler":"Ex. : double remorque","Ej.: carga en almacén":"Ex. : chargement à l’entrepôt","Ej.: carga, área de servicio…":"Ex. : chargement, aire de service…",
+"Matrícula (opcional)":"Immatriculation (facultative)","Matrícula":"Immatriculation","Vehículo":"Véhicule","Jornadas iniciadas este día":"Journées commencées ce jour-là",
+"¿Fue un descanso ininterrumpido?":"Était-ce un repos ininterrompu ?","Desde el fin de la jornada anterior (@ #) hasta este inicio:":"De la fin de la journée précédente (@ #) jusqu’à ce début :",
+"Descanso diario normal confirmado entre jornadas: # h # min.":"Repos journalier normal confirmé entre les journées : # h # min.","Pendiente de confirmar":"À confirmer",
+"Se añadirá a la jornada del @":"Sera ajouté à la journée du @","Sin jornadas":"Aucune journée","Sin jornadas registradas hasta este día.":"Aucune journée enregistrée jusqu’à ce jour.",
+"Incidencia":"Incident","Incidencias":"Incidents","Incoherencias":"Incohérences","Dato pendiente":"Donnée manquante","Datos insuficientes":"Données insuffisantes","Datos insuficientes.":"Données insuffisantes.",
+"Hay minutos sin clasificar o superpuestos en la jornada.":"La journée contient des minutes non classées ou qui se chevauchent.",
+"Los minutos sin actividad registrada son «Sin clasificar». Nunca se suponen descanso.":"Les minutes sans activité enregistrée sont « Non classées ». Elles ne sont jamais considérées comme du repos.",
+"Los minutos de tramos superpuestos no se atribuyen a ninguna actividad y se cuentan una sola vez.":"Les minutes des segments qui se chevauchent ne sont attribuées à aucune activité et ne sont comptées qu’une fois.",
+"# min sin clasificar: #–#. No se suponen descanso.":"# min non classées : #–#. Elles ne comptent pas comme repos.",
+"Hay # min sin clasificar (@ #–#) desde la última pausa válida.":"Il y a # min non classées (@ #–#) depuis la dernière pause valable.",
+"Datos insuficientes para evaluar las pausas. Hay # min sin clasificar (@ #–#) desde la última pausa válida.":"Données insuffisantes pour évaluer les pauses. Il y a # min non classées (@ #–#) depuis la dernière pause valable.",
+"Estimación con los tiempos registrados: Hay # min sin clasificar (@ #–#) desde la última pausa válida.":"Estimation avec les temps enregistrés : il y a # min non classées (@ #–#) depuis la dernière pause valable.",
+"Datos insuficientes para evaluar la semana.":"Données insuffisantes pour évaluer la semaine.","Semana actual incompleta.":"Semaine en cours incomplète.","Días sin información":"Jours sans information",
+"Incoherencias en horas por revisar.":"Incohérences d’horaires à vérifier.","Falta información de la semana para evaluar las # h.":"Il manque des informations sur la semaine pour évaluer les # h.",
+// --- Calendario ---
+"Calendario":"Calendrier","Días trabajados, descansos y vacaciones":"Jours travaillés, repos et congés","Toca un día para registrarlo":"Touche un jour pour l’enregistrer","Elegir día":"Choisir un jour",
+"Día anterior":"Jour précédent","Día siguiente":"Jour suivant","Estado del día":"État du jour","Trabajado":"Travaillé","Vacaciones":"Congés","Sin información":"Sans information","Descanso o día libre":"Repos ou jour de congé",
+"Descanso o libre":"Repos ou congé","Marcar descanso, libre o vacaciones":"Marquer repos, congé ou vacances","Días trab.":"Jours trav.","Días trabajados":"Jours travaillés",
+"Día sin información: no hay jornada ni descanso confirmado. Un día sin registro no es un día de descanso.":"Jour sans information : pas de journée ni de repos confirmé. Un jour sans enregistrement n’est pas un jour de repos.",
+"L":"L","M":"M","X":"M","J":"J","V":"V","S":"S","D":"D",
+// --- Partes de empresa ---
+"Partes de empresa":"Rapports d’entreprise","Consumo":"Consommation","Kilómetros":"Kilomètres","Pernoctaciones":"Nuitées","Control mensual de consumo":"Contrôle mensuel de consommation",
+"Control mensual de consumo. Se reutilizan los datos de tu perfil.":"Contrôle mensuel de consommation. Les données de ton profil sont réutilisées.","Parte semanal de kilómetros":"Rapport hebdomadaire de kilomètres",
+"Parte semanal de kilómetros.":"Rapport hebdomadaire de kilomètres.","Parte mensual de pernoctaciones":"Rapport mensuel de nuitées","Añadir repostaje":"Ajouter un ravitaillement","Eliminar repostaje":"Supprimer le ravitaillement",
+"Repostaje · control de consumo":"Ravitaillement · contrôle de consommation","Repostaje · sin lugar":"Ravitaillement · sans lieu","Repostajes":"Ravitaillements","# repostajes":"# ravitaillements",
+"Conductor":"Conducteur","Nº de camión":"N° de camion","Kilometraje actual":"Kilométrage actuel","Introducir kilometraje":"Saisir le kilométrage","Introducir":"Saisir",
+"Último kilometraje registrado":"Dernier kilométrage enregistré","Distancia recorrida":"Distance parcourue","Sin registros anteriores":"Aucun enregistrement précédent","Indica la matrícula":"Indique l’immatriculation",
+"Menor que el último registrado":"Inférieur au dernier enregistré","Sin dato anterior para calcular":"Pas de donnée précédente pour calculer","Revisa el número":"Vérifie le nombre",
+"Inicio de jornada":"Début de journée","Fin de jornada":"Fin de journée","Salida de viaje":"Départ du trajet","Llegada de viaje":"Arrivée du trajet",
+"Litros de gasoil":"Litres de gazole","Litros de AdBlue":"Litres d’AdBlue","Depósito lleno (necesario para calcular el consumo medio)":"Plein complet (nécessaire pour calculer la consommation moyenne)",
+"Base":"Base","Tarjeta":"Carte","Tarjeta de combustible":"Carte carburant","Lugar de repostaje":"Lieu de ravitaillement","Fotografía del ticket":"Photo du ticket","Hacer foto o elegir":"Prendre une photo ou choisir","Quitar foto":"Retirer la photo",
+"La foto se guarda en tu móvil. El reconocimiento de texto no está disponible sin conexión: escribe tú los litros y el kilometraje.":"La photo est enregistrée sur ton téléphone. La reconnaissance de texte n’est pas disponible hors connexion : saisis toi-même les litres et le kilométrage.",
+"Gasoil de hoy":"Gazole du jour","Gasoil del mes":"Gazole du mois","AdBlue del mes":"AdBlue du mois","Consumo medio":"Consommation moyenne","Km entre repostajes":"Km entre ravitaillements","Km al repostar":"Km au ravitaillement",
+"# L AdBlue":"# L d’AdBlue","Evolución del consumo #":"Évolution de la consommation #","Por semanas: semana del @: # L gasoil · # L AdBlue":"Par semaine : semaine du @ : # L gazole · # L AdBlue",
+"Añadir viaje":"Ajouter un trajet","Eliminar viaje":"Supprimer le trajet","Viaje · parte de kilómetros":"Trajet · rapport de kilomètres","Viajes":"Trajets","# viaje":"# trajet","# viajes como remolque":"# trajets comme remorque",
+"Viajes de la semana":"Trajets de la semaine","Historial de viajes":"Historique des trajets","Fecha del viaje":"Date du trajet","Cabeza tractora":"Tracteur","Primer remolque":"Première remorque","Segundo remolque":"Deuxième remorque",
+"Vacío o cargado":"À vide ou chargé","Vacío":"À vide","Cargado":"Chargé","Km de salida":"Km de départ","Km de llegada":"Km d’arrivée","Fecha de carga":"Date de chargement","Fecha de descarga":"Date de déchargement",
+"Hora de carga":"Heure de chargement","Hora de descarga":"Heure de déchargement","Fecha y hora de carga":"Date et heure de chargement","Fecha y hora de descarga":"Date et heure de déchargement",
+"Origen":"Origine","Destino":"Destination","Mercancía":"Marchandise","Km de la semana":"Km de la semaine","Km salida semana":"Km départ semaine","Km llegada semana":"Km arrivée semaine","Km de viajes":"Km de trajets",
+"Barra: porcentaje de kilómetros cargado.":"Barre : pourcentage de kilomètres en charge.","Km del día":"Km du jour","Km del día (@)":"Km du jour (@)","Km del mes":"Km du mois","Km del año":"Km de l’année","Km":"Km","Último km":"Dernier km",
+"Km: # km":"Km : # km","Km: # km + pendientes":"Km : # km + en attente","# km (+# pendientes)":"# km (+# en attente)","Media diaria de km":"Moyenne de km par jour","Recorridos":"Parcours",
+"Añadir pernoctación":"Ajouter une nuitée","Eliminar pernoctación":"Supprimer la nuitée","Pernoctación · En el camión":"Nuitée · Dans le camion","Pernoctación de esta noche":"Nuitée de ce soir",
+"Pernoctaciones en el camión":"Nuitées dans le camion","En el camión":"Dans le camion","En el camión (confirmadas)":"Dans le camion (confirmées)","En casa":"À la maison","En un hotel":"À l’hôtel","Casa":"Maison","Hotel":"Hôtel",
+"Camión":"Camion","Otro lugar":"Autre lieu","Otro o pendiente":"Autre ou en attente","Fecha (noche del)":"Date (nuit du)","Localidad":"Localité","Provincia":"Province","País":"Pays","Lugar de estacionamiento":"Lieu de stationnement",
+"¿Dónde vas a descansar esta noche?":"Où vas-tu te reposer ce soir ?","¿Dónde?":"Où ?","Dónde":"Où","No registrar":"Ne pas noter","Sin indicar":"Non indiqué",
+"Si no eliges nada, no se registra ninguna pernoctación.":"Si tu ne choisis rien, aucune nuitée n’est enregistrée.","Noches":"Nuits","Incluir pernoctaciones previstas (marcadas)":"Inclure les nuitées prévues (marquées)",
+"Rellénalo solo con el vehículo estacionado.":"Remplis-le uniquement véhicule à l’arrêt.","Jornadas, viajes, repostajes y noches":"Journées, trajets, ravitaillements et nuits",
+// --- Finanzas ---
+"Gestión financiera":"Gestion financière","Balance privado":"Bilan privé","Ingresos":"Revenus","Gastos":"Dépenses","Ingreso":"Revenu","Gasto":"Dépense","Ahorro":"Épargne","Importe":"Montant","Importe (€)":"Montant (€)",
+"Categoría":"Catégorie","Añadir gasto":"Ajouter une dépense","Añadir ingreso":"Ajouter un revenu","Eliminar movimiento":"Supprimer le mouvement","Movimientos":"Mouvements","# movimientos":"# mouvements",
+"Sin movimientos en este periodo.":"Aucun mouvement sur cette période.","Sin movimientos. Pulsa «Añadir gasto» o «Añadir ingreso».":"Aucun mouvement. Touche « Ajouter une dépense » ou « Ajouter un revenu ».",
+"Salario":"Salaire","Dietas":"Indemnités de repas","Horas extraordinarias":"Heures supplémentaires","Complementos":"Primes","Ingresos adicionales":"Revenus supplémentaires","Otros ingresos":"Autres revenus",
+"Alimentación":"Alimentation","Transporte":"Transport","Café":"Café","Aparcamiento":"Stationnement","Alojamiento":"Hébergement","Multas confirmadas":"Amendes confirmées","Otros gastos":"Autres dépenses",
+"Vivienda":"Logement","Combustible personal":"Carburant personnel","Gastos de moto":"Dépenses moto","Gastos del día":"Dépenses du jour","↑ Dietas":"↑ Indemnités de repas","↓ Alimentación":"↓ Alimentation",
+"Presupuesto y objetivo":"Budget et objectif","Presupuesto mensual de gastos (€)":"Budget mensuel de dépenses (€)","Objetivo de ahorro mensual (€)":"Objectif d’épargne mensuel (€)","Sin presupuesto":"Sans budget","Sin objetivo":"Sans objectif",
+"Define un presupuesto mensual más abajo para ver el restante.":"Définis un budget mensuel plus bas pour voir le reste.","Porcentaje de ahorro":"Taux d’épargne","Ahorro previsto":"Épargne prévue","Ahorro registrado":"Épargne enregistrée",
+"Previsión de gastos del mes":"Prévision des dépenses du mois","Balance acumulado":"Solde cumulé","Ingreso por hora trabajada":"Revenu par heure travaillée","Ingreso por km":"Revenu par km","Coste medio por jornada":"Coût moyen par journée",
+"Por categorías":"Par catégorie","Por periodo":"Par période","Comparar con año anterior":"Comparer avec l’année précédente","Comparativa":"Comparaison","ingresos # €, gastos # €":"revenus # €, dépenses # €",
+"Las horas trabajadas y los km salen de tus jornadas del periodo. Las multas solo cuentan si las registras como «Multas confirmadas».":"Les heures travaillées et les km proviennent de tes journées de la période. Les amendes ne comptent que si tu les enregistres comme « Amendes confirmées ».",
+"Confirmo que es una multa real y notificada. Las posibles infracciones y las multas simuladas nunca se descuentan solas.":"Je confirme qu’il s’agit d’une amende réelle et notifiée. Les infractions possibles et les amendes simulées ne sont jamais déduites automatiquement.",
+"Finanzas protegidas":"Finances protégées","Esta sección es privada y está protegida con tu PIN.":"Cette section est privée et protégée par ton code PIN.","Desbloquear con PIN":"Déverrouiller avec le code PIN",
+"Bloquear finanzas":"Verrouiller les finances","Bloquear ahora":"Verrouiller maintenant","PIN":"Code PIN","PIN:":"Code PIN :","PIN de finanzas":"Code PIN des finances","Crear PIN":"Créer un code PIN","Quitar PIN":"Supprimer le code PIN","Repite el PIN":"Répète le code PIN",
+"Sin PIN: cualquiera con tu móvil puede ver tus finanzas.":"Sans code PIN : toute personne ayant ton téléphone peut voir tes finances.",
+"El PIN impide que otra persona vea tus finanzas en este móvil. Los datos no se cifran: no es una caja fuerte.":"Le code PIN empêche une autre personne de voir tes finances sur ce téléphone. Les données ne sont pas chiffrées : ce n’est pas un coffre-fort.",
+"impide que otra persona vea tus finanzas en este móvil, pero los datos no se cifran.":"empêche une autre personne de voir tes finances sur ce téléphone, mais les données ne sont pas chiffrées.",
+"Gastos e ingresos personales (privado)":"Dépenses et revenus personnels (privé)",
+// --- Más / menú ---
+"Historial":"Historique","Asistente inteligente":"Assistant intelligent","Academia":"Académie","Academia ADS #":"Académie ADS #","Normativa":"Réglementation","Infracciones":"Infractions","Estadísticas":"Statistiques",
+"Vehículos":"Véhicules","Centro de descargas":"Centre de téléchargements","Copias de seguridad":"Sauvegardes","Perfil personal":"Profil personnel","Cuenta y sincronización":"Compte et synchronisation",
+"Tus datos en Android y iPhone":"Tes données sur Android et iPhone","IA, tacógrafo, finanzas y más":"IA, chronotachygraphe, finances et plus","Escribe o dicta y lo reparto":"Écris ou dicte et je répartis",
+"Estado, compensaciones e historial":"État, compensations et historique","Gráficos y comparativas":"Graphiques et comparaisons","Historial por matrícula":"Historique par immatriculation","Empresa, personal o a medida":"Entreprise, personnel ou sur mesure",
+"Exportar e importar tus datos":"Exporter et importer tes données","Avisos, apariencia y guardado":"Alertes, apparence et enregistrement","Conductor, vehículo, firma y PIN":"Conducteur, véhicule, signature et code PIN",
+"Ayuda y normativa":"Aide et réglementation","Organización profesional":"Organisation professionnelle","Jornada y tacógrafo":"Journée et chronotachygraphe","Inteligencia artificial":"Intelligence artificielle","Prevención":"Prévention",
+// --- Historial / búsqueda ---
+"Matrícula, lugar o fecha":"Immatriculation, lieu ou date","Buscar en el historial":"Rechercher dans l’historique","Jornadas":"Journées","# jornadas":"# journées","# registros":"# enregistrements","# resultados":"# résultats",
+"Organizar por":"Trier par",
+// --- Vehículos ---
+"Añadir vehículo":"Ajouter un véhicule","Marca y modelo":"Marque et modèle","Remolque":"Remorque","Rígido":"Porteur","Kilómetros por vehículo":"Kilomètres par véhicule","Todos los vehículos":"Tous les véhicules",
+"Cada matrícula conserva su propio historial de jornadas, viajes, kilómetros y consumo, aunque cambies de camión o de remolque.":"Chaque immatriculation conserve son propre historique de journées, trajets, kilomètres et consommation, même si tu changes de camion ou de remorque.",
+"Quitar de la lista":"Retirer de la liste","Quitarlo de la lista no borra sus jornadas, viajes ni repostajes.":"Le retirer de la liste ne supprime ni ses journées, ni ses trajets, ni ses ravitaillements.",
+// --- Infracciones / prevención ---
+"Estado actual":"État actuel","Qué falta para evaluar":"Ce qui manque pour évaluer","Compensaciones de descanso semanal":"Compensations de repos hebdomadaire","Historial de posibles infracciones":"Historique des infractions possibles",
+"Ver normativa":"Voir la réglementation","No hay descansos semanales reducidos registrados.":"Aucun repos hebdomadaire réduit enregistré.","No hay posibles infracciones en tu historial con datos completos.":"Aucune infraction possible dans ton historique avec des données complètes.",
+"No hay ningún descanso semanal confirmado (# h o más entre jornadas).":"Aucun repos hebdomadaire confirmé (# h ou plus entre les journées).","Prevención de infracciones":"Prévention des infractions","Niveles de aviso":"Niveaux d’alerte",
+"Verde · Correcto":"Vert · Correct","Amarillo · Cerca del límite":"Jaune · Proche de la limite","Naranja · Atención inmediata":"Orange · Attention immédiate","Rojo · Posible infracción":"Rouge · Infraction possible","Gris · Información insuficiente":"Gris · Information insuffisante",
+"🟢 Correcto: #":"🟢 Correct : #","🟡 Cerca del límite: #":"🟡 Proche de la limite : #","🟠 Atención inmediata: #":"🟠 Attention immédiate : #","🔴 Posible infracción: #":"🔴 Infraction possible : #","⚪ Información insuficiente: #":"⚪ Information insuffisante : #",
+"Según los datos disponibles.":"Selon les données disponibles.","Normalmente quedan # min o menos.":"Il reste normalement # min ou moins.","Normalmente quedan # min o menos, o ya ha pasado la hora del descanso normal.":"Il reste normalement # min ou moins, ou l’heure du repos normal est déjà passée.",
+"Con datos completos, una cifra supera la referencia. Es orientativo.":"Avec des données complètes, un chiffre dépasse la référence. C’est indicatif.","La app te dice qué falta para evaluarlo.":"L’application t’indique ce qui manque pour l’évaluer.",
+"# niveles · orientativo":"# niveaux · indicatif","Conducción diaria de # h alcanzada":"Conduite journalière de # h atteinte","Pausa de # h #":"Pause après # h #","Pausa de # h #:":"Pause après # h # :",
+"Descanso diario":"Repos journalier","Descanso semanal":"Repos hebdomadaire","Descanso semanal:":"Repos hebdomadaire :","Conducción diaria:":"Conduite journalière :","Semana (# h)":"Semaine (# h)","Semana (# h):":"Semaine (# h) :",
+"Dos semanas (# h)":"Deux semaines (# h)","Dos semanas (# h):":"Deux semaines (# h) :","Dos semanas":"Deux semaines","Dos semanas consecutivas":"Deux semaines consécutives","Dos semanas: # h # min de # h":"Deux semaines : # h # min sur # h",
+"Tiempo de trabajo semanal":"Temps de travail hebdomadaire","Tiempo de trabajo semanal:":"Temps de travail hebdomadaire :","Tiempo de trabajo semanal (Directiva #/#/CE, art. #):":"Temps de travail hebdomadaire (directive #/#/CE, art. #) :",
+"Trabajo nocturno (RD #/#, art. # bis.#):":"Travail de nuit (RD #/#, art. # bis.#) :","Compensaciones (art. #):":"Compensations (art. #) :","Máxima conducción seguida sin pausa válida:":"Conduite maximale continue sans pause valable :",
+"Lunes a domingo · art. #":"Lundi à dimanche · art. #","Art. # · régimen general":"Art. # · régime général","Referencia # h · Km # km":"Référence # h · Km # km",
+"Reglas que se aplican y límites":"Règles appliquées et limites","Referencias que calcula":"Références calculées","Lo que NO evalúa":"Ce qu’elle N’évalue PAS","Cómo calcula":"Comment elle calcule","Normas de referencia":"Normes de référence",
+"Importes de las sanciones":"Montants des sanctions","Tacógrafo digital":"Chronotachygraphe numérique","Trabajo":"Travail","Descansos":"Repos","Descansos (en jornada)":"Repos (pendant la journée)","Descansos confirmados":"Repos confirmés","Descansos y libres":"Repos et congés",
+"Pausas":"Pauses","Horas de conducción":"Heures de conduite","Dentro de las jornadas":"Pendant les journées",
+"Conducir un doble tráiler no es conducción en equipo: aquí siempre se calcula como un solo conductor.":"Conduire un double remorque n’est pas de la conduite en équipage : ici, le calcul est toujours fait pour un seul conducteur.",
+"ADS # es una herramienta personal de organización y seguimiento. No sustituye al tacógrafo digital ni a sus registros oficiales. Sus avisos son orientativos y no evalúan todas las excepciones ni todos los requisitos legales.":"ADS # est un outil personnel d’organisation et de suivi. Il ne remplace pas le chronotachygraphe numérique ni ses enregistrements officiels. Ses alertes sont indicatives et n’évaluent pas toutes les exceptions ni toutes les exigences légales.",
+"Nunca declara una infracción ni el cumplimiento global de la normativa.":"Elle ne déclare jamais une infraction ni la conformité globale à la réglementation.",
+"Excepciones, fuerza mayor, transbordadores o trenes, conducción en equipo, compensaciones de descansos semanales reducidos ni normas de otros países.":"Exceptions, force majeure, ferries ou trains, conduite en équipage, compensations de repos hebdomadaires réduits ni règles d’autres pays.",
+"La app no muestra importes: en España dependen del porcentaje de exceso, de la clasificación de la infracción y del baremo vigente, que se ha actualizado varias veces. Consulta la LOTT consolidada en el BOE o a tu asociación profesional.":"L’application n’affiche pas de montants : en Espagne, ils dépendent du pourcentage de dépassement, de la classification de l’infraction et du barème en vigueur, mis à jour plusieurs fois. Consulte la LOTT consolidée au BOE ou ton association professionnelle.",
+"La conducción diaria se aproxima con la conducción de cada jornada. El periodo de # h empieza al inicio de la jornada si confirmas el descanso anterior.":"La conduite journalière est estimée à partir de la conduite de chaque journée. La période de # h commence au début de la journée si tu confirmes le repos précédent.",
+"El artículo # del Reglamento (CE) #/# fija # h # min de conducción antes de una pausa.":"L’article # du règlement (CE) #/# fixe # h # min de conduite avant une pause.",
+"tras # h # de conducción, pausa de # min o de # min seguida de # min, en ese orden.":"après # h # de conduite, pause de # min ou de # min suivie de # min, dans cet ordre.",
+"no más de # h seguidas de trabajo sin pausa; pausas de # min si trabajas entre # y # h, y de # min si trabajas más de # h (fraccionables en periodos de # min).":"pas plus de # h de travail d’affilée sans pause ; pauses de # min si tu travailles entre # et # h, et de # min au-delà de # h (fractionnables par périodes de # min).",
+"si trabajas entre las # y las #, la jornada de trabajo diaria no puede superar # h por cada periodo de # h.":"si tu travailles entre # et #, la journée de travail ne peut pas dépasser # h par période de # h.",
+"máximo # h en una semana; la media de # h en cuatro meses no se evalúa.":"maximum # h par semaine ; la moyenne de # h sur quatre mois n’est pas évaluée.",
+"un descanso semanal reducido se compensa en bloque antes del final de la tercera semana siguiente.":"un repos hebdomadaire réduit est compensé en une fois avant la fin de la troisième semaine suivante.",
+"# h de conducción diaria (# h dos veces por semana), # h semanales, # h en dos semanas.":"# h de conduite journalière (# h deux fois par semaine), # h par semaine, # h sur deux semaines.",
+": el tacógrafo y su uso.":" : le chronotachygraphe et son utilisation.",": tiempo de trabajo de los conductores (pausas del trabajo efectivo).":" : temps de travail des conducteurs (pauses du travail effectif).",": clasificación de infracciones.":" : classification des infractions.",
+// --- Estadísticas ---
+"Resumen de jornadas":"Résumé des journées","Duración de jornadas":"Durée des journées","Duración media":"Durée moyenne","Duración media de jornada":"Durée moyenne de journée","Conducción por semana":"Conduite par semaine",
+"Conducción por semanas":"Conduite par semaines","Conducción por mes":"Conduite par mois","Acumulado":"Cumul","Evolución #":"Évolution #","Ver tabla de datos":"Voir le tableau de données",
+"Informe mensual (PDF)":"Rapport mensuel (PDF)","Informe anual (PDF)":"Rapport annuel (PDF)","Imprimir mes":"Imprimer le mois","Imprimir año":"Imprimer l’année","Registro del mes":"Registre du mois",
+"Para obtener el PDF, elige «Guardar como PDF» en el diálogo de impresión.":"Pour obtenir le PDF, choisis « Enregistrer au format PDF » dans la boîte d’impression.",
+// --- Descargas ---
+"Empresa":"Entreprise","Modo empresa.":"Mode entreprise.","Plantillas en blanco (sin datos)":"Modèles vierges (sans données)","Fecha de referencia":"Date de référence",
+"Antes de descargar, compartir o imprimir verás el documento completo.":"Avant de télécharger, partager ou imprimer, tu verras le document complet.",
+"Se excluyen siempre: salario, ingresos, gastos personales, ahorro, presupuesto, alquiler, multas personales, deudas, datos bancarios, notas privadas de jornadas y conversaciones con el asistente. No van en ninguna hoja, pestaña ni metadato.":"Toujours exclus : salaire, revenus, dépenses personnelles, épargne, budget, loyer, amendes personnelles, dettes, données bancaires, notes privées de journées et conversations avec l’assistant. Ils ne figurent dans aucune feuille, onglet ni métadonnée.",
+"Incluye finanzas: no la envíes a la empresa":"Contient les finances : ne l’envoie pas à l’entreprise","Nunca se incluye en los documentos de empresa":"N’est jamais inclus dans les documents d’entreprise",
+"Exportación completa (privada)":"Export complet (privé)","Añadir fotos de tickets al PDF de consumo":"Ajouter les photos des tickets au PDF de consommation","Incluir logotipo de la empresa (no hay logotipo en Perfil)":"Inclure le logo de l’entreprise (aucun logo dans le profil)",
+"Incluir mi firma (no hay firma guardada)":"Inclure ma signature (aucune signature enregistrée)","Incluir logotipo de la empresa":"Inclure le logo de l’entreprise","Incluir mi firma":"Inclure ma signature",
+"Privacidad de las descargas":"Confidentialité des téléchargements",
+"En el modo empresa nunca se incluyen salario, ingresos, gastos, ahorro, presupuesto, alquiler, multas personales, deudas, datos bancarios, notas privadas de jornadas ni lo que escribes al asistente. Los archivos se crean en tu móvil y no llevan metadatos personales.":"En mode entreprise, ne sont jamais inclus : salaire, revenus, dépenses, épargne, budget, loyer, amendes personnelles, dettes, données bancaires, notes privées de journées ni ce que tu écris à l’assistant. Les fichiers sont créés sur ton téléphone et ne contiennent pas de métadonnées personnelles.",
+// --- Copias ---
+"Exportar copia (JSON)":"Exporter une sauvegarde (JSON)","Importar copia":"Importer une sauvegarde","Importar una copia":"Importer une sauvegarde","Mostrar mi copia":"Afficher ma sauvegarde","Copiar texto":"Copier le texte",
+"Importar este texto":"Importer ce texte","Copiar o pegar la copia como texto":"Copier ou coller la sauvegarde en texte","Pega aquí el texto de una copia para importarla":"Colle ici le texte d’une sauvegarde pour l’importer",
+"Exporta una copia cada semana y siempre antes de cambiar de móvil o de navegador. Admite copias de versiones anteriores de ADS #.":"Exporte une sauvegarde chaque semaine et toujours avant de changer de téléphone ou de navigateur. Les sauvegardes des versions précédentes d’ADS # sont acceptées.",
+"CSV jornadas":"CSV journées","CSV tramos":"CSV segments","CSV finanzas":"CSV finances","Borrar todos los datos":"Supprimer toutes les données","Copia de rescate":"Copie de secours","Descargar copia de rescate":"Télécharger la copie de secours",
+"ADS # no pudo leer tus registros al abrirse y guardó una copia intacta de lo que había. Descárgala e impórtala con «Importar copia».":"ADS # n’a pas pu lire tes enregistrements à l’ouverture et a gardé une copie intacte. Télécharge-la et importe-la avec « Importer une sauvegarde ».",
+"Guardado automático activo. Historial real: # jornadas y # movimientos.":"Enregistrement automatique actif. Historique réel : # journées et # mouvements.",
+"Guardado persistente no confirmado: el navegador podría borrar los datos si necesita espacio. Exporta copias con frecuencia.":"Stockage persistant non confirmé : le navigateur pourrait effacer les données s’il manque de place. Exporte des sauvegardes souvent.",
+"Pedir guardado persistente":"Demander un stockage persistant",
+// --- Ajustes / aplicación ---
+"Aplicación":"Application","Instalar aplicación":"Installer l’application","Buscar actualizaciones":"Rechercher des mises à jour","Archivo local":"Fichier local","Navegador":"Navigateur","Aplicación instalada":"Application installée",
+"Sin conexión":"Hors connexion","Preparada":"Prête","Preparando…":"Préparation…","No disponible aquí":"Non disponible ici","Almacenamiento permanente":"Stockage permanent","Concedido":"Accordé","No concedido todavía":"Pas encore accordé",
+"Notificaciones del sistema":"Notifications du système","Permitidas":"Autorisées","Bloqueadas":"Bloquées","Sin permiso":"Sans autorisation","No disponibles":"Non disponibles","Permitir notificaciones":"Autoriser les notifications","Probar aviso":"Tester une alerte",
+"Instálala para abrirla a pantalla completa desde tu pantalla de inicio.":"Installe-la pour l’ouvrir en plein écran depuis ton écran d’accueil.","Instala ADS # PRO":"Installe ADS # PRO",
+"Ábrela desde tu pantalla de inicio, sin barra del navegador.":"Ouvre-la depuis ton écran d’accueil, sans barre du navigateur.","Nueva versión disponible":"Nouvelle version disponible","Tus registros se conservan.":"Tes enregistrements sont conservés.",
+"Avisos en segundo plano":"Alertes en arrière-plan","Mensajes de voz en español":"Messages vocaux","Margen inferior extra":"Marge inférieure supplémentaire","Auméntalo si el visor de tu móvil tapa la parte de abajo.":"Augmente-la si l’affichage de ton téléphone masque le bas de l’écran.",
+"Reiniciar tema":"Réinitialiser le thème","Se actualiza solo":"Se met à jour tout seul",
+"Avisan cuando falten estos minutos para la pausa de # h #, para las # h de conducción y para la hora límite del descanso diario.":"Alertent quand il reste ces minutes avant la pause de # h #, les # h de conduite et l’heure limite du repos journalier.",
+"En el navegador, los avisos solo funcionan con ADS # abierta y la pantalla encendida. Para avisos en segundo plano usa la app Android.":"Dans le navigateur, les alertes ne fonctionnent qu’avec ADS # ouverte et l’écran allumé. Pour des alertes en arrière-plan, utilise l’application Android.",
+"En el navegador, los avisos de voz y sonido solo funcionan con la app abierta y la pantalla encendida. En la app Android de ADS #, los avisos se programan como notificaciones del sistema, aunque Android puede retrasarlas con el ahorro de batería.":"Dans le navigateur, les alertes vocales et sonores ne fonctionnent qu’avec l’application ouverte et l’écran allumé. Dans l’application Android d’ADS #, les alertes sont programmées comme notifications du système, même si Android peut les retarder avec l’économiseur de batterie.",
+"Usa la app solo con el vehículo estacionado. Los avisos de voz están pensados para no tener que mirar el móvil.":"Utilise l’application uniquement véhicule à l’arrêt. Les alertes vocales sont pensées pour ne pas avoir à regarder le téléphone.",
+"Creador: Adama D. S. · ADS # PRO # · Versión #":"Créateur : Adama D. S. · ADS # PRO # · Version #","Versión #":"Version #",
+// --- Perfil ---
+"Nombre del conductor":"Nom du conducteur","Nombre para el saludo":"Prénom pour le salut","Empresa (aparece en el título del parte de kilómetros)":"Entreprise (apparaît dans le titre du rapport de kilomètres)",
+"Vehículo habitual":"Véhicule habituel","Se reutiliza en los partes":"Réutilisé dans les rapports","Guardar perfil":"Enregistrer le profil","Logotipo de la empresa":"Logo de l’entreprise","Sin logotipo":"Sans logo","Elegir imagen":"Choisir une image",
+"Súbelo tú si tu empresa te lo facilita. Solo aparece si lo marcas al descargar.":"Ajoute-le si ton entreprise te le fournit. Il n’apparaît que si tu le coches au téléchargement.",
+"Mi firma":"Ma signature","Tu firma":"Ta signature","Sin firma guardada":"Aucune signature enregistrée","Dibujar firma":"Dessiner la signature","Borrar firma":"Effacer la signature","Guardar firma":"Enregistrer la signature",
+"Firma con el dedo dentro del recuadro.":"Signe avec le doigt dans le cadre.","Recuadro de firma":"Cadre de signature","Se guarda en tu móvil y solo se añade a un documento cuando lo autorizas en la descarga.":"Elle est enregistrée sur ton téléphone et n’est ajoutée à un document que si tu l’autorises au téléchargement.",
+// --- Asistente / Academia ---
+"Interpretar":"Interpréter","Dictar":"Dicter","Vista previa editable":"Aperçu modifiable","Intérprete local · sin conexión":"Interprète local · hors connexion","Guardar y añadir otro":"Enregistrer et ajouter un autre",
+"Corrige lo que haga falta. Los campos vacíos no se guardan: no invento datos.":"Corrige ce qu’il faut. Les champs vides ne sont pas enregistrés : je n’invente pas de données.",
+"Escribe o dicta lo que has hecho. Lo reparto entre jornada, tacógrafo, viajes, consumo, pernoctaciones y gastos personales, te enseño una vista previa editable y no guardo nada sin tu confirmación. Para dictar, usa el micrófono del teclado.":"Écris ou dicte ce que tu as fait. Je le répartis entre journée, chronotachygraphe, trajets, consommation, nuitées et dépenses personnelles, je te montre un aperçu modifiable et je n’enregistre rien sans ta confirmation. Pour dicter, utilise le micro du clavier.",
+"Esta versión usa reglas locales en español: funciona sin internet y tus datos no salen del teléfono. Entiende horas (#), duraciones («dos horas y dieciséis minutos», «media hora»), kilómetros, actividades (conducir, pausa, descanso, carga, descarga, espera) y gastos o ingresos en euros.":"Cette version utilise des règles locales en espagnol : elle fonctionne sans internet et tes données ne quittent pas le téléphone. Elle comprend les heures (#), les durées (« dos horas y dieciséis minutos », « media hora »), les kilomètres, les activités et les dépenses ou revenus en euros. Pour l’instant, écris en espagnol.",
+"¿Cómo funciona y cómo conectar una IA en línea?":"Comment ça marche et comment connecter une IA en ligne ?",
+"Ejercicios de dificultad progresiva (niveles # a #). Tu progreso se guarda en este dispositivo.":"Exercices de difficulté progressive (niveaux # à #). Ta progression est enregistrée sur cet appareil.",
+"Pregunta # de # · Nivel #":"Question # sur # · Niveau #","# de # correctas":"# sur # correctes","# de # correctas · # respondidas":"# sur # correctes · # répondues","No es correcto.":"Ce n’est pas correct.","Repasa":"Révise",
+// --- Ayuda / limitaciones ---
+"Funciones con limitaciones":"Fonctions avec limitations","Reconocimiento de texto de tickets:":"Reconnaissance de texte des tickets :","Avisos con la app cerrada:":"Alertes avec l’application fermée :",
+"Compartir por WhatsApp o correo:":"Partager par WhatsApp ou e-mail :","Instalar como aplicación (PWA):":"Installer comme application (PWA) :",
+"solo en la app Android (APK). En el navegador avisan con la app abierta.":"uniquement dans l’application Android (APK). Dans le navigateur, elles alertent avec l’application ouverte.",
+"usa el menú de compartir del móvil. Si el navegador no lo permite, el archivo se descarga y tú lo adjuntas.":"utilise le menu de partage du téléphone. Si le navigateur ne le permet pas, le fichier est téléchargé et tu le joins toi-même.",
+// --- Bienvenida / cuenta ---
+"Bienvenido a ADS # PRO":"Bienvenue dans ADS # PRO","Completar mi perfil":"Compléter mon profil","Tus registros se guardan":"Tes enregistrements sont enregistrés",
+", dentro de esta aplicación. No se envían a ningún servidor.":", dans cette application. Ils ne sont envoyés à aucun serveur.",
+"Haz una copia de seguridad cada semana: si borras los datos de Chrome o desinstalas la app, los registros se pueden perder.":"Fais une sauvegarde chaque semaine : si tu effaces les données de Chrome ou désinstalles l’application, les enregistrements peuvent être perdus.",
+"Cuenta ADS #":"Compte ADS #","Iniciar sesión":"Se connecter","Crear cuenta":"Créer un compte","Correo electrónico":"E-mail","Contraseña":"Mot de passe","Repite la contraseña":"Répète le mot de passe","Mínimo # caracteres":"Minimum # caractères",
+"Mostrar contraseña":"Afficher le mot de passe","Ocultar contraseña":"Masquer le mot de passe","Entrar":"Se connecter","Continuar con Google":"Continuer avec Google","Continuar con Apple":"Continuer avec Apple","¿Has olvidado tu contraseña?":"Mot de passe oublié ?",
+"Recuperar contraseña":"Récupérer le mot de passe","Enviar enlace":"Envoyer le lien","Te enviaremos un enlace a tu correo. Ábrelo en este móvil y podrás escribir una contraseña nueva.":"Nous t’enverrons un lien par e-mail. Ouvre-le sur ce téléphone pour choisir un nouveau mot de passe.",
+"Guarda tus registros en tu base de datos privada y sincronízalos entre Android y iPhone. Sin cuenta, ADS # sigue funcionando solo en este móvil.":"Enregistre tes données dans ta base de données privée et synchronise-les entre Android et iPhone. Sans compte, ADS # continue de fonctionner uniquement sur ce téléphone.",
+"Sin cuenta · solo en este móvil":"Sans compte · uniquement sur ce téléphone","Sin configurar":"Non configuré","Configurar solo en este móvil":"Configurer uniquement sur ce téléphone","Guardar configuración":"Enregistrer la configuration",
+"Clave publishable (pública)":"Clé publishable (publique)","Project URL":"Project URL","Nunca pongas aquí la clave secreta (sb_secret_… o service_role).":"Ne mets jamais ici la clé secrète (sb_secret_… ou service_role).",
+"Mi cuenta":"Mon compte","Correo":"E-mail","Acceso":"Accès","Correo y contraseña":"E-mail et mot de passe","Google":"Google","Apple":"Apple","Sincronizando…":"Synchronisation…","Sincronizado":"Synchronisé","Error":"Erreur",
+"Última sincronización":"Dernière synchronisation","Todavía no":"Pas encore","Cambios pendientes":"Modifications en attente","Al día":"À jour","Sincronizar ahora":"Synchroniser maintenant","Cerrar sesión":"Se déconnecter",
+"Privacidad":"Confidentialité","Cerrar sesión y borrar datos de este móvil":"Se déconnecter et effacer les données de ce téléphone","Borrar mis datos de la nube":"Effacer mes données du cloud",
+"Descargar la copia previa a la sincronización":"Télécharger la copie d’avant synchronisation","Cambiar a esta cuenta":"Passer à ce compte","Nueva contraseña":"Nouveau mot de passe","Guardar contraseña":"Enregistrer le mot de passe","Ahora no":"Pas maintenant",
+"Volver a iniciar sesión":"Se reconnecter","Error de sincronización":"Erreur de synchronisation","Todo sincronizado.":"Tout est synchronisé.","Sesión cerrada. Tus registros siguen en este móvil.":"Déconnecté. Tes enregistrements restent sur ce téléphone.",
+"Correo o contraseña incorrectos.":"E-mail ou mot de passe incorrect.","Escribe un correo válido.":"Saisis une adresse e-mail valide.","Escribe tu contraseña.":"Saisis ton mot de passe.","La contraseña debe tener al menos # caracteres.":"Le mot de passe doit contenir au moins # caractères.",
+"Las dos contraseñas no coinciden.":"Les deux mots de passe ne correspondent pas.","Todavía no has confirmado tu correo. Abre el enlace que te enviamos.":"Tu n’as pas encore confirmé ton e-mail. Ouvre le lien que nous t’avons envoyé.",
+"Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.":"Un compte existe déjà avec cet e-mail. Connecte-toi ou récupère le mot de passe.",
+"Se han enviado demasiados correos. Espera un rato y vuelve a intentarlo.":"Trop d’e-mails ont été envoyés. Attends un moment et réessaie.","Demasiados intentos seguidos. Espera un minuto.":"Trop de tentatives d’affilée. Attends une minute.",
+"El enlace ha caducado o ya se usó. Pide uno nuevo.":"Le lien a expiré ou a déjà été utilisé. Demandes-en un nouveau.","Sin conexión con el servidor. Se reintentará automáticamente.":"Pas de connexion au serveur. Nouvel essai automatique.",
+"Contraseña cambiada. Ya has iniciado sesión.":"Mot de passe modifié. Tu es connecté.","Escribe tu nueva contraseña.":"Saisis ton nouveau mot de passe.","Correo confirmado. Ya has iniciado sesión.":"E-mail confirmé. Tu es connecté.",
+"Sesión iniciada. Tus registros se están sincronizando.":"Connecté. Tes enregistrements sont en cours de synchronisation.",
+// --- Saludo / meses compuestos ---
+"Semana del @":"Semaine du @","Semana del @: # min":"Semaine du @ : # min","Semana del @: # h # min":"Semaine du @ : # h # min","Semana del @ al @":"Semaine du @ au @","Desde el @":"Depuis le @","# semanas hasta el @":"# semaines jusqu’au @",
+"# → @ # · # h # min":"# → @ # · # h # min","# → en curso · # h # min":"# → en cours · # h # min","# → en curso · # h # min de conducción":"# → en cours · # h # min de conduite","# → @ # · # h # min de conducción · # km":"# → @ # · # h # min de conduite · # km",
+"@ # → ahora":"@ # → maintenant","@ # → en curso":"@ # → en cours","# h # min de conducción":"# h # min de conduite","de # h":"sur # h","de #":"sur #","Últ. #":"Dern. #",
+"Conducción #–#":"Conduite #–#","Pausas #–#":"Pauses #–#","Sin clasificar #–#":"Non classé #–#","# pendiente":"# en attente","# jornadas · # viajes · # L gasoil · # L/# km":"# journées · # trajets · # L gazole · # L/# km"
+,"Protección de datos":"Protection des données","Conflictos resueltos":"Conflits résolus","Recuperar registros borrados (# días)":"Récupérer les enregistrements supprimés (# jours)","Exportar mis datos":"Exporter mes données",
+"Política de privacidad":"Politique de confidentialité","política de privacidad":"politique de confidentialité","Zona sensible":"Zone sensible","Eliminar mi cuenta":"Supprimer mon compte","Tu nombre":"Ton prénom",
+"¿Cómo quieres que te salude ADS #?":"Comment veux-tu qu’ADS # te salue ?","Al crear una cuenta aceptas la":"En créant un compte, tu acceptes la",".":".",
+"Tus registros solo son visibles con tu cuenta: la base de datos bloquea el acceso a cualquier otro usuario.":"Tes enregistrements ne sont visibles qu’avec ton compte : la base de données bloque l’accès à tout autre utilisateur.",
+"No se suben: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes de avisos y apariencia de cada móvil.":"Ne sont pas envoyés : le code PIN des finances, les photos des tickets, le simulateur ni les réglages d’alertes et d’apparence de chaque téléphone.",
+"Si usas la jornada abierta en dos móviles a la vez, se queda el último cambio.":"Si tu utilises la journée ouverte sur deux téléphones à la fois, la dernière modification est conservée.",
+"Idioma · Langue":"Idioma · Langue","Los partes de empresa se generan siempre en español, como los formularios originales de la empresa.":"Les rapports d’entreprise sont toujours générés en espagnol, comme les formulaires originaux de l’entreprise.",
+"Copias automáticas en este móvil":"Copies automatiques sur ce téléphone","Se guarda una copia al día durante # días. Sirven para volver atrás si algo sale mal.":"Une copie est conservée par jour pendant # jours. Elles permettent de revenir en arrière en cas de problème.",
+"Restaurar":"Restaurer","Descargar":"Télécharger","Copia diaria":"Copie quotidienne","Antes de actualizar":"Avant la mise à jour","Antes de restaurar":"Avant la restauration","Copia manual":"Copie manuelle","Guardar una copia ahora":"Enregistrer une copie maintenant",
+"En línea":"En ligne","Estado de conexión":"État de la connexion","Recuperar":"Récupérer","Recuperado":"Récupéré","Novedades":"Nouveautés","Actualizar ahora":"Mettre à jour maintenant",
+"Repostaje":"Ravitaillement","Fin de la pausa":"Fin de la pause","Descanso diario normal":"Repos journalier normal","Conducción diaria de # h":"Conduite journalière de # h","Prueba":"Test","Prueba de aviso":"Test d’alerte",
+"según los tiempos registrados, te quedan # minutos de conducción antes de alcanzar las cuatro horas y media.":"selon les temps enregistrés, il te reste # minutes de conduite avant d’atteindre quatre heures et demie.",
+"según los tiempos registrados, te quedan # minutos para alcanzar las nueve horas de conducción diaria.":"selon les temps enregistrés, il te reste # minutes avant d’atteindre neuf heures de conduite journalière.",
+"quedan # minutos para la hora límite de inicio del descanso diario normal, a las #.":"il reste # minutes avant l’heure limite de début du repos journalier normal, à #.",
+"quedan # minutos para completar la pausa de # minutos.":"il reste # minutes pour terminer la pause de # minutes.","ya has completado la pausa de # minutos.":"tu as terminé la pause de # minutes.",
+"llevas # horas y # minutos de conducción desde la última pausa válida.":"tu conduis depuis # heures et # minutes depuis la dernière pause valable.","La próxima pausa está prevista a las #.":"La prochaine pause est prévue à #.",
+"Así verás los avisos de pausas y descansos.":"Voici comment tu verras les alertes de pauses et de repos.","Notificaciones activadas.":"Notifications activées.",
+"Bienvenido a ADS # PRO":"Bienvenue dans ADS # PRO","Mensajes de voz":"Messages vocaux","Hola":"Bonjour","# cambios por enviar":"# modifications à envoyer","Versión #":"Version #",
+"Creador: Adama D. S. · ADS # PRO · Versión #":"Créateur : Adama D. S. · ADS # PRO · Version #","Creador: Adama D. S. · Versión # · Todo funciona sin conexión.":"Créateur : Adama D. S. · Version # · Tout fonctionne hors connexion.",
+"Tus registros se guardan solo en este móvil, dentro de esta aplicación. No se envían a ningún servidor.":"Tes enregistrements sont conservés uniquement sur ce téléphone, dans cette application. Ils ne sont envoyés à aucun serveur.",
+"solo en este móvil":"uniquement sur ce téléphone","Sin cuenta":"Sans compte","Más → Copias de seguridad → Exportar copia":"Plus → Sauvegardes → Exporter une sauvegarde",
+"¿Ya usabas ADS # en otro archivo o en otro navegador? Allí, ve a":"Tu utilisais déjà ADS # dans un autre fichier ou navigateur ? Là-bas, va dans",
+". Después impórtala aquí y recuperarás tus jornadas, partes y finanzas.":". Importe-la ensuite ici pour retrouver tes journées, rapports et finances.",
+"Necesitas conexión a internet para entrar. La app sigue funcionando sin conexión.":"Une connexion internet est nécessaire pour se connecter. L’application continue de fonctionner hors connexion.",
+"Creando cuenta…":"Création du compte…","Entrando…":"Connexion…","Enviando…":"Envoi…","Guardando…":"Enregistrement…","Un momento…":"Un instant…",
+"La sesión ha caducado. Vuelve a iniciar sesión.":"La session a expiré. Reconnecte-toi.","Cerrar sesión y borrar datos de este móvil":"Se déconnecter et effacer les données de ce téléphone",
+"Tus registros se quedan en este móvil.":"Tes enregistrements restent sur ce téléphone.","Cambiar de cuenta":"Changer de compte","Borrar este móvil":"Effacer ce téléphone","Borrar de la nube":"Effacer du cloud",
+"Sí, borrar definitivamente":"Oui, effacer définitivement","Última confirmación: tus registros se borrarán definitivamente de Supabase.":"Dernière confirmation : tes enregistrements seront définitivement effacés de Supabase.",
+"Falta conectar la app con tu proyecto de Supabase. La forma recomendada es editar el archivo":"L’application n’est pas encore connectée à ton projet Supabase. La méthode recommandée est de modifier le fichier",
+"en GitHub (paso # de la guía).":"sur GitHub (étape # du guide).","Ir a mi cuenta":"Aller à mon compte"
+,"Ahora, en la jornada en curso.":"Maintenant, dans la journée en cours.","Año #":"Année #","Se añadirá a la jornada del @ #":"Sera ajouté à la journée du @ #",
+"# min sin clasificar.":"# min non classées.","# min de tramos superpuestos.":"# min de segments qui se chevauchent.","Datos insuficientes para las dos semanas.":"Données insuffisantes pour les deux semaines.",
+"Días sin información":"Jours sans information","En el camión (prevista)":"Dans le camion (prévue)","· Conducción:":"· Conduite :","· Trabajo efectivo:":"· Travail effectif :",
+"¿Cuánto tiempo seguido puedes conducir antes de hacer una pausa?":"Combien de temps peux-tu conduire d’affilée avant de faire une pause ?",
+"No hay jornadas iniciadas este día.":"Aucune journée commencée ce jour-là.","Día sin información.":"Jour sans information.",
+"Incluir las fotos de los tickets (archivo más grande)":"Inclure les photos des tickets (fichier plus lourd)","Ley #/# de Ordenación de los Transportes Terrestres":"Loi #/# d’organisation des transports terrestres (LOTT)",
+", arts. # a #, modificado por el":", art. # à #, modifié par le","(LOTT, arts. #–#) y su Reglamento (ROTT): infracciones y sanciones en España; y":"(LOTT, art. #–#) et son règlement (ROTT) : infractions et sanctions en Espagne ; et",
+"Marca y modelo":"Marque, modèle",
+"descanso diario normal de # h (o # h + # h) o reducido de # h, como máximo tres reducidos entre dos descansos semanales; debe completarse dentro de las # h siguientes al fin del descanso anterior. Descanso semanal normal de # h o reducido de # h, que debe empezar como máximo al final de seis periodos de # h.":"repos journalier normal de # h (ou # h + # h) ou réduit de # h, au maximum trois réduits entre deux repos hebdomadaires ; il doit être pris dans les # h suivant la fin du repos précédent. Repos hebdomadaire normal de # h ou réduit de # h, qui doit commencer au plus tard à la fin de six périodes de # h.",
+"requiere publicar el archivo en una web con https. Abierto desde Descargas no se puede instalar como PWA; usa el APK.":"nécessite de publier le fichier sur un site en https. Ouvert depuis les téléchargements, il ne peut pas être installé comme PWA.",
+"no está disponible sin conexión en un archivo HTML. Puedes adjuntar la foto y escribir los datos. La futura app Android podría hacerlo con el reconocimiento de texto del propio teléfono.":"n’est pas disponible hors connexion. Tu peux joindre la photo et saisir les données toi-même.",
+"Para conectar un modelo de IA en línea en el futuro: crea un pequeño servidor propio que guarde la clave de la API, y haz que la app llame a ese servidor. Nunca pegues una clave de API dentro de este archivo HTML ni dentro del APK: cualquiera podría leerla. Las funciones que dependan de internet se marcarán como «en línea»; el registro, los cálculos y los avisos seguirán funcionando sin conexión.":"Pour connecter un jour une IA en ligne : crée un petit serveur qui garde la clé d’API et fais appeler ce serveur par l’application. Ne colle jamais une clé d’API dans ce fichier HTML ni dans l’APK : n’importe qui pourrait la lire. Les fonctions dépendant d’internet seront marquées « en ligne » ; la saisie, les calculs et les alertes continueront de fonctionner hors connexion.",
+"Día sin información: no hay jornada ni descanso confirmado.":"Jour sans information : pas de journée ni de repos confirmé.","Un día sin registro no es un día de descanso.":"Un jour sans enregistrement n’est pas un jour de repos.","ene":"janv.","feb":"févr.","mar":"mars","abr":"avr.","may":"mai","jun":"juin","jul":"juil.","ago":"août","sep":"sept.","oct":"oct.","nov":"nov.","dic":"déc.",
+"L @":"L @","M @":"M @","X @":"M @","J @":"J @","V @":"V @","S @":"S @","D @":"D @","reducido #":"réduit #","# · reducido #":"# · réduit #","Automatización":"Automatisation","Art. #:":"Art. # :"
+};
+
+/* ===== ADS 360 PRO · Idiomas (español / francés) =====
+   La app está escrita en español. En francés, un traductor recorre la pantalla y sustituye los textos
+   conocidos (FR_DICT). Lo que escribe el usuario y los documentos de empresa (.pg) no se traducen. */
+(function(){'use strict';
+var KEY='ads360-lang',LANG='es';try{LANG=localStorage.getItem(KEY)||(/^fr/i.test(navigator.language||'')?'fr':'es')}catch(e){}
+if(LANG!=='fr')LANG='es';
+var MES={enero:'janvier',febrero:'février',marzo:'mars',abril:'avril',mayo:'mai',junio:'juin',julio:'juillet',agosto:'août',septiembre:'septembre',octubre:'octobre',noviembre:'novembre',diciembre:'décembre'};
+var MESC={ene:'janv.',feb:'févr.',mar:'mars',abr:'avr.',may:'mai',jun:'juin',jul:'juil.',ago:'août',sep:'sept.',oct:'oct.',nov:'nov.',dic:'déc.'};
+var DIA={lunes:'lundi',martes:'mardi','miércoles':'mercredi',jueves:'jeudi',viernes:'vendredi','sábado':'samedi',domingo:'dimanche'};
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+var D=window.FR_DICT||{};
+// meses sueltos y con año
+Object.keys(MES).forEach(function(m){var M=cap(m),F=cap(MES[m]);D[M]=F;D[M+' #']=F+' #';D[M+' #: # min']=F+' # : # min';D[M+' #: # h # min']=F+' # : # h # min'});
+var RE_LARGA=/(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo|lunes|martes|miércoles|jueves|viernes|sábado|domingo),? (\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?: de (\d{4}))?/g;
+var RE_CORTA=/\b(\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b(?: (\d{4}))?/g;
+var RE_NUM=/\d+(?:[.,:]\d+)*/g;
+function larga(m,d,n,mes,y){var w=DIA[d.toLowerCase()];if(d.charAt(0)===d.charAt(0).toUpperCase())w=cap(w);return w+' '+n+' '+MES[mes]+(y?' '+y:'')}
+function corta(m,n,mes,y){return n+' '+MESC[mes]+(y?' '+y:'')}
+function exact(t){t=t.replace(/[\u00a0\u202f]/g,' ');var L=[],C=[],N=[];
+  var k=t.replace(RE_LARGA,function(){L.push(larga.apply(null,arguments));return'§'}).replace(RE_CORTA,function(){C.push(corta.apply(null,arguments));return'@'}).replace(RE_NUM,function(x){N.push(x);return'#'});
+  var v=D[k],up=false;if(v==null){var lk=k.charAt(0).toLowerCase()+k.slice(1);if(lk!==k&&D[lk]!=null){v=D[lk];up=true}}if(v==null)return null;var a=0,b=0,c=0;if(up)v=v.charAt(0).toUpperCase()+v.slice(1);
+  return v.replace(/[§@#]/g,function(ch){return ch==='§'?(L[a++]||''):ch==='@'?(C[b++]||''):(N[c]!=null?N[c++]:'')})}
+function one(t){var r=exact(t);if(r!=null)return r;
+  var m=/^(Hola), (.{1,40})\.$/.exec(t);if(m)return'Bonjour, '+m[2]+'.';
+  if(RE_LARGA.test(t)){RE_LARGA.lastIndex=0;var x=t.replace(RE_LARGA,larga);if(/^[§\d\s,·:–\-]*$/.test(x.replace(/[A-Za-zÀ-ÿ]+/g,function(w){return /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/.test(w)?'':w})))return x}
+  RE_LARGA.lastIndex=0;
+  var c=t.replace(RE_CORTA,corta);if(c!==t&&/^[\d\s.,:·–\-→()+]*$/.test(c.replace(/(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?/g,'')))return c;
+  return null}
+function tr(t){if(LANG!=='fr'||!t||!/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(t))return t;
+  var lead=/^\s*/.exec(t)[0],tail=/\s*$/.exec(t)[0],s=t.trim();if(!s)return t;
+  var r=any(s);
+  if(r==null&&s.indexOf(' · ')>0){var ch=false,p=s.split(' · ').map(function(x){var y=any(x);if(y!=null){ch=true;return y}return x});if(ch)r=p.join(' · ')}
+  if(r==null&&s.indexOf(': ')>0)r=colon(s);
+  if(r==null){var nm=/^([^,]{1,30}), (.+)$/.exec(s);if(nm){var z=one(nm[2]);if(z!=null)r=nm[1]+', '+z}}
+  if(r==null&&/\. /.test(s)){var ok=true,ps=s.split('. '),sent=ps.map(function(x,i){var y=any(i<ps.length-1?x+'.':x);if(y==null)ok=false;return y});if(ok)r=sent.join(' ')}
+  return r==null?t:lead+r+tail}
+function any(x){var r=one(x);if(r==null&&x.indexOf(': ')>0)r=colon(x);return r}
+function colon(s){var i=s.indexOf(': '),a=s.slice(0,i),b=s.slice(i+2),x=one(a),y=any(b);if(x==null&&y==null)return null;
+  if(y==null&&b.indexOf(' · ')>0){var ch=false,p=b.split(' · ').map(function(q){var w=one(q);if(w!=null){ch=true;return w}return q});if(ch)y=p.join(' · ')}
+  return(x==null?a:x)+' : '+(y==null?b:y)}
+var SKIP='script,style,textarea,.pg,[data-noi18n],[contenteditable]';
+function node(n){var p=n.parentElement;if(!p||p.closest(SKIP))return;var v=n.nodeValue,r;if(LANG==='fr'&&v.trim()==='Inicio'){r=p.closest('nav,.tabbar,[role=navigation]')?v.replace('Inicio','Accueil'):v.replace('Inicio','Début')}else r=tr(v);if(r!==v)n.nodeValue=r}
+function attrs(e){if(e.closest&&e.closest('.pg,[data-noi18n]'))return;['placeholder','aria-label','title','alt'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v){var r=tr(v);if(r!==v)e.setAttribute(a,r)}})}
+function walk(root){if(root.nodeType===3){node(root);return}if(root.nodeType!==1)return;if(root.closest&&root.closest(SKIP))return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))node(n);
+  attrs(root);root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(attrs)}
+var busy=false;
+function start(){document.documentElement.lang=LANG;if(LANG!=='fr')return;walk(document.body);document.title=tr(document.title);
+  new MutationObserver(function(ms){if(busy)return;busy=true;try{ms.forEach(function(m){if(m.type==='characterData')node(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(walk)})}finally{busy=false}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']})}
+window.ADS360_i18n={lang:LANG,tr:tr,L:function(es,fr){return LANG==='fr'&&fr!=null?fr:es},
+  set:function(l){try{localStorage.setItem(KEY,l==='fr'?'fr':'es')}catch(e){}location.reload()},
+  speechLang:function(){return LANG==='fr'?'fr-FR':'es-ES'}};
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+
+</script>
 <script>
 /* ===== ADS 360 PRO · Cuenta y sincronización con Supabase =====
    - Sin librerías externas: usa directamente la API REST de Supabase Auth y de la base de datos.
@@ -2969,6 +3340,8 @@ render();
    - No se sincronizan: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes del aparato. */
 (function(){'use strict';
 var core=window.ADS360_core;if(!core)return;
+var L=function(es,fr){return window.ADS360_i18n?ADS360_i18n.L(es,fr):es};
+
 var $=function(i){return document.getElementById(i)};
 var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
 var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
@@ -2979,7 +3352,7 @@ function lsj(k,v){if(v===undefined){try{return JSON.parse(ls(k)||'null')}catch(e
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function now(){return Date.now()}
 function hm(ms){var d=new Date(ms);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-function dhm(ms){var d=new Date(ms),t=new Date();return(d.toDateString()===t.toDateString()?'hoy':('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2))+' a las '+hm(ms)}
+function dhm(ms){var d=new Date(ms),t=new Date();return(d.toDateString()===t.toDateString()?L('hoy','aujourd’hui'):('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2))+L(' a las ',' à ')+hm(ms)}
 var DEV=ls(KDEV);if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10)+now().toString(36);ls(KDEV,DEV)}
 
 /* ---------- Configuración del proyecto ---------- */
@@ -2991,7 +3364,7 @@ function conf(){var c=window.ADS360_CONFIG||{},o=lsj(KCONF)||{};
   else if(!/^https:\/\/[^\s\/?#]+$/i.test(url)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url))err='La dirección del proyecto debe empezar por https:// (por ejemplo https://abcd.supabase.co).';
   else if(/^sb_secret_/i.test(key))err='Has puesto la clave SECRETA. Bórrala de inmediato y usa la clave «publishable» (sb_publishable_…). Si la subiste a GitHub, regénerala en Supabase.';
   else{var p=key.split('.');if(p.length===3){var pl=b64json(p[1]);if(pl&&pl.role==='service_role')err='Has puesto la clave service_role (secreta). Usa la clave publishable o anon.'}}
-  return{url:url,key:key,ok:!err,err:err,local:!!(o.url||o.key)}}
+  return{url:url,key:key,ok:!err,err:err,local:!!(o.url||o.key),apple:!!c.appleLogin,privacy:c.privacyUrl||'privacidad.html'}}
 var C=conf();
 
 /* ---------- Sesión ---------- */
@@ -3000,8 +3373,10 @@ function jwtInfo(t){var p=String(t||'').split('.');return p.length===3?b64json(p
 function setAuth(s){if(!s||!s.access_token){A=null;lsj(KAUTH,null);return}
   var info=jwtInfo(s.access_token)||{},u=s.user||{};
   A={access_token:s.access_token,refresh_token:s.refresh_token||(A&&A.refresh_token)||'',expires_at:s.expires_at?+s.expires_at:(now()/1000|0)+(+s.expires_in||3600),
-     user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||''}};
+     user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||'',name:umName(u.user_metadata)||umName(info.user_metadata)||(A&&A.user&&A.user.name)||''}};
   lsj(KAUTH,A)}
+function umName(m){if(!m)return'';var n=m.full_name||m.name||m.given_name||'';return String(n).trim().split(/\s+/)[0].slice(0,30)}
+function fillName(){try{if(A&&A.user.name&&!core.getCfg().name)core.setCfg({name:A.user.name})}catch(e){}}
 function Err(msg,code,status){var e=new Error(msg);e.code=code||'';e.status=status||0;return e}
 var ERRS={invalid_credentials:'Correo o contraseña incorrectos.',invalid_grant:'Correo o contraseña incorrectos.',email_not_confirmed:'Todavía no has confirmado tu correo. Abre el enlace que te enviamos.',
   user_already_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',email_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',
@@ -3053,11 +3428,13 @@ function detect(){if(applying||!ST.init||!A||ST.uid!==A.user.id)return 0;var s=s
   if(n)saveST();return n}
 function rowsFor(keys,s){return keys.map(function(key){var i=key.indexOf('|'),k=key.slice(0,i),rid=key.slice(i+1),d=s[k]&&s[k][rid];
   return{user_id:A.user.id,kind:k,rid:rid,data:d===undefined?null:d,deleted:d===undefined,client_ts:ST.out[key],device:DEV}})}
-function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringify(core.getReal())),cfgP=null,touched=[],chg=false;
+var KCONFL='ads360-conflicts';function conflicts(){return lsj(KCONFL)||[]}
+function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringify(core.getReal())),cfgP=null,touched=[],chg=false,s0=null,cf=[];
   rows.forEach(function(r){if(KINDS.indexOf(r.kind)<0)return;var key=r.kind+'|'+r.rid,pend=ST.out[key],S=sh(r.kind),loc=S[r.rid],ts=+r.client_ts||0;
     if(r.updated_at&&r.updated_at>ST.cursor)ST.cursor=r.updated_at;
     if(pend&&pend>ts)return;if(!pend&&loc&&loc[1]>ts)return;
     if(loc&&loc[1]===ts&&!pend&&loc[0]!=='?')return;
+    if(pend){s0=s0||snapshot();var lv=s0[r.kind]&&s0[r.kind][r.rid];if(lv!==undefined&&JSON.stringify(lv)!==JSON.stringify(r.data))cf.push({k:r.kind,rid:r.rid,local:lv,remote:r.deleted?null:r.data,at:now(),dev:r.device||''})}
     if(r.kind==='cfg'){if(!r.deleted&&r.data)cfgP=r.data}
     else if(ARR.indexOf(r.kind)>=0){var a=R[r.kind]||(R[r.kind]=[]),ix=-1;for(var i=0;i<a.length;i++)if(String(a[i].id)===r.rid){ix=i;break}
       if(r.deleted){if(ix>=0){a.splice(ix,1);chg=true}}else{var d=r.data||{};d.id=d.id||r.rid;if(ix>=0)a[ix]=d;else a.push(d);chg=true}}
@@ -3065,7 +3442,12 @@ function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringif
     delete ST.out[key];S[r.rid]=[r.deleted?'-':'?',ts];if(!r.deleted)touched.push([r.kind,r.rid])});
   applying=true;try{if(chg){R.jor=(R.jor||[]).sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:1});core.setReal(R)}if(cfgP)core.setCfg(pick(cfgP,CFG_SYNC))}finally{applying=false}
   var s=snapshot();touched.forEach(function(x){var S=sh(x[0]),v=s[x[0]]&&s[x[0]][x[1]];if(S[x[1]]&&S[x[1]][0]==='?')S[x[1]][0]=v===undefined?'-':fnv(JSON.stringify(v))});
-  saveST()}
+  saveST();
+  if(cf.length)logConflicts(cf);
+  if(chg)dupCheck()}
+function logConflicts(cf){var all=cf.concat(conflicts()).slice(0,40);lsj(KCONFL,all);{core.toast(L('Se ha resuelto un conflicto entre móviles: se ha guardado la versión de este móvil en Cuenta → Conflictos.','Un conflit entre téléphones a été résolu : la version de ce téléphone est conservée dans Compte → Conflits.'))}}
+function dupCheck(){var R=core.getReal(),seen={},d=[];(R.jor||[]).forEach(function(j){var k=j.sd+' '+j.st+' '+(j.plate||'');if(seen[k]&&seen[k]!==j.id)d.push(j.sd.split('-').reverse().slice(0,2).join('/')+' '+j.st);seen[k]=j.id});
+  if(d.length)core.toast(L('Posible jornada duplicada: ','Journée peut-être en double : ')+d.slice(0,3).join(', ')+L('. Revísala en Historial.','. Vérifie-la dans l’historique.'))}
 function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.\d{3})\d+/,'$1'),d=new Date(Date.parse(since)-5000).toISOString(),all=[];
   function page(off){return authed('/rest/v1/'+TABLE+'?select=kind,rid,data,deleted,client_ts,updated_at&updated_at=gt.'+encodeURIComponent(d)+'&order=updated_at.asc,kind.asc,rid.asc&limit='+PAGE+'&offset='+off).then(function(rows){
     rows=rows||[];all=all.concat(rows);return rows.length===PAGE?page(off+PAGE):all})}
@@ -3074,7 +3456,8 @@ function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.
   function batch(i){if(i>=keys.length)return Promise.resolve(sent);var part=keys.slice(i,i+BATCH),rows=rowsFor(part,s),ts={};part.forEach(function(k){ts[k]=ST.out[k]});
     return authed('/rest/v1/'+TABLE+'?on_conflict=user_id,kind,rid',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=representation'}).then(function(back){
       var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid;if(+r.client_ts>ts[key])newer.push(r)});
-      part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);return batch(i+BATCH)})}
+      var cf=[];newer.forEach(function(r){var lv=s[r.kind]&&s[r.kind][r.rid];if(lv!==undefined&&JSON.stringify(lv)!==JSON.stringify(r.data))cf.push({k:r.kind,rid:r.rid,local:lv,remote:r.deleted?null:r.data,at:now(),dev:r.device||''})});
+      part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);if(cf.length)logConflicts(cf);return batch(i+BATCH)})}
   return batch(0)}
 function backupLocal(why){var R=core.getReal(),n=(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length;if(!n)return false;
   try{ls(KBACK,JSON.stringify({app:'ADS 360',why:why,date:new Date().toISOString(),data:R,cfg:pick(core.getCfg(),CFG_SYNC)}));return true}catch(e){return false}}
@@ -3090,7 +3473,7 @@ function sync(manual){if(!C.ok){status('off');return Promise.resolve()}if(!A){st
   if(ST.uid!==A.user.id){if(ST.uid&&ST.init){askOwner();return Promise.resolve()}blankST(A.user.id,A.user.email)}
   status('sync');
   busy=(ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync())
-    .then(function(){busy=null;status('ok');renderUI();if(again){again=false;return sync()}},function(e){busy=null;
+    .then(function(){busy=null;status('ok');fillName();renderUI();if(again){again=false;return sync()}},function(e){busy=null;
       if(e.code==='nosession'){status('out');renderUI(true);return}
       status(e.status===0?'pend':'err',e.status===0?'':errText(e));renderUI()});
   return busy}
@@ -3109,16 +3492,38 @@ setInterval(function(){if(document.visibilityState==='visible'&&A&&C.ok&&navigat
 /* ---------- Acciones de cuenta ---------- */
 function redirect(){return location.origin+location.pathname}
 function signIn(email,pw){return api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}}).then(function(s){setAuth(s);return sync(true)})}
-function signUp(email,pw){return api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email,password:pw}}).then(function(s){
+function signUp(email,pw,name){if(name){try{if(!core.getCfg().name)core.setCfg({name:name})}catch(e){}}return api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email,password:pw,data:name?{full_name:name}:{}}}).then(function(s){
   if(s&&s.access_token){setAuth(s);return sync(true).then(function(){return'in'})}
   if(s&&s.user&&Array.isArray(s.user.identities)&&s.user.identities.length===0)return'exists';return'mail'})}
+function resend(email){return api('/auth/v1/resend?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{type:'signup',email:email}})}
 function recover(email){return api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email}})}
 function newPassword(pw){return authed('/auth/v1/user',{method:'PUT',body:{password:pw}})}
-function google(){if(!navigator.onLine){uiErr('Necesitas conexión a internet para iniciar sesión con Google.');return}
-  location.href=C.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect())}
+function oauth(p){if(!navigator.onLine){uiErr(L('Necesitas conexión a internet para iniciar sesión.','Une connexion internet est nécessaire pour se connecter.'));return}
+  location.href=C.url+'/auth/v1/authorize?provider='+p+'&redirect_to='+encodeURIComponent(redirect())}
+function google(){oauth('google')}
 function signOut(wipe,silent){var t=A&&A.access_token;if(t&&navigator.onLine)api('/auth/v1/logout',{method:'POST',token:t}).catch(function(){});
   setAuth(null);if(wipe){applying=true;try{core.reset()}finally{applying=false}ST={};lsj(KSTATE,null)}
   status('out');mode='login';renderUI(true);if(!silent)core.toast(wipe?'Sesión cerrada y registros borrados de este móvil.':'Sesión cerrada. Tus registros siguen en este móvil.')}
+function dl(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function allRows(table,sel){var out=[];function page(o){return authed('/rest/v1/'+table+'?select='+sel+'&order='+(table==='ads360_history'?'changed_at.desc':'kind.asc,rid.asc')+'&limit=1000&offset='+o).then(function(r){out=out.concat(r||[]);return(r||[]).length===1000?page(o+1000):out})}return page(0)}
+function exportMine(){return allRows(TABLE,'kind,rid,data,deleted,client_ts,device,updated_at').then(function(rows){
+  var hist=allRows('ads360_history','kind,rid,data,op,changed_at').catch(function(){return null});return hist.then(function(h){
+  var o={app:'ADS 360 PRO',tipo:'Exportación de datos personales (RGPD, art. 15 y 20)',fecha:new Date().toISOString(),cuenta:{id:A.user.id,correo:A.user.email,acceso:A.user.provider||'email'},
+    nube:{registros:rows,historial_90_dias:h},este_movil:{registros:core.getReal(),perfil:pick(core.getCfg(),CFG_SYNC)},
+    nota:'Datos guardados en Supabase (encargado del tratamiento). El PIN, las fotos de los tickets y el simulador solo existen en el móvil.'};
+  dl('ADS360_mis_datos_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o,null,1));return rows.length})})}
+function deleteAccount(){return authed('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}}).then(function(){applying=true;try{core.reset()}finally{applying=false}
+  ST={};lsj(KSTATE,null);lsj(KCONFL,null);setAuth(null);status('out');mode='login';renderUI(true);core.toast(L('Tu cuenta y todos tus datos de la nube se han eliminado. También se han borrado los registros de este móvil.','Ton compte et toutes tes données du cloud ont été supprimés. Les enregistrements de ce téléphone ont aussi été effacés.'))})}
+var KLBL={jor:['Jornada','Journée'],fin:['Movimiento de finanzas','Mouvement financier'],fuel:['Repostaje','Ravitaillement'],trips:['Viaje','Trajet'],nights:['Pernoctación','Nuitée'],veh:['Vehículo','Véhicule'],free:['Día de descanso o libre','Jour de repos ou congé'],comp:['Compensación','Compensation'],cfg:['Perfil','Profil']};
+function recDesc(k,d){var x=KLBL[k]?L(KLBL[k][0],KLBL[k][1]):k;if(!d||typeof d!=='object')return x;var day=d.sd||d.d||'';if(day)day=day.split('-').reverse().join('/');
+  var extra=k==='jor'?(d.st||'')+(d.plate?' · '+d.plate:''):k==='fin'?((d.amt||0)/100).toFixed(2).replace('.',',')+' €'+(d.note?' · '+d.note:''):k==='fuel'?(d.gas||0)+' L'+(d.place?' · '+d.place:''):k==='trips'?(d.from||'')+' → '+(d.to||''):k==='nights'?(d.town||''):k==='veh'?(d.plate||''):'';
+  return x+(day?' · '+day:'')+(extra?' · '+extra:'')}
+function restoreRec(k,rid,data){var R=JSON.parse(JSON.stringify(core.getReal()));if(k==='cfg'){core.setCfg(pick(data,CFG_SYNC));return}
+  if(ARR.indexOf(k)>=0){var a=R[k]||(R[k]=[]),i=a.findIndex(function(x){return String(x.id)===rid});data.id=data.id||rid;if(i>=0)a[i]=data;else a.push(data)}else{(R[k]||(R[k]={}))[rid]=data}
+  core.setReal(R)}
+var TRASH=null;
+function loadTrash(){return authed('/rest/v1/ads360_history?select=id,kind,rid,data,op,changed_at&op=eq.delete&order=changed_at.desc&limit=200').then(function(rows){
+  var cur=snapshot();TRASH=(rows||[]).filter(function(r){return r.data&&!(cur[r.kind]&&cur[r.kind][r.rid]!==undefined)});return TRASH})}
 function wipeCloud(){return authed('/rest/v1/'+TABLE+'?user_id=eq.'+encodeURIComponent(A.user.id),{method:'DELETE'}).then(function(){var e=A.user.email;ST={};lsj(KSTATE,null);setAuth(null);status('out');mode='login';renderUI(true);core.toast('Datos borrados de la nube. Tus registros siguen en este móvil. ('+e+')')})}
 
 /* ---------- Vuelta desde correo o Google (#access_token=…) ---------- */
@@ -3135,6 +3540,7 @@ var mode='login',pendingMsg='',pendingErr='';
 
 /* ---------- Interfaz ---------- */
 var GICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+var AICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.17-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.74 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.83-1.23 1.18-2.42 1.2-2.48-.03-.01-2.29-.88-2.31-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.68.97.07 1.96-.49 2.56-1.23z"/></svg>';
 var shown='';
 function uiErr(m){var e=$('acErr');if(e){e.textContent=m||'';e.hidden=!m}if(m){var i=$('acMsg');if(i)i.hidden=true}}
 function uiMsg(m){var e=$('acMsg');if(e){e.textContent=m||'';e.hidden=!m}if(m)uiErr('')}
@@ -3155,16 +3561,21 @@ function html(sc){var intro='<p class="line m" style="margin-top:0">Guarda tus r
     (ST.uid&&ST.init&&A&&ST.uid!==A.user.id?'<div class="acmsg err">'+esc(ownerMsg())+'</div><div class="rowb"><button class="pri" id="acOwner">Cambiar a esta cuenta</button></div>':'')+
     '<div class="rowb"><button class="pri" id="acSync">Sincronizar ahora</button><button id="acOut">Cerrar sesión</button></div></div>'+
     '<div class="card"><div class="ch"><h2>Privacidad</h2></div><ul class="mlist"><li>Tus registros solo son visibles con tu cuenta: la base de datos bloquea el acceso a cualquier otro usuario.</li><li>No se suben: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes de avisos y apariencia de cada móvil.</li><li>Si usas la jornada abierta en dos móviles a la vez, se queda el último cambio.</li></ul>'+
-    '<div class="rowb"><button id="acOutWipe" class="del">Cerrar sesión y borrar datos de este móvil</button><button id="acWipeCloud" class="del">Borrar mis datos de la nube</button></div>'+(ls(KBACK)?'<div class="rowb"><button id="acBack">Descargar la copia previa a la sincronización</button></div>':'')+'</div>';
+    '<div class="rowb"><button id="acExport">Exportar mis datos</button><button class="lnk" id="acPriv">Política de privacidad</button></div></div>'+
+    '<div class="card"><div class="ch"><h2>Protección de datos</h2></div>'+
+    '<div class="pwast"><div><span>Conflictos resueltos</span><b>'+conflicts().length+'</b></div></div>'+(conflicts().length?'<div id="acConfl"></div>':'')+
+    '<div class="rowb"><button id="acTrash">Recuperar registros borrados (90 días)</button></div><div id="acTrashBox"></div>'+(ls(KBACK)?'<div class="rowb"><button id="acBack">Descargar la copia previa a la sincronización</button></div>':'')+'</div>'+
+    '<div class="card"><div class="ch"><h2>Zona sensible</h2></div><div class="rowb"><button id="acOutWipe" class="del">Cerrar sesión y borrar datos de este móvil</button><button id="acWipeCloud" class="del">Borrar mis datos de la nube</button><button id="acDelAcc" class="del">Eliminar mi cuenta</button></div></div>';
   if(sc==='recovery')return'<div class="card"><div class="ch"><h2>Nueva contraseña</h2></div>'+msgs+field('acPw','Nueva contraseña','password','new-password','Mínimo 8 caracteres')+field('acPw2','Repite la contraseña','password','new-password')+pwToggle()+
     '<div class="rowb"><button class="pri" id="acPwSave">Guardar contraseña</button><button id="acPwSkip">Ahora no</button></div></div>';
   if(sc==='forgot')return'<div class="card"><div class="ch"><h2>Recuperar contraseña</h2></div><p class="line m" style="margin-top:0">Te enviaremos un enlace a tu correo. Ábrelo en este móvil y podrás escribir una contraseña nueva.</p>'+msgs+field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+
     '<div class="rowb"><button class="pri" id="acSend">Enviar enlace</button><button id="acBackLogin">Volver</button></div></div>';
   var up=sc==='signup';
   return'<div class="card"><div class="ch"><h2>Cuenta ADS 360</h2></div>'+intro+'<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="acTabIn" aria-pressed="'+!up+'">Iniciar sesión</button><button id="acTabUp" aria-pressed="'+up+'">Crear cuenta</button></div>'+msgs+
-    field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+field('acPw','Contraseña','password',up?'new-password':'current-password',up?'Mínimo 8 caracteres':'')+(up?field('acPw2','Repite la contraseña','password','new-password'):'')+pwToggle()+
+    (up?field('acName','¿Cómo quieres que te salude ADS 360?','text','given-name','Tu nombre'):'')+field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+field('acPw','Contraseña','password',up?'new-password':'current-password',up?'Mínimo 8 caracteres':'')+(up?field('acPw2','Repite la contraseña','password','new-password'):'')+pwToggle()+
     '<div class="rowb"><button class="pri" id="acGo">'+(up?'Crear cuenta':'Entrar')+'</button></div>'+
-    '<div class="acor"><span>o</span></div><button class="acg" id="acGoogle">'+GICON+' Continuar con Google</button>'+
+    '<div class="acor"><span>o</span></div><button class="acg" id="acGoogle">'+GICON+' Continuar con Google</button>'+(C.apple?'<button class="acg acapple" id="acApple">'+AICON+' Continuar con Apple</button>':'')+
+    '<p class="hint">Al crear una cuenta aceptas la <a href="'+esc(C.privacy)+'" target="_blank" rel="noopener">política de privacidad</a>.</p>'+
     (up?'':'<div class="rowb"><button class="lnk" id="acForgot">¿Has olvidado tu contraseña?</button></div>')+'</div>'}
 function val(id){var e=$(id);return e?e.value.trim():''}
 function okEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)}
@@ -3177,13 +3588,13 @@ function bind(sc){function on(id,f){var e=$(id);if(e)e.onclick=f}
     if(!okEmail(em)){uiErr('Escribe un correo válido.');return}if(pw.length<(up?8:1)){uiErr(up?'La contraseña debe tener al menos 8 caracteres.':'Escribe tu contraseña.');return}
     if(up&&pw!==$('acPw2').value){uiErr('Las dos contraseñas no coinciden.');return}if(!navigator.onLine){uiErr('Necesitas conexión a internet para entrar. La app sigue funcionando sin conexión.');return}
     busyBtn(b,true,up?'Creando cuenta…':'Entrando…');
-    (up?signUp(em,pw):signIn(em,pw).then(function(){return'in'})).then(function(r){busyBtn(b,false);
+    (up?signUp(em,pw,val('acName')):signIn(em,pw).then(function(){return'in'})).then(function(r){busyBtn(b,false);
       if(r==='in'){mode='login';renderUI();uiMsg('Sesión iniciada. Tus registros se están sincronizando.')}
       else if(r==='exists')uiErr(ERRS.user_already_exists);
-      else{mode='login';renderUI();$('acEmail').value=em;uiMsg('Te hemos enviado un correo a '+em+'. Ábrelo y toca el enlace para confirmar la cuenta. Después inicia sesión aquí.')}},
-      function(e){busyBtn(b,false);uiErr(errText(e))})});
+      else{mode='login';renderUI();$('acEmail').value=em;uiMsg(L('Te hemos enviado un correo a '+em+'. Ábrelo y toca el enlace para confirmar la cuenta. Después inicia sesión aquí.','Nous avons envoyé un e-mail à '+em+'. Ouvre-le et touche le lien pour confirmer le compte. Ensuite, connecte-toi ici.'))}},
+      function(e){busyBtn(b,false);uiErr(errText(e));if(e.code==='email_not_confirmed'||/not confirmed/i.test(e.message||'')){var x=document.createElement('button');x.className='lnk';x.id='acResend';x.textContent=L('Reenviar el correo de confirmación','Renvoyer l’e-mail de confirmation');$('acErr').after(x);x.onclick=function(){x.disabled=true;resend(em).then(function(){x.remove();uiMsg(L('Correo de confirmación reenviado a '+em+'. Ábrelo en este móvil.','E-mail de confirmation renvoyé à '+em+'. Ouvre-le sur ce téléphone.'))},function(e2){x.disabled=false;uiErr(errText(e2))})}}})});
   on('acSend',function(){var b=this,em=val('acEmail');if(!okEmail(em)){uiErr('Escribe un correo válido.');return}busyBtn(b,true,'Enviando…');
-    recover(em).then(function(){busyBtn(b,false);uiMsg('Si existe una cuenta con '+em+', recibirás un enlace en unos minutos. Revisa también la carpeta de spam.')},function(e){busyBtn(b,false);uiErr(errText(e))})});
+    recover(em).then(function(){busyBtn(b,false);uiMsg(L('Si existe una cuenta con '+em+', recibirás un enlace en unos minutos. Revisa también la carpeta de spam.','Si un compte existe avec '+em+', tu recevras un lien dans quelques minutes. Vérifie aussi les spams.'))},function(e){busyBtn(b,false);uiErr(errText(e))})});
   on('acPwSave',function(){var b=this,pw=$('acPw').value;if(pw.length<8){uiErr('La contraseña debe tener al menos 8 caracteres.');return}if(pw!==$('acPw2').value){uiErr('Las dos contraseñas no coinciden.');return}
     busyBtn(b,true,'Guardando…');newPassword(pw).then(function(){busyBtn(b,false);mode='login';renderUI();uiMsg('Contraseña cambiada. Ya has iniciado sesión.');sync(true)},function(e){busyBtn(b,false);uiErr(errText(e))})});
   on('acPwSkip',function(){mode='login';renderUI();sync(true)});
@@ -3193,7 +3604,19 @@ function bind(sc){function on(id,f){var e=$(id);if(e)e.onclick=f}
     core.confirm('Se cerrará la sesión y se borrarán TODOS los registros de este móvil. Siguen guardados en tu cuenta y volverán al iniciar sesión.','Borrar este móvil',function(){signOut(true)})});
   on('acWipeCloud',function(){core.confirm('Se borrarán de la nube TODOS tus registros sincronizados. Los de este móvil se conservan. Esta acción no se puede deshacer.','Borrar de la nube',function(){
     core.confirm('Última confirmación: tus registros se borrarán definitivamente de Supabase.','Sí, borrar definitivamente',function(){wipeCloud().catch(function(e){uiErr(errText(e))})})})});
-  on('acBack',dlBackup);on('acOwner',function(){core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)});
+  on('acBack',dlBackup);on('acApple',function(){oauth('apple')});
+  on('acPriv',function(){window.open(C.privacy,'_blank','noopener')});
+  on('acExport',function(){var b=this;busyBtn(b,true,L('Preparando…','Préparation…'));exportMine().then(function(n){busyBtn(b,false);uiMsg(L('Exportación descargada: '+n+' registros de la nube y los de este móvil.','Export téléchargé : '+n+' enregistrements du cloud et ceux de ce téléphone.'))},function(e){busyBtn(b,false);uiErr(errText(e))})});
+  on('acDelAcc',function(){core.confirm(L('Se eliminará tu cuenta y TODOS tus datos de la nube (registros e historial). También se borrarán los registros de este móvil. Antes descargaré una exportación de tus datos. No se puede deshacer.','Ton compte et TOUTES tes données du cloud (enregistrements et historique) seront supprimés, ainsi que les enregistrements de ce téléphone. Je téléchargerai d’abord un export de tes données. Action irréversible.'),L('Eliminar mi cuenta','Supprimer mon compte'),function(){
+    exportMine().catch(function(){}).then(function(){core.confirm(L('Última confirmación: ¿eliminar definitivamente la cuenta '+A.user.email+'?','Dernière confirmation : supprimer définitivement le compte '+A.user.email+' ?'),L('Sí, eliminar','Oui, supprimer'),function(){deleteAccount().catch(function(e){uiErr(e.status===404||e.code==='PGRST202'?L('Falta activar esta función en Supabase: ejecuta ads360_supabase_2027_3.sql (guía, paso 4).','Fonction à activer dans Supabase : exécute ads360_supabase_2027_3.sql (guide, étape 4).'):errText(e))})})})})});
+  on('acTrash',function(){var b=this,box=$('acTrashBox');busyBtn(b,true,L('Buscando…','Recherche…'));loadTrash().then(function(rows){busyBtn(b,false);
+    if(!rows.length){box.innerHTML='<p class="hint">'+L('No hay registros borrados recuperables.','Aucun enregistrement supprimé récupérable.')+'</p>';return}
+    box.innerHTML=rows.slice(0,60).map(function(r,i){return'<div class="odr"><span>'+esc(recDesc(r.kind,r.data))+'<br><small>'+L('Borrado ','Supprimé ')+esc(dhm(Date.parse(r.changed_at)))+'</small></span><b><button class="lnk" data-trash="'+i+'">'+L('Recuperar','Récupérer')+'</button></b></div>'}).join('');
+    box.querySelectorAll('[data-trash]').forEach(function(x){x.onclick=function(){var r=TRASH[+x.dataset.trash];restoreRec(r.kind,r.rid,JSON.parse(JSON.stringify(r.data)));x.disabled=true;x.textContent=L('Recuperado','Récupéré');core.toast(L('Registro recuperado. Se sincronizará con tus otros móviles.','Enregistrement récupéré. Il sera synchronisé avec tes autres téléphones.'))}})},
+    function(e){busyBtn(b,false);box.innerHTML='<p class="acmsg err">'+esc(e.code==='42P01'||e.code==='PGRST205'||e.status===404?L('La papelera aún no está activada en Supabase: ejecuta ads360_supabase_2027_3.sql (guía, paso 4).','La corbeille n’est pas encore activée dans Supabase : exécute ads360_supabase_2027_3.sql (guide, étape 4).'):errText(e))+'</p>'})});
+  var cb=$('acConfl');if(cb){var cl=conflicts();cb.innerHTML=cl.slice(0,20).map(function(c,i){return'<div class="odr"><span>'+esc(recDesc(c.k,c.local))+'<br><small>'+esc(dhm(c.at))+'</small></span><b><button class="lnk" data-cf="'+i+'">'+L('Usar la de este móvil','Utiliser celle-ci')+'</button></b></div>'}).join('')+'<div class="rowb"><button class="lnk" id="acConflClr">'+L('Vaciar la lista','Vider la liste')+'</button></div>';
+    cb.querySelectorAll('[data-cf]').forEach(function(x){x.onclick=function(){var c=conflicts()[+x.dataset.cf];if(!c)return;restoreRec(c.k,c.rid,JSON.parse(JSON.stringify(c.local)));x.disabled=true;x.textContent=L('Restaurada','Restaurée')}});
+    $('acConflClr').onclick=function(){lsj(KCONFL,null);renderUI(true)}}on('acOwner',function(){core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)});
   on('acConfSave',function(){var u=val('acUrl').replace(/\/+$/,''),k=val('acKey');lsj(KCONF,{url:u,key:k});C=conf();if(!C.ok){lsj(KCONF,null);var er=C.err==='sin'?'Rellena la dirección y la clave.':C.err;C=conf();renderUI(true);uiErr(er);return}renderUI(true);uiMsg('Configuración guardada en este móvil.');sync()});
   on('acConfDel',function(){lsj(KCONF,null);C=conf();renderUI(true)});
 }
@@ -3208,10 +3631,98 @@ function chipTxt(){var p=pendingCount(),k=STATUS.k;if(!C.ok)return null;if(!A)re
   if(p)return['pend',p+' cambios por enviar'];return['ok','Sincronizado'+(ST.last?' · '+hm(ST.last):'')]}
 function paintChip(){var el=$('syncChip');if(!el)return;var t=chipTxt();if(!t){el.hidden=true;return}el.hidden=false;el.className='synchip '+t[0];el.textContent=t[1];el.setAttribute('data-menu','cuenta')}
 window.ADS360_afterRender=function(){paintChip();var v=$('v-cuenta');if(v&&!v.hidden)renderUI()};
-window.ADS360_sync={sync:sync,status:function(){return{k:STATUS.k,msg:STATUS.msg,pending:pendingCount(),signedIn:!!A,email:A&&A.user.email,uid:A&&A.user.id,init:!!ST.init,last:ST.last}},conf:function(){return C}};
+window.ADS360_sync={conflicts:conflicts,sync:sync,status:function(){return{k:STATUS.k,msg:STATUS.msg,pending:pendingCount(),signedIn:!!A,email:A&&A.user.email,uid:A&&A.user.id,init:!!ST.init,last:ST.last}},conf:function(){return C}};
 /* Arranque */
 function start(){if(window.__ADS360_openCuenta){window.__ADS360_openCuenta=false;core.go('cuenta')}renderUI();paintChip();if(A&&C.ok)sync();else status(C.ok?'out':'off')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
+})();
+
+</script>
+<script>
+/* ===== ADS 360 PRO 2027.3 · Copias automáticas, actualizaciones con novedades, idioma, estado de conexión ===== */
+(function(){'use strict';
+var core=window.ADS360_core;if(!core)return;
+var $=function(i){return document.getElementById(i)};
+var L=function(es,fr){return window.ADS360_i18n?ADS360_i18n.L(es,fr):es};
+var VER=window.ADS360_VERSION||'';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function hm(ms){var d=new Date(ms);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function count(R){return(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length}
+function activeJ(){try{return(core.getReal().jor||[]).some(function(j){return j.active})}catch(e){return false}}
+function dl(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* ---------- 1. Copias automáticas en este móvil (IndexedDB, 14 días) ---------- */
+var SDB=null;
+function sdb(){if(SDB)return SDB;SDB=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error('noidb'));return}var r=indexedDB.open('ads360-snaps',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('snaps',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});return SDB}
+function snapTx(mode,fn){return sdb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('snaps',mode),st=t.objectStore('snaps'),out=fn(st);t.oncomplete=function(){res(out&&out.result!==undefined?out.result:out)};t.onerror=function(){rej(t.error)}})})}
+function snapList(){return snapTx('readonly',function(st){return st.getAll()}).then(function(a){return(a||[]).sort(function(x,y){return x.at<y.at?1:-1})})}
+function takeSnap(why,force){var R=core.getReal();if(!count(R)&&!force)return Promise.resolve(false);
+  var cfg={};var C=core.getCfg();['prof','name','budget','saveGoal'].forEach(function(k){cfg[k]=C[k]});
+  var id=why==='auto'?'auto-'+today():why+'-'+Date.now();
+  var o={id:id,why:why,at:Date.now(),n:count(R),ver:VER,data:JSON.parse(JSON.stringify(R)),cfg:JSON.parse(JSON.stringify(cfg))};
+  return snapTx('readwrite',function(st){st.put(o)}).then(prune).then(function(){return true}).catch(function(){return false})}
+function prune(){return snapList().then(function(a){var del=a.slice(14);if(!del.length)return;return snapTx('readwrite',function(st){del.forEach(function(x){st.delete(x.id)})})})}
+function autoSnap(){if(ls('ads360-snap-day')===today())return;takeSnap('auto').then(function(ok){if(ok)ls('ads360-snap-day',today())})}
+setTimeout(autoSnap,4000);setInterval(autoSnap,3*3600e3);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')autoSnap()});
+var WHY={auto:['Copia diaria','Copie quotidienne'],update:['Antes de actualizar','Avant la mise à jour'],restore:['Antes de restaurar','Avant la restauration'],manual:['Copia manual','Copie manuelle']};
+function renderSnaps(){var box=$('snapBox');if(!box)return;snapList().then(function(a){
+  if(!a.length){box.innerHTML='<p class="hint">'+L('Todavía no hay copias automáticas. Se crea una al día mientras uses la app.','Pas encore de copie automatique. Une copie est créée chaque jour où tu utilises l’application.')+'</p>';return}
+  box.innerHTML=a.map(function(s,i){var d=new Date(s.at),w=WHY[s.why]||WHY.manual;return'<div class="odr"><span><b style="font-weight:650;color:var(--ink)">'+esc(L(w[0],w[1]))+'</b><br><small>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' '+hm(s.at)+' · '+s.n+L(' registros',' enregistrements')+(s.ver?' · v'+esc(s.ver):'')+'</small></span><b class="snapb"><button class="lnk" data-snapr="'+i+'">'+L('Restaurar','Restaurer')+'</button><button class="lnk" data-snapd="'+i+'">'+L('Descargar','Télécharger')+'</button></b></div>'}).join('');
+  box.querySelectorAll('[data-snapd]').forEach(function(b){b.onclick=function(){var s=a[+b.dataset.snapd];dl('ADS360_copia_automatica_'+new Date(s.at).toISOString().slice(0,10)+'.json',JSON.stringify(Object.assign({app:'ADS 360',version:3},s.data),null,1))}});
+  box.querySelectorAll('[data-snapr]').forEach(function(b){b.onclick=function(){var s=a[+b.dataset.snapr];
+    core.confirm(L('Se sustituirán los registros actuales por los de esta copia ('+s.n+' registros). Antes guardaré una copia de lo que tienes ahora. Si usas la sincronización, el cambio también llegará a tus otros móviles.','Les enregistrements actuels seront remplacés par ceux de cette copie ('+s.n+' enregistrements). Je garderai d’abord une copie de l’état actuel. Avec la synchronisation, le changement arrivera aussi sur tes autres téléphones.'),L('Restaurar copia','Restaurer la copie'),function(){
+      takeSnap('restore',true).then(function(){core.setReal(s.data);if(s.cfg)core.setCfg(s.cfg);core.toast(L('Copia restaurada.','Copie restaurée.'));renderSnaps()})})}})})
+  .catch(function(){box.innerHTML='<p class="hint">'+L('Este navegador no permite copias automáticas.','Ce navigateur ne permet pas les copies automatiques.')+'</p>'})}
+window.ADS360_snap=takeSnap;
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='snapNow'){takeSnap('manual',true).then(function(ok){core.toast(ok?L('Copia guardada en este móvil.','Copie enregistrée sur ce téléphone.'):L('No se pudo guardar la copia.','Impossible d’enregistrer la copie.'));renderSnaps()})}});
+
+/* ---------- 2. Actualizaciones con novedades ---------- */
+var CHANGES=window.ADS360_CHANGELOG||{};
+function notesHTML(n){var arr=(n&&(L(n.es,n.fr)||n.es))||[];return arr.length?'<ul class="mlist">'+arr.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':''}
+var pendingUpd=null,deferred=false;
+function sheet(html){var s=$('updSheet');s.querySelector('.pan').innerHTML=html;s.hidden=false;return s}
+function closeSheet(){var s=$('updSheet');if(s)s.hidden=true}
+function fetchInfo(){return fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+window.ADS360_updateReady=function(apply){pendingUpd=apply;fetchInfo().then(function(info){var v=info&&info.version?info.version:'';
+  var act=activeJ(),head='<div class="hd"><img src="icon-192.png" alt=""><div><h2>'+esc(L('Nueva versión disponible','Nouvelle version disponible'))+(v?' · '+esc(v):'')+'</h2><p>'+esc(L('Tus registros y tu sesión se conservan.','Tes enregistrements et ta session sont conservés.'))+'</p></div></div>';
+  var body=(info&&info.notes?'<h3>'+esc(L('Novedades','Nouveautés'))+'</h3>'+notesHTML(info.notes):'');
+  if(act){body+='<p class="acmsg err">'+esc(L('Tienes una jornada en curso. Para no interrumpirla, la actualización se instalará cuando la finalices.','Tu as une journée en cours. Pour ne pas l’interrompre, la mise à jour sera installée quand tu la termineras.'))+'</p>'+
+      '<div class="b"><button class="pri" id="uWait">'+esc(L('Actualizar al finalizar la jornada','Mettre à jour à la fin de la journée'))+'</button><button id="uNow">'+esc(L('Actualizar ahora igualmente','Mettre à jour maintenant quand même'))+'</button></div>'}
+  else body+='<div class="b"><button class="pri" id="uNow">'+esc(L('Actualizar ahora','Mettre à jour maintenant'))+'</button><button id="uLater">'+esc(L('Más tarde','Plus tard'))+'</button></div>';
+  sheet(head+body);var n=$('uNow'),w=$('uWait'),l=$('uLater');
+  if(n)n.onclick=applyNow;if(w)w.onclick=function(){deferred=true;closeSheet();core.toast(L('Se actualizará al finalizar la jornada.','La mise à jour sera installée à la fin de la journée.'))};if(l)l.onclick=function(){closeSheet()}})};
+function applyNow(){var b=$('uNow');if(b){b.disabled=true;b.textContent=L('Actualizando…','Mise à jour…')}
+  takeSnap('update',true).catch(function(){}).then(function(){ls('ads360-ver-prev',VER);if(pendingUpd)pendingUpd();else location.reload()})}
+window.ADS360_afterUpdateCheck=function(){if(deferred&&pendingUpd&&!activeJ()&&document.visibilityState==='visible'){deferred=false;window.ADS360_updateReady(pendingUpd)}};
+setInterval(window.ADS360_afterUpdateCheck,20000);
+function whatsNew(){var last=ls('ads360-ver')||(ls('ads360-pwa-welcome')||count(core.getReal())>0?'anterior':null);ls('ads360-ver',VER);if(!last||last===VER)return;var n=CHANGES[VER];if(!n)return;
+  setTimeout(function(){sheet('<div class="hd"><img src="icon-192.png" alt=""><div><h2>'+esc(L('Novedades de la versión ','Nouveautés de la version ')+VER)+'</h2><p>'+esc(L('Actualización instalada. Tus registros están intactos.','Mise à jour installée. Tes enregistrements sont intacts.'))+'</p></div></div>'+notesHTML(n)+'<div class="b"><button class="pri" id="uOk">'+esc(L('Entendido','Compris'))+'</button></div>');$('uOk').onclick=closeSheet},1500)}
+whatsNew();
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='updSheet')closeSheet()});
+
+/* ---------- 3. Estado de conexión en la cabecera ---------- */
+function netPaint(){var el=$('netSt');if(!el)return;var on=navigator.onLine,s=window.ADS360_sync&&ADS360_sync.status?ADS360_sync.status():null,cls,txt;
+  if(!on){cls='off';txt=L('Sin conexión','Hors ligne')+(s&&s.pending?' · '+s.pending:'')}
+  else if(s&&s.signedIn&&s.k==='sync'){cls='sync';txt=L('Sincronizando','Synchro')}
+  else if(s&&s.signedIn&&s.k==='err'){cls='err';txt=L('Error','Erreur')}
+  else if(s&&s.signedIn&&s.pending){cls='pend';txt=s.pending+' '+L('pend.','en att.')}
+  else if(s&&s.signedIn&&s.last){cls='ok';txt=hm(s.last)}
+  else{cls='on';txt=L('En línea','En ligne')}
+  el.className='netst '+cls;el.querySelector('span').textContent=txt;
+  el.setAttribute('aria-label',(on?L('En línea','En ligne'):L('Sin conexión','Hors ligne'))+(s&&s.signedIn&&s.last?L(' · última sincronización ',' · dernière synchronisation ')+hm(s.last):''))}
+addEventListener('online',netPaint);addEventListener('offline',netPaint);setInterval(netPaint,3000);setTimeout(netPaint,300);
+window.ADS360_netPaint=netPaint;
+
+/* ---------- 4. Idioma, nombre y privacidad en Configuración ---------- */
+function paintLang(){var s=$('langSel');if(s)s.value=(window.ADS360_i18n&&ADS360_i18n.lang)||'es'}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='langSel'&&window.ADS360_i18n)ADS360_i18n.set(e.target.value)});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-lang]');if(t&&window.ADS360_i18n){e.preventDefault();ADS360_i18n.set(t.getAttribute('data-lang'))}});
+var oldAR=window.ADS360_afterRender;window.ADS360_afterRender=function(){try{oldAR&&oldAR()}catch(e){}paintLang();var v=$('v-copias');if(v&&!v.hidden&&!v.dataset.snapR){v.dataset.snapR='1';renderSnaps()}if(v&&v.hidden)delete v.dataset.snapR;window.ADS360_afterUpdateCheck()};
+window.ADS360_renderSnaps=renderSnaps;
 })();
 
 </script>
@@ -3257,12 +3768,15 @@ body.kb .pwabar{display:none!important}
   <p>Tus registros se guardan <b>solo en este móvil</b>, dentro de esta aplicación. No se envían a ningún servidor.</p>
   <p id="pwaWelImp">¿Ya usabas ADS 360 en otro archivo o en otro navegador? Allí, ve a <b>Más → Copias de seguridad → Exportar copia</b>. Después impórtala aquí y recuperarás tus jornadas, partes y finanzas.</p>
   <p>Haz una copia de seguridad cada semana: si borras los datos de Chrome o desinstalas la app, los registros se pueden perder.</p>
+  <div class="welname" id="welNameW"><label for="welName">¿Cómo quieres que te salude ADS 360?</label><input id="welName" maxlength="30" autocomplete="given-name" placeholder="Tu nombre"></div>
+  <div class="langrow" data-noi18n><button type="button" data-lang="es">Español</button><button type="button" data-lang="fr">Français</button></div>
+  <p class="hint"><a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p>
   <div class="b"><button class="pri" id="welImp">Importar una copia</button><button id="welPerfil">Completar mi perfil</button><button id="welOk">Empezar</button></div>
 </div></div>
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.2.0',$=function(i){return document.getElementById(i)};
+var VER='2027.3.0',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
@@ -3277,8 +3791,8 @@ if(document.readyState==='complete')hideSplash();else addEventListener('load',hi
 /* -- bienvenida (una vez) -- */
 function welcome(){if(ls('ads360-pwa-welcome')==='1'||isAndroidApp||location.protocol==='file:')return;var d=null;try{d=window.ADS360_test&&ADS360_test.data()}catch(e){}
   var empty=!d||!((d.jor||[]).length||(d.fin||[]).length||(d.fuel||[]).length||(d.trips||[]).length||(d.nights||[]).length);
-  $('pwaWelImp').hidden=!empty;$('welImp').hidden=!empty;$('pwaWel').hidden=false}
-function closeWel(){$('pwaWel').hidden=true;ls('ads360-pwa-welcome','1')}
+  $('pwaWelImp').hidden=!empty;$('welImp').hidden=!empty;try{$('welNameW').hidden=!!ADS360_core.getCfg().name}catch(e){}$('pwaWel').hidden=false}
+function closeWel(){var n=$('welName');if(n&&n.value.trim()&&window.ADS360_core){try{ADS360_core.setCfg({name:n.value.trim().slice(0,30)})}catch(e){}}$('pwaWel').hidden=true;ls('ads360-pwa-welcome','1')}
 $('welOk').onclick=closeWel;$('welImp').onclick=function(){closeWel();goMenu('copias')};$('welPerfil').onclick=function(){closeWel();goMenu('perfil')};
 $('pwaWel').addEventListener('click',function(e){if(e.target===this)closeWel()});
 /* -- almacenamiento permanente -- */
@@ -3298,14 +3812,15 @@ $('pwaInstall').onclick=install;
 /* -- service worker y actualizaciones -- */
 function watch(r){reg=r;if(r.waiting&&navigator.serviceWorker.controller)showUpd();
   r.addEventListener('updatefound',function(){var w=r.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd()})});card()}
-function showUpd(){$('updBar').hidden=false;card()}
+var updShown=false;function showUpd(){card();if(updShown)return;updShown=true;if(window.ADS360_updateReady){window.ADS360_updateReady(function(){updAsked=true;if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});else location.reload()});return}$('updBar').hidden=false}
 $('updGo').onclick=function(){$('updBar').hidden=true;updAsked=true;if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});else location.reload()};
 $('updX').onclick=function(){$('updBar').hidden=true};
 $('pwaUpd').onclick=function(){if(!reg){toastP(canSW?'Comprobando…':'Las actualizaciones automáticas solo funcionan en la versión publicada con https.');return}
   toastP('Buscando actualizaciones…');reg.update().then(function(){setTimeout(function(){if(reg.waiting)showUpd();else if(!reg.installing)toastP('Tienes la última versión ('+VER+').')},1500)}).catch(function(){toastP('Sin conexión: inténtalo cuando tengas internet.')})};
 var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing||!updAsked)return;refreshing=true;location.reload()});
   addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js',{scope:'./'}).then(watch).catch(function(){card()})});
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&reg&&navigator.onLine)reg.update().catch(function(){})})}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&reg&&navigator.onLine)reg.update().catch(function(){})});
+  setInterval(function(){if(reg&&navigator.onLine&&document.visibilityState==='visible')reg.update().catch(function(){})},30*60e3)}
 /* -- notificaciones -- */
 window.ADS360_askNotif=function(){if(!('Notification' in window)){alertBox('Este navegador no permite notificaciones.');return}
   if(Notification.permission==='denied'){alertBox('Las notificaciones están bloqueadas. Actívalas en Ajustes de Android → Aplicaciones → ADS 360 PRO (o Chrome) → Notificaciones.');return}
