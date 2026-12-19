@@ -1,0 +1,28 @@
+{
+  "app": "ADS 360 PRO",
+  "version": "2027.3.0",
+  "date": "2026-12-19",
+  "critical": false,
+  "notes": {
+    "es": [
+      "Cuenta conectada de serie: ya no hay que configurar Supabase en cada móvil.",
+      "Confirmación de correo y recuperación de contraseña vuelven a la app (adiós al error de localhost:3000).",
+      "Google y Apple aparecen automáticamente en cuanto se activan en el servidor.",
+      "Sincronización más segura entre Android y iPhone: un dato antiguo ya no pisa uno nuevo y se guarda historial de versiones.",
+      "Saludo con tu propio nombre en lugar de «Sanogo».",
+      "Avisos de actualización con novedades y botón «Actualizar ahora», sin interrumpir una jornada en curso.",
+      "Aplicación en español y francés.",
+      "Política de privacidad, descarga de tus datos y eliminación de la cuenta (RGPD)."
+    ],
+    "fr": [
+      "Compte connecté d’office : plus besoin de configurer Supabase sur chaque téléphone.",
+      "La confirmation d’e-mail et la récupération du mot de passe reviennent à l’app (fini l’erreur localhost:3000).",
+      "Google et Apple apparaissent automatiquement dès qu’ils sont activés sur le serveur.",
+      "Synchronisation plus sûre entre Android et iPhone : une donnée ancienne n’écrase plus une donnée récente et un historique des versions est conservé.",
+      "Salutation avec votre propre prénom au lieu de « Sanogo ».",
+      "Alertes de mise à jour avec nouveautés et bouton « Mettre à jour », sans interrompre une journée en cours.",
+      "Application en espagnol et en français.",
+      "Politique de confidentialité, téléchargement de vos données et suppression du compte (RGPD)."
+    ]
+  }
+}

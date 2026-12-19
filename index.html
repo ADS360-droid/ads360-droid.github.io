@@ -592,7 +592,7 @@ input::placeholder{text-overflow:ellipsis}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión 4.0</div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.0</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -729,7 +729,7 @@ input::placeholder{text-overflow:ellipsis}
 <section class="view" id="v-perfil" aria-label="Perfil personal" hidden>
   <button class="back" data-back="1"></button>
   <div class="card" style="margin-top:4px"><div class="ch"><h2>Conductor</h2></div>
-    <div class="two"><div><label for="pfDrv" style="margin-top:0">Nombre del conductor</label><input id="pfDrv" maxlength="60"></div><div><label for="cName" style="margin-top:0">Nombre para el saludo</label><input id="cName" maxlength="30" placeholder="Sanogo"></div></div>
+    <div class="two"><div><label for="pfDrv" style="margin-top:0">Nombre del conductor</label><input id="pfDrv" maxlength="60"></div><div><label for="cName" style="margin-top:0">Nombre para el saludo</label><input id="cName" maxlength="30" placeholder="Tu nombre"></div></div>
     <label for="pfCo">Empresa (aparece en el título del parte de kilómetros)</label><input id="pfCo" maxlength="60"></div>
   <div class="card"><div class="ch"><h2>Vehículo habitual</h2><span>Se reutiliza en los partes</span></div>
     <div class="two"><div><label for="pfNo" style="margin-top:0">Nº de camión</label><input id="pfNo" maxlength="20"></div><div><label for="pfTr" style="margin-top:0">Cabeza tractora</label><input id="pfTr" maxlength="20" autocapitalize="characters"></div><div><label for="pfR1">Primer remolque</label><input id="pfR1" maxlength="20" autocapitalize="characters"></div><div><label for="pfR2">Segundo remolque</label><input id="pfR2" maxlength="20" autocapitalize="characters"></div><div><label for="pfBase">Base</label><input id="pfBase" maxlength="40"></div><div><label for="pfCard">Tarjeta de combustible</label><input id="pfCard" maxlength="30"></div></div>
@@ -1028,7 +1028,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 var canStore=false;
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canStore=true}catch(e){}
 function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}}
-var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'Sanogo',budget:null,th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
+var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
 function cleanJ(j){
   if(!j||!reD.test(j.sd)||!reT.test(j.st))return null;
   function km(v){return(typeof v==='number'&&isFinite(v)&&v>=0&&v<1e8)?v:null}
@@ -1058,6 +1058,12 @@ var REAL=load(KEY),SIM=load(SIMKEY),MODE='real',S=REAL;
 if(canStore){try{var c0=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c0&&typeof c0==='object')Object.keys(CFG).forEach(function(k){if(c0[k]!==undefined&&typeof c0[k]===typeof CFG[k]||(k==='budget'||k==='saveGoal')&&(c0[k]===null||typeof c0[k]==='number'))CFG[k]=c0[k]})}catch(e){}
   try{var u0=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u0&&!localStorage.getItem(CFGKEY)){['theme','smetric','smode'].forEach(function(k){if(typeof u0[k]==='string')CFG[k]=u0[k]})}}catch(e){}}
 if(!Array.isArray(CFG.th))CFG.th=[60,30,15,10,5];
+/* 2027.3.0 · El saludo usa el nombre de cada usuario. Antes «Sanogo» era el valor por defecto y aparecía a todos. */
+function normName(){var n=String(CFG.name||'').trim(),drv=String(CFG.prof&&CFG.prof.driver||'').trim();
+  if(CFG.nameSet!==true){if(n==='Sanogo'&&!/sanogo/i.test(drv))n='';if(n==='conductor'||n==='chauffeur')n='';if(n)CFG.nameSet=true}
+  if(!n&&drv)n=drv.split(/\s+/)[0].slice(0,30);CFG.name=n}
+normName();
+function who(){return CFG.name||(CFG.lang==='fr'?'chauffeur':'conductor')}
 var AC={};try{AC=JSON.parse(localStorage.getItem(ACKEY)||'{}')||{}}catch(e){AC={}}
 function save(){if(!canStore)return;try{localStorage.setItem(MODE==='sim'?SIMKEY:KEY,JSON.stringify(S))}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
 function saveCfg(){if(!canStore)return;try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
@@ -1409,10 +1415,10 @@ setInterval(tick,1000);
 
 var fired={};try{fired=JSON.parse(sessionStorage.getItem('ads360-fired')||'{}')}catch(e){}
 function alertTargets(L){var T=[];if(!L)return T;var now=M.now;
-  if(L.type==='cond'&&!L.pend)T.push({k:'p',left:270-L.acc,id:L.r.J.id+'|'+L.since,msg:function(m){return CFG.name+', según los tiempos registrados, te quedan '+m+' minutos de conducción antes de alcanzar las cuatro horas y media.'},at:now+(270-L.acc)*MIN,title:'Pausa de 4 h 30'});
-  if(L.type==='cond'&&!(L.r.tot.unc||L.r.tot.sol))T.push({k:'d',left:540-L.day,id:L.r.J.id,msg:function(m){return CFG.name+', según los tiempos registrados, te quedan '+m+' minutos para alcanzar las nueve horas de conducción diaria.'},at:now+(540-L.day)*MIN,title:'Conducción diaria de 9 h'});
+  if(L.type==='cond'&&!L.pend)T.push({k:'p',left:270-L.acc,id:L.r.J.id+'|'+L.since,msg:function(m){return who()+', según los tiempos registrados, te quedan '+m+' minutos de conducción antes de alcanzar las cuatro horas y media.'},at:now+(270-L.acc)*MIN,title:'Pausa de 4 h 30'});
+  if(L.type==='cond'&&!(L.r.tot.unc||L.r.tot.sol))T.push({k:'d',left:540-L.day,id:L.r.J.id,msg:function(m){return who()+', según los tiempos registrados, te quedan '+m+' minutos para alcanzar las nueve horas de conducción diaria.'},at:now+(540-L.day)*MIN,title:'Conducción diaria de 9 h'});
   var pt=planTarget(L);if(pt)T.push(pt);
-  if(L.periodKnown)T.push({k:'r',left:(L.dlNormal-now)/MIN,id:L.r.J.id,msg:function(m){return CFG.name+', quedan '+m+' minutos para la hora límite de inicio del descanso diario normal, a las '+hm(L.dlNormal)+'.'},at:L.dlNormal,title:'Descanso diario normal'});
+  if(L.periodKnown)T.push({k:'r',left:(L.dlNormal-now)/MIN,id:L.r.J.id,msg:function(m){return who()+', quedan '+m+' minutos para la hora límite de inicio del descanso diario normal, a las '+hm(L.dlNormal)+'.'},at:L.dlNormal,title:'Descanso diario normal'});
   return T}
 function checkAlerts(){if(MODE==='sim'&&false)return;var L=live();var T=alertTargets(L);
   T.forEach(function(t){(t.ths||CFG.th).forEach(function(th){var key=t.k+'|'+t.id+'|'+th;if(fired[key])return;if(t.left<=th&&t.left>th-2){fired[key]=1;try{sessionStorage.setItem('ads360-fired',JSON.stringify(fired))}catch(e){}fire(t.msg(th),t.title)}})});
@@ -1446,7 +1452,7 @@ function renderInicio(){
   var L=live(),now=M.now,w=wall(Date.now());
   var gastHoy=S.fin.filter(function(f){return f.d===w.d&&f.kind==='out'}).reduce(function(s,f){return s+f.amt},0);
   // Héroe
-  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><button type="button" id="syncChip" class="synchip" data-menu="cuenta" hidden></button><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>Hola, '+esc(CFG.name||'conductor')+'.</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
+  var h='<div class="hero"><div class="brandline">ADS 360 PRO · Cada kilómetro cuenta.</div><button type="button" id="syncChip" class="synchip" data-menu="cuenta" hidden></button><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h1>Hola, '+esc(who())+'.</h1><p class="sub">'+esc(greet())+' · '+esc(fmtDay(w.d))+'</p></div>'+logo(44)+'</div>'+
     '<div class="clockbig" id="heroClock">'+w.t+'</div><div class="motto">Hora peninsular española · UTC+'+w.o+(w.o===2?' (verano)':' (invierno)')+'</div>';
   if(!L){
     h+=truck()+'<div class="motto" style="text-align:center">Cada kilómetro cuenta.</div><button type="button" class="go" data-start="1">INICIAR JORNADA</button>';
@@ -1702,7 +1708,8 @@ function restore(t){var o=JSON.parse(t);if(MODE==='sim')SIM=o;else REAL=o;S=o;sa
 window.ADS360_core={getReal:function(){return REAL},
   setReal:function(d){var c=clean(d);if(!c)return false;delete c.bad;REAL=c;if(MODE!=='sim')S=c;try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
   getCfg:function(){return CFG},
-  setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});saveCfg();render()},
+  setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();saveCfg();render()},
+  activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
   reset:function(){REAL=emptyData();if(MODE!=='sim')S=REAL;try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
@@ -1865,7 +1872,7 @@ $('fA').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eA');if(!
   J.live={type:aType,sd:w.d,st:w.t,note:$('aNote').value.trim().slice(0,120),plan:aOpts.plan||null};
   save();closeS('sA');render();toast((aOpts.title||TYPES[aType])+' desde las '+w.t,function(){restore(old)});
   if(aOpts.after){var af=aOpts.after;setTimeout(function(){af(w)},260)}
-  if(aType==='cond'){var L2=live();if(L2&&!L2.pend)speak(CFG.name+', '+(L2.acc>0?'llevas '+Math.floor(L2.acc/60)+' horas y '+Math.round(L2.acc%60)+' minutos de conducción desde la última pausa válida. ':'')+'La próxima pausa está prevista a las '+hm(L2.nextBreakAt)+'.')}
+  if(aType==='cond'){var L2=live();if(L2&&!L2.pend)speak(who()+', '+(L2.acc>0?'llevas '+Math.floor(L2.acc/60)+' horas y '+Math.round(L2.acc%60)+' minutos de conducción desde la última pausa válida. ':'')+'La próxima pausa está prevista a las '+hm(L2.nextBreakAt)+'.')}
 };
 
 /* ---- Finalizar jornada ---- */
@@ -1948,7 +1955,7 @@ $('bMDel').onclick=function(){var f=mEdit;confirmDlg('¿Eliminar este movimiento
 /* ---- Ajustes: perfil y avisos ---- */
 $('cThs').addEventListener('change',function(e){var t=+e.target.dataset.th2;if(!t)return;var i=CFG.th.indexOf(t);if(e.target.checked&&i<0)CFG.th.push(t);if(!e.target.checked&&i>=0)CFG.th.splice(i,1);CFG.th.sort(function(a,b){return b-a});saveCfg();schedSig=''});
 ['cVoice','cSound','cVib'].forEach(function(id){$(id).onchange=function(){CFG[{cVoice:'voice',cSound:'sound',cVib:'vib'}[id]]=$(id).checked;saveCfg()}});
-$('bTestAlert').onclick=function(){fire(CFG.name+', según los tiempos registrados, te quedan 15 minutos de conducción antes de alcanzar las cuatro horas y media.','Prueba')};
+$('bTestAlert').onclick=function(){fire(who()+', según los tiempos registrados, te quedan 15 minutos de conducción antes de alcanzar las cuatro horas y media.','Prueba')};
 $('bNotif').onclick=function(){try{if(AB&&AB.requestNotifications)AB.requestNotifications();else if(window.ADS360_askNotif)window.ADS360_askNotif()}catch(e){}};
 
 /* ---- Copias de seguridad ---- */
@@ -2020,7 +2027,7 @@ $('bXlsx').onclick=function(){try{var u=xlsx([['Jornadas',rowsJ()],['Tramos',row
 var DISC='ADS 360 es una herramienta personal de organización y seguimiento. No sustituye al tacógrafo digital ni a sus registros oficiales. Sus avisos son orientativos y no evalúan todas las excepciones ni todos los requisitos legales.';
 function printNow(html){$('printArea').innerHTML=html;setTimeout(function(){try{if(AB&&AB.print)AB.print('ADS 360');else window.print()}catch(e){toast('Este navegador no permite imprimir.')}},80)}
 window.addEventListener('afterprint',function(){$('printArea').innerHTML=''});
-function rHead(t){return'<h1>ADS 360 · '+t+'</h1><p>Conductor: '+esc(CFG.name)+' · Creador de la app: Adama D. S. · Hora peninsular española · Generado el '+esc(sw(Date.now()))+(MODE==='sim'?' · <b>DATOS DEL SIMULADOR</b>':'')+'</p>'}
+function rHead(t){return'<h1>ADS 360 · '+t+'</h1><p>Conductor: '+esc(who())+' · Creador de la app: Adama D. S. · Hora peninsular española · Generado el '+esc(sw(Date.now()))+(MODE==='sim'?' · <b>DATOS DEL SIMULADOR</b>':'')+'</p>'}
 $('bPrintM').onclick=function(){var v=$('pMonth').value;if(!/^\d{4}-\d{2}$/.test(v)){toast('Elige un mes.');return}buildAll();var y=+v.slice(0,4),m=+v.slice(5,7),a=monthAgg(y,m);
   var JM=M.A.filter(function(r){return r.J.sd.slice(0,7)===v});
   var wk=[],mon=monday(v+'-01');while(mon<=v+'-'+pad(daysIn(y,m))){wk.push(weekEval(mon));mon=addDays(mon,7)}
@@ -2544,7 +2551,7 @@ function renderPerfil(){var p=prof();$('pfDrv').value=p.driver;$('cName').value=
   $('pfPin').innerHTML=CFG.pinHash?nt('cf',['Finanzas protegidas con PIN.'+(pinOK?' Ahora están desbloqueadas.':'')]):nt('pd',['Sin PIN: cualquiera con tu móvil puede ver tus finanzas.']);
   $('pfPinSet').textContent=CFG.pinHash?'Cambiar PIN':'Crear PIN';$('pfPinDel').hidden=!CFG.pinHash;$('pfLock').hidden=!CFG.pinHash||!pinOK}
 function savePerfil(){var p=prof();p.driver=$('pfDrv').value.trim().slice(0,60);p.company=$('pfCo').value.trim().slice(0,60);p.truckNo=$('pfNo').value.trim().slice(0,20);p.tractor=$('pfTr').value.trim().toUpperCase().slice(0,20);p.tr1=$('pfR1').value.trim().toUpperCase().slice(0,20);p.tr2=$('pfR2').value.trim().toUpperCase().slice(0,20);p.base=$('pfBase').value.trim().slice(0,40);p.card=$('pfCard').value.trim().slice(0,30);
-  CFG.name=$('cName').value.trim().slice(0,30)||'conductor';saveCfg();render();toast('Perfil guardado. Se reutiliza en partes, repostajes y viajes.')}
+  CFG.name=$('cName').value.trim().slice(0,30);CFG.nameSet=!!CFG.name;normName();saveCfg();render();toast('Perfil guardado. Se reutiliza en partes, repostajes y viajes.')}
 
 /* ---------- Firma ---------- */
 var sgCtx=null,sgDrawn=false;
@@ -2899,7 +2906,7 @@ function importPhotos(ph){if(!ph||typeof ph!=='object')return;Object.keys(ph).fo
 
 /* ---------- Avisos de fin de pausa planificada ---------- */
 function planTarget(L){if(!L||!L.r.J.live||!L.r.J.live.plan||(L.type!=='pausa'&&L.type!=='desc'))return null;var pl=L.r.J.live.plan,left=pl-(M.now-L.since)/MIN;
-  return{k:'f',ths:[5,0],left:left,id:L.r.J.id+'|'+L.since,at:L.since+pl*MIN,title:'Fin de la pausa',msg:function(m){return m?CFG.name+', quedan '+m+' minutos para completar la pausa de '+pl+' minutos.':CFG.name+', ya has completado la pausa de '+pl+' minutos.'}}}
+  return{k:'f',ths:[5,0],left:left,id:L.r.J.id+'|'+L.since,at:L.since+pl*MIN,title:'Fin de la pausa',msg:function(m){return m?who()+', quedan '+m+' minutos para completar la pausa de '+pl+' minutos.':who()+', ya has completado la pausa de '+pl+' minutos.'}}}
 
 /* ---------- Copia de rescate ---------- */
 (function(){var K='ads360-tacografo-v1-rescate',raw=null;try{raw=localStorage.getItem(K)}catch(e){}
@@ -2955,6 +2962,7 @@ render();
 .acmsg[hidden]{display:none!important}
 .acmsg.ok{background:var(--ok-bg);color:var(--ok)}.acmsg.err{background:var(--bad-bg);color:var(--bad)}
 .acor{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mute);font-size:13px}.acor:before,.acor:after{content:"";flex:1;height:1px;background:var(--line)}
+.acg.aca{background:#000;color:#fff;border-color:#000;margin-top:8px}
 .acg{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:650}
 .lnk{background:transparent;border:0;color:var(--acc);font-weight:650;padding:6px 0;min-height:44px}
 .acdet{margin-top:12px}.acdet summary{cursor:pointer;font-weight:650;color:var(--acc);min-height:44px;display:flex;align-items:center}
@@ -2972,7 +2980,11 @@ var core=window.ADS360_core;if(!core)return;
 var $=function(i){return document.getElementById(i)};
 var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
 var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
-var CFG_SYNC=['prof','name','budget','saveGoal'];
+var CFG_SYNC=['prof','name','nameSet','budget','saveGoal'];
+/* La firma manuscrita no sale del móvil (minimización de datos, RGPD art. 5.1.c). */
+function cfgOut(){var c=pick(core.getCfg(),CFG_SYNC);if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);delete c.prof.sign}return c}
+function cfgIn(r){var c=pick(r||{},CFG_SYNC),loc=core.getCfg().prof||{};if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);if(loc.sign)c.prof.sign=loc.sign;else delete c.prof.sign}
+  if(c.nameSet!==true&&c.name==='Sanogo')delete c.name;if(!c.name&&core.getCfg().name)delete c.name;return c}
 var TABLE='ads360_records',BATCH=200,PAGE=500;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function lsj(k,v){if(v===undefined){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}ls(k,v===null?null:JSON.stringify(v))}
@@ -3000,7 +3012,8 @@ function jwtInfo(t){var p=String(t||'').split('.');return p.length===3?b64json(p
 function setAuth(s){if(!s||!s.access_token){A=null;lsj(KAUTH,null);return}
   var info=jwtInfo(s.access_token)||{},u=s.user||{};
   A={access_token:s.access_token,refresh_token:s.refresh_token||(A&&A.refresh_token)||'',expires_at:s.expires_at?+s.expires_at:(now()/1000|0)+(+s.expires_in||3600),
-     user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||''}};
+     user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||'',
+       name:((u.user_metadata||info.user_metadata||{}).full_name||(u.user_metadata||info.user_metadata||{}).name||'')}};
   lsj(KAUTH,A)}
 function Err(msg,code,status){var e=new Error(msg);e.code=code||'';e.status=status||0;return e}
 var ERRS={invalid_credentials:'Correo o contraseña incorrectos.',invalid_grant:'Correo o contraseña incorrectos.',email_not_confirmed:'Todavía no has confirmado tu correo. Abre el enlace que te enviamos.',
@@ -3009,7 +3022,7 @@ var ERRS={invalid_credentials:'Correo o contraseña incorrectos.',invalid_grant:
   over_request_rate_limit:'Demasiados intentos seguidos. Espera un minuto.',email_address_not_authorized:'Supabase no puede enviar correos a esa dirección con su servidor de pruebas. Usa el correo de tu cuenta de Supabase o configura un SMTP propio (consulta la guía).',
   same_password:'La nueva contraseña debe ser distinta de la anterior.',signup_disabled:'El registro de cuentas nuevas está desactivado en tu proyecto de Supabase.',
   validation_failed:'Revisa el correo y la contraseña.',email_address_invalid:'Ese correo no es válido.',session_not_found:'La sesión ha caducado. Vuelve a iniciar sesión.',
-  refresh_token_not_found:'La sesión ha caducado. Vuelve a iniciar sesión.',bad_jwt:'La sesión ha caducado. Vuelve a iniciar sesión.',provider_disabled:'El inicio con Google no está activado en tu proyecto de Supabase.',
+  refresh_token_not_found:'La sesión ha caducado. Vuelve a iniciar sesión.',bad_jwt:'La sesión ha caducado. Vuelve a iniciar sesión.',provider_disabled:'Ese método de inicio de sesión no está activado en el servidor.',PGRST202:'Falta la función delete_my_account en Supabase. Ejecuta supabase/ads360_supabase.sql.',
   otp_expired:'El enlace ha caducado o ya se usó. Pide uno nuevo.',access_denied:'Has cancelado el inicio de sesión o el enlace no es válido.',
   '42P01':'Falta la tabla en Supabase. Ejecuta el archivo ads360_supabase.sql (paso 3 de la guía).','42501':'Supabase ha denegado el acceso a la tabla. Vuelve a ejecutar ads360_supabase.sql (incluye los permisos).',
   PGRST205:'Falta la tabla en Supabase. Ejecuta el archivo ads360_supabase.sql (paso 3 de la guía).'};
@@ -3043,18 +3056,19 @@ function pick(o,keys){var r={};keys.forEach(function(k){if(o[k]!==undefined)r[k]
 function snapshot(){var R=core.getReal(),s={};
   ARR.forEach(function(k){var m=s[k]={};(R[k]||[]).forEach(function(x){if(x&&x.id!=null)m[String(x.id)]=x})});
   MAPS.forEach(function(k){var m=s[k]={},o=R[k]||{};Object.keys(o).forEach(function(rid){m[rid]=o[rid]})});
-  s.cfg={main:pick(core.getCfg(),CFG_SYNC)};return s}
+  s.cfg={main:cfgOut()};return s}
 function pendingCount(){return ST.out?Object.keys(ST.out).length:0}
 var applying=false;
-function detect(){if(applying||!ST.init||!A||ST.uid!==A.user.id)return 0;var s=snapshot(),t=now(),n=0;
+function seen(ts){ts=+ts||0;if(ts>(ST.maxTs||0))ST.maxTs=ts}
+function detect(){if(applying||!ST.init||!A||ST.uid!==A.user.id)return 0;var s=snapshot(),t=Math.max(now(),(ST.maxTs||0)+1),n=0;
   KINDS.forEach(function(k){var cur=s[k]||{},S=sh(k);
     Object.keys(cur).forEach(function(rid){var h=fnv(JSON.stringify(cur[rid]));if(!S[rid]||S[rid][0]!==h){S[rid]=[h,t];ST.out[k+'|'+rid]=t;n++}});
     Object.keys(S).forEach(function(rid){if(S[rid][0]!=='-'&&!(rid in cur)){S[rid]=['-',t];ST.out[k+'|'+rid]=t;n++}})});
-  if(n)saveST();return n}
+  if(n){seen(t);saveST()}return n}
 function rowsFor(keys,s){return keys.map(function(key){var i=key.indexOf('|'),k=key.slice(0,i),rid=key.slice(i+1),d=s[k]&&s[k][rid];
   return{user_id:A.user.id,kind:k,rid:rid,data:d===undefined?null:d,deleted:d===undefined,client_ts:ST.out[key],device:DEV}})}
 function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringify(core.getReal())),cfgP=null,touched=[],chg=false;
-  rows.forEach(function(r){if(KINDS.indexOf(r.kind)<0)return;var key=r.kind+'|'+r.rid,pend=ST.out[key],S=sh(r.kind),loc=S[r.rid],ts=+r.client_ts||0;
+  rows.forEach(function(r){if(KINDS.indexOf(r.kind)<0)return;var key=r.kind+'|'+r.rid,pend=ST.out[key],S=sh(r.kind),loc=S[r.rid],ts=+r.client_ts||0;seen(ts);
     if(r.updated_at&&r.updated_at>ST.cursor)ST.cursor=r.updated_at;
     if(pend&&pend>ts)return;if(!pend&&loc&&loc[1]>ts)return;
     if(loc&&loc[1]===ts&&!pend&&loc[0]!=='?')return;
@@ -3063,7 +3077,7 @@ function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringif
       if(r.deleted){if(ix>=0){a.splice(ix,1);chg=true}}else{var d=r.data||{};d.id=d.id||r.rid;if(ix>=0)a[ix]=d;else a.push(d);chg=true}}
     else{var m=R[r.kind]||(R[r.kind]={});if(r.deleted){if(r.rid in m){delete m[r.rid];chg=true}}else{m[r.rid]=r.data;chg=true}}
     delete ST.out[key];S[r.rid]=[r.deleted?'-':'?',ts];if(!r.deleted)touched.push([r.kind,r.rid])});
-  applying=true;try{if(chg){R.jor=(R.jor||[]).sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:1});core.setReal(R)}if(cfgP)core.setCfg(pick(cfgP,CFG_SYNC))}finally{applying=false}
+  applying=true;try{if(chg){R.jor=(R.jor||[]).sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:1});core.setReal(R)}if(cfgP)core.setCfg(cfgIn(cfgP))}finally{applying=false}
   var s=snapshot();touched.forEach(function(x){var S=sh(x[0]),v=s[x[0]]&&s[x[0]][x[1]];if(S[x[1]]&&S[x[1]][0]==='?')S[x[1]][0]=v===undefined?'-':fnv(JSON.stringify(v))});
   saveST()}
 function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.\d{3})\d+/,'$1'),d=new Date(Date.parse(since)-5000).toISOString(),all=[];
@@ -3073,11 +3087,12 @@ function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.
 function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.resolve(0);var s=snapshot(),sent=0;
   function batch(i){if(i>=keys.length)return Promise.resolve(sent);var part=keys.slice(i,i+BATCH),rows=rowsFor(part,s),ts={};part.forEach(function(k){ts[k]=ST.out[k]});
     return authed('/rest/v1/'+TABLE+'?on_conflict=user_id,kind,rid',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=representation'}).then(function(back){
-      var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid;if(+r.client_ts>ts[key])newer.push(r)});
+      var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid,S=sh(r.kind);seen(r.client_ts);if(+r.client_ts>ts[key])newer.push(r);
+        else if(+r.client_ts<ts[key]&&S[r.rid]&&S[r.rid][1]===ts[key])S[r.rid][1]=+r.client_ts});
       part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);return batch(i+BATCH)})}
   return batch(0)}
 function backupLocal(why){var R=core.getReal(),n=(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length;if(!n)return false;
-  try{ls(KBACK,JSON.stringify({app:'ADS 360',why:why,date:new Date().toISOString(),data:R,cfg:pick(core.getCfg(),CFG_SYNC)}));return true}catch(e){return false}}
+  try{ls(KBACK,JSON.stringify({app:'ADS 360',why:why,date:new Date().toISOString(),data:R,cfg:cfgOut()}));return true}catch(e){return false}}
 function firstSync(){backupLocal('primera sincronización');ST.shadow={};ST.out={};ST.cursor='1970-01-01T00:00:00Z';
   return pull().then(function(n){ST.init=true;saveST();detect();return push()}).then(function(){ST.last=now();saveST()})}
 
@@ -3090,7 +3105,7 @@ function sync(manual){if(!C.ok){status('off');return Promise.resolve()}if(!A){st
   if(ST.uid!==A.user.id){if(ST.uid&&ST.init){askOwner();return Promise.resolve()}blankST(A.user.id,A.user.email)}
   status('sync');
   busy=(ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync())
-    .then(function(){busy=null;status('ok');renderUI();if(again){again=false;return sync()}},function(e){busy=null;
+    .then(function(){busy=null;status('ok');useMetaName();renderUI();if(again){again=false;return sync()}},function(e){busy=null;
       if(e.code==='nosession'){status('out');renderUI(true);return}
       status(e.status===0?'pend':'err',e.status===0?'':errText(e));renderUI()});
   return busy}
@@ -3101,21 +3116,35 @@ function switchOwner(){if(!A)return;backupLocal('cambio de cuenta');dlBackup();a
 function dlBackup(){var t=ls(KBACK);if(!t)return;try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ADS360_copia_previa_sincronizacion.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}}
 var deb=null;
 window.ADS360_onSave=function(){if(applying)return;var n=detect();if(n){paintChip();clearTimeout(deb);deb=setTimeout(function(){sync()},2500)}};
-addEventListener('online',function(){sync()});
-addEventListener('offline',function(){status(A&&C.ok?'pend':STATUS.k)});
+addEventListener('online',function(){loadProviders();sync();paintState()});
+addEventListener('offline',function(){status(A&&C.ok?'pend':STATUS.k);paintChip()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
 setInterval(function(){if(document.visibilityState==='visible'&&A&&C.ok&&navigator.onLine)sync()},60000);
 
 /* ---------- Acciones de cuenta ---------- */
-function redirect(){return location.origin+location.pathname}
+function redirect(){var s=String((window.ADS360_CONFIG||{}).siteUrl||'');try{if(s&&new URL(s).origin===location.origin)return s}catch(e){}return location.origin+location.pathname.replace(/index\.html$/,'')}
 function signIn(email,pw){return api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}}).then(function(s){setAuth(s);return sync(true)})}
-function signUp(email,pw){return api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email,password:pw}}).then(function(s){
+function signUp(email,pw,name){return api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email,password:pw,data:name?{full_name:name}:{}}}).then(function(s){
   if(s&&s.access_token){setAuth(s);return sync(true).then(function(){return'in'})}
   if(s&&s.user&&Array.isArray(s.user.identities)&&s.user.identities.length===0)return'exists';return'mail'})}
 function recover(email){return api('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email:email}})}
 function newPassword(pw){return authed('/auth/v1/user',{method:'PUT',body:{password:pw}})}
-function google(){if(!navigator.onLine){uiErr('Necesitas conexión a internet para iniciar sesión con Google.');return}
-  location.href=C.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect())}
+function oauth(p){var nm=p==='apple'?'Apple':'Google';if(!navigator.onLine){uiErr('Necesitas conexión a internet para iniciar sesión con '+nm+'.');return}
+  if(!PROV[p]){uiErr('El inicio con '+nm+' todavía no está activado en el servidor.');return}
+  location.href=C.url+'/auth/v1/authorize?provider='+p+'&redirect_to='+encodeURIComponent(redirect())}
+function google(){oauth('google')}
+/* Proveedores: el botón aparece solo si está activado en Supabase (se consulta /auth/v1/settings, que es público). */
+var KPROV='ads360-auth-providers',PROV=lsj(KPROV)||{google:false,apple:false};
+function provCfg(p){var c=(window.ADS360_CONFIG||{}).providers||{};return c[p]}
+function loadProviders(){if(!C.ok||!navigator.onLine)return;api('/auth/v1/settings').then(function(s){var e=(s&&s.external)||{},o={};
+  ['google','apple'].forEach(function(p){var c=provCfg(p);o[p]=c===false?false:!!e[p]});o.signup=!(s&&s.disable_signup);
+  if(JSON.stringify(o)!==JSON.stringify(PROV)){PROV=o;lsj(KPROV,o);renderUI(true)}}).catch(function(){})}
+function deleteAccount(){return authed('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}}).then(function(){ST={};lsj(KSTATE,null);setAuth(null);status('out');mode='login';renderUI(true)})}
+function cloudExport(){var all=[];function page(off){return authed('/rest/v1/'+TABLE+'?select=kind,rid,data,deleted,client_ts,updated_at,created_at&order=kind.asc,rid.asc&limit='+PAGE+'&offset='+off).then(function(rows){rows=rows||[];all=all.concat(rows);return rows.length===PAGE?page(off+PAGE):all})}
+  return page(0).then(function(rows){var o={app:'ADS 360 PRO',tipo:'Exportación de datos personales (RGPD art. 15 y 20)',cuenta:A.user.email,id_usuario:A.user.id,exportado:new Date().toISOString(),filas:rows};
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='ADS360_mis_datos_nube_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);return rows.length})}
+function useMetaName(){if(!A||core.getCfg().name)return;var n=String(A.user.name||'').trim().split(/\s+/)[0];if(n)core.setCfg({name:n.slice(0,30),nameSet:true})}
+function saveMetaName(n){if(!A)return Promise.resolve();return authed('/auth/v1/user',{method:'PUT',body:{data:{full_name:n}}}).then(function(u){if(A&&u){A.user.name=n;lsj(KAUTH,A)}})}
 function signOut(wipe,silent){var t=A&&A.access_token;if(t&&navigator.onLine)api('/auth/v1/logout',{method:'POST',token:t}).catch(function(){});
   setAuth(null);if(wipe){applying=true;try{core.reset()}finally{applying=false}ST={};lsj(KSTATE,null)}
   status('out');mode='login';renderUI(true);if(!silent)core.toast(wipe?'Sesión cerrada y registros borrados de este móvil.':'Sesión cerrada. Tus registros siguen en este móvil.')}
@@ -3135,6 +3164,7 @@ var mode='login',pendingMsg='',pendingErr='';
 
 /* ---------- Interfaz ---------- */
 var GICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+var AICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
 var shown='';
 function uiErr(m){var e=$('acErr');if(e){e.textContent=m||'';e.hidden=!m}if(m){var i=$('acMsg');if(i)i.hidden=true}}
 function uiMsg(m){var e=$('acMsg');if(e){e.textContent=m||'';e.hidden=!m}if(m)uiErr('')}
@@ -3153,18 +3183,24 @@ function html(sc){var intro='<p class="line m" style="margin-top:0">Guarda tus r
     '<p class="hint">Nunca pongas aquí la clave secreta (sb_secret_… o service_role).</p><div class="rowb"><button class="pri" id="acConfSave">Guardar configuración</button>'+(C.local?'<button id="acConfDel" class="del">Quitar</button>':'')+'</div></details></div>';
   if(sc.indexOf('in')===0)return'<div class="card"><div class="ch"><h2>Mi cuenta</h2><span id="acChip"></span></div><div class="pwast" id="acState"></div>'+msgs+
     (ST.uid&&ST.init&&A&&ST.uid!==A.user.id?'<div class="acmsg err">'+esc(ownerMsg())+'</div><div class="rowb"><button class="pri" id="acOwner">Cambiar a esta cuenta</button></div>':'')+
-    '<div class="rowb"><button class="pri" id="acSync">Sincronizar ahora</button><button id="acOut">Cerrar sesión</button></div></div>'+
-    '<div class="card"><div class="ch"><h2>Privacidad</h2></div><ul class="mlist"><li>Tus registros solo son visibles con tu cuenta: la base de datos bloquea el acceso a cualquier otro usuario.</li><li>No se suben: el PIN de finanzas, las fotos de los tickets, el simulador ni los ajustes de avisos y apariencia de cada móvil.</li><li>Si usas la jornada abierta en dos móviles a la vez, se queda el último cambio.</li></ul>'+
-    '<div class="rowb"><button id="acOutWipe" class="del">Cerrar sesión y borrar datos de este móvil</button><button id="acWipeCloud" class="del">Borrar mis datos de la nube</button></div>'+(ls(KBACK)?'<div class="rowb"><button id="acBack">Descargar la copia previa a la sincronización</button></div>':'')+'</div>';
+    '<div class="rowb"><button class="pri" id="acSync">Sincronizar ahora</button><button id="acOut">Cerrar sesión</button></div>'+
+    '<label for="acName">Tu nombre (aparece en el saludo)</label><div class="two"><input id="acName" maxlength="30" autocomplete="given-name" value="'+esc(core.getCfg().name||'')+'" placeholder="Tu nombre"><button id="acNameSave">Guardar nombre</button></div></div>'+
+    '<div class="card"><div class="ch"><h2>Privacidad</h2></div><ul class="mlist"><li>Tus registros solo son visibles con tu cuenta: la base de datos bloquea el acceso a cualquier otro usuario.</li><li>No se suben: el PIN de finanzas, las fotos de los tickets, tu firma, el simulador ni los ajustes de avisos y apariencia de cada móvil.</li><li>Si usas la jornada abierta en dos móviles a la vez, se queda el último cambio.</li></ul>'+
+    '<div class="rowb"><button id="acOutWipe" class="del">Cerrar sesión y borrar datos de este móvil</button><button id="acWipeCloud" class="del">Borrar mis datos de la nube</button></div>'+(ls(KBACK)?'<div class="rowb"><button id="acBack">Descargar la copia previa a la sincronización</button></div>':'')+'</div>'+
+    '<div class="card"><div class="ch"><h2>Mis derechos (RGPD)</h2></div><p class="line m" style="margin-top:0">Puedes descargar todo lo que hay guardado en la nube con tu cuenta y eliminar la cuenta en cualquier momento.</p>'+
+    '<div class="rowb"><button id="acExport">Descargar mis datos de la nube</button><button id="acDelAcc" class="del">Eliminar mi cuenta</button></div><p class="hint"><a href="'+esc(privUrl())+'" target="_blank" rel="noopener">Política de privacidad</a></p></div>';
   if(sc==='recovery')return'<div class="card"><div class="ch"><h2>Nueva contraseña</h2></div>'+msgs+field('acPw','Nueva contraseña','password','new-password','Mínimo 8 caracteres')+field('acPw2','Repite la contraseña','password','new-password')+pwToggle()+
     '<div class="rowb"><button class="pri" id="acPwSave">Guardar contraseña</button><button id="acPwSkip">Ahora no</button></div></div>';
   if(sc==='forgot')return'<div class="card"><div class="ch"><h2>Recuperar contraseña</h2></div><p class="line m" style="margin-top:0">Te enviaremos un enlace a tu correo. Ábrelo en este móvil y podrás escribir una contraseña nueva.</p>'+msgs+field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+
     '<div class="rowb"><button class="pri" id="acSend">Enviar enlace</button><button id="acBackLogin">Volver</button></div></div>';
   var up=sc==='signup';
   return'<div class="card"><div class="ch"><h2>Cuenta ADS 360</h2></div>'+intro+'<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="acTabIn" aria-pressed="'+!up+'">Iniciar sesión</button><button id="acTabUp" aria-pressed="'+up+'">Crear cuenta</button></div>'+msgs+
-    field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+field('acPw','Contraseña','password',up?'new-password':'current-password',up?'Mínimo 8 caracteres':'')+(up?field('acPw2','Repite la contraseña','password','new-password'):'')+pwToggle()+
+    (up&&PROV.signup===false?'<p class="acmsg err">El registro de cuentas nuevas está cerrado por ahora.</p>':'')+
+    (up?field('acNameUp','Tu nombre (para el saludo)','text','given-name','Ej.: Adama'):'')+field('acEmail','Correo electrónico','email','email','tucorreo@gmail.com')+field('acPw','Contraseña','password',up?'new-password':'current-password',up?'Mínimo 8 caracteres':'')+(up?field('acPw2','Repite la contraseña','password','new-password'):'')+pwToggle()+
+    (up?'<label class="chk2"><input type="checkbox" id="acTerms"> He leído y acepto la <a href="'+esc(privUrl())+'" target="_blank" rel="noopener">política de privacidad</a></label>':'')+
     '<div class="rowb"><button class="pri" id="acGo">'+(up?'Crear cuenta':'Entrar')+'</button></div>'+
-    '<div class="acor"><span>o</span></div><button class="acg" id="acGoogle">'+GICON+' Continuar con Google</button>'+
+    (PROV.google||PROV.apple?'<div class="acor"><span>o</span></div>':'')+(PROV.google?'<button class="acg" id="acGoogle">'+GICON+' Continuar con Google</button>':'')+
+    (PROV.apple?'<button class="acg aca" id="acApple">'+AICON+' Continuar con Apple</button>':'')+
     (up?'':'<div class="rowb"><button class="lnk" id="acForgot">¿Has olvidado tu contraseña?</button></div>')+'</div>'}
 function val(id){var e=$(id);return e?e.value.trim():''}
 function okEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)}
@@ -3172,12 +3208,21 @@ function bind(sc){function on(id,f){var e=$(id);if(e)e.onclick=f}
   var sw=$('acShow');if(sw)sw.onclick=function(){var on=sw.getAttribute('aria-pressed')!=='true';sw.setAttribute('aria-pressed',String(on));sw.textContent=on?'Ocultar contraseña':'Mostrar contraseña';['acPw','acPw2'].forEach(function(i){var e=$(i);if(e)e.type=on?'text':'password'})};
   on('acTabIn',function(){mode='login';renderUI()});on('acTabUp',function(){mode='signup';renderUI()});
   on('acForgot',function(){var em=val('acEmail');mode='forgot';renderUI();if(em)$('acEmail').value=em});on('acBackLogin',function(){mode='login';renderUI()});
-  on('acGoogle',google);
-  on('acGo',function(){var b=this,em=val('acEmail'),pw=$('acPw').value,up=sc==='signup';uiErr('');
+  on('acGoogle',google);on('acApple',function(){oauth('apple')});
+  on('acNameSave',function(){var n=val('acName').slice(0,30);core.setCfg({name:n,nameSet:!!n});uiMsg(n?'Nombre guardado: '+n+'.':'Nombre borrado.');if(n&&navigator.onLine)saveMetaName(n).catch(function(){})});
+  on('acExport',function(){var b=this;if(!navigator.onLine){uiErr('Necesitas conexión para descargar los datos de la nube. Los de este móvil están en Copias de seguridad.');return}busyBtn(b,true,'Preparando…');
+    sync(true).then(cloudExport).then(function(n){busyBtn(b,false);uiMsg('Descargado: '+n+' registros guardados en la nube.')},function(e){busyBtn(b,false);uiErr(errText(e))})});
+  on('acDelAcc',function(){if(!navigator.onLine){uiErr('Necesitas conexión para eliminar la cuenta.');return}
+    core.confirm('Se eliminarán tu cuenta y TODOS tus datos de la nube. Antes se descargará una copia de tus datos. Los registros de este móvil se conservan hasta que tú los borres.','Eliminar mi cuenta',function(){
+      core.confirm('Última confirmación: la cuenta '+(A&&A.user.email)+' se eliminará definitivamente. No se puede deshacer.','Sí, eliminar la cuenta',function(){
+        cloudExport().catch(function(){return 0}).then(deleteAccount).then(function(){core.toast('Cuenta eliminada. Tus registros siguen en este móvil.')},function(e){uiErr(errText(e))})})})});
+  on('acGo',function(){var b=this,em=val('acEmail'),pw=$('acPw').value,up=sc==='signup',nm=up?val('acNameUp').slice(0,30):'';uiErr('');
+    if(up&&!$('acTerms').checked){uiErr('Para crear la cuenta, acepta la política de privacidad.');return}
     if(!okEmail(em)){uiErr('Escribe un correo válido.');return}if(pw.length<(up?8:1)){uiErr(up?'La contraseña debe tener al menos 8 caracteres.':'Escribe tu contraseña.');return}
     if(up&&pw!==$('acPw2').value){uiErr('Las dos contraseñas no coinciden.');return}if(!navigator.onLine){uiErr('Necesitas conexión a internet para entrar. La app sigue funcionando sin conexión.');return}
     busyBtn(b,true,up?'Creando cuenta…':'Entrando…');
-    (up?signUp(em,pw):signIn(em,pw).then(function(){return'in'})).then(function(r){busyBtn(b,false);
+    if(up&&nm&&!core.getCfg().name)core.setCfg({name:nm,nameSet:true});
+    (up?signUp(em,pw,nm):signIn(em,pw).then(function(){return'in'})).then(function(r){busyBtn(b,false);
       if(r==='in'){mode='login';renderUI();uiMsg('Sesión iniciada. Tus registros se están sincronizando.')}
       else if(r==='exists')uiErr(ERRS.user_already_exists);
       else{mode='login';renderUI();$('acEmail').value=em;uiMsg('Te hemos enviado un correo a '+em+'. Ábrelo y toca el enlace para confirmar la cuenta. Después inicia sesión aquí.')}},
@@ -3199,18 +3244,19 @@ function bind(sc){function on(id,f){var e=$(id);if(e)e.onclick=f}
 }
 function paintState(){var st=$('acState');if(st&&A){var p=pendingCount(),k=STATUS.k;
   function row(a,b){return'<div><span>'+a+'</span><b>'+b+'</b></div>'}
-  st.innerHTML=row('Correo',esc(A.user.email||'—'))+row('Acceso',A.user.provider==='google'?'Google':'Correo y contraseña')+
+  st.innerHTML=row('Correo',esc(A.user.email||'—'))+row('Acceso',A.user.provider==='google'?'Google':A.user.provider==='apple'?'Apple':'Correo y contraseña')+row('Conexión',navigator.onLine?'En línea':'Sin conexión')+
     row('Estado',k==='sync'?'Sincronizando…':k==='ok'?'Sincronizado':k==='pend'?'Sin conexión':k==='err'?'Error':'—')+
     row('Última sincronización',ST.last&&ST.uid===A.user.id?dhm(ST.last):'Todavía no')+row('Cambios pendientes',String(p));
   var c=$('acChip');if(c)c.textContent=k==='ok'&&!p?'Al día':p?p+' pendientes':'';if(k==='err'&&STATUS.msg)uiErr(STATUS.msg)}}
-function chipTxt(){var p=pendingCount(),k=STATUS.k;if(!C.ok)return null;if(!A)return['out','Sin cuenta · solo en este móvil'];
+function chipTxt(){var p=pendingCount(),k=STATUS.k;if(!C.ok)return null;if(!A)return['out',(navigator.onLine?'':'Sin conexión · ')+'Sin cuenta · solo en este móvil'];
   if(k==='sync')return['sync','Sincronizando…'];if(k==='err')return['err','Error de sincronización'];if(!navigator.onLine||k==='pend')return['pend','Sin conexión'+(p?' · '+p+' pendientes':'')];
   if(p)return['pend',p+' cambios por enviar'];return['ok','Sincronizado'+(ST.last?' · '+hm(ST.last):'')]}
 function paintChip(){var el=$('syncChip');if(!el)return;var t=chipTxt();if(!t){el.hidden=true;return}el.hidden=false;el.className='synchip '+t[0];el.textContent=t[1];el.setAttribute('data-menu','cuenta')}
 window.ADS360_afterRender=function(){paintChip();var v=$('v-cuenta');if(v&&!v.hidden)renderUI()};
 window.ADS360_sync={sync:sync,status:function(){return{k:STATUS.k,msg:STATUS.msg,pending:pendingCount(),signedIn:!!A,email:A&&A.user.email,uid:A&&A.user.id,init:!!ST.init,last:ST.last}},conf:function(){return C}};
 /* Arranque */
-function start(){if(window.__ADS360_openCuenta){window.__ADS360_openCuenta=false;core.go('cuenta')}renderUI();paintChip();if(A&&C.ok)sync();else status(C.ok?'out':'off')}
+function privUrl(){return String((window.ADS360_CONFIG||{}).privacyUrl||'privacidad.html')}
+function start(){if(window.__ADS360_openCuenta){window.__ADS360_openCuenta=false;core.go('cuenta')}renderUI();paintChip();loadProviders();if(A&&C.ok)sync();else status(C.ok?'out':'off')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
 })();
 
@@ -3236,7 +3282,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pwabar .x{background:transparent;color:#c0c6cf;border:0;font-size:24px;padding:0 6px;min-width:40px}
 body.kb .pwabar{display:none!important}
 #pwaWel{position:fixed;inset:0;z-index:9000;background:rgba(4,9,18,.6);display:flex;align-items:flex-end;justify-content:center}
-#pwaWel[hidden]{display:none!important}
+#pwaWel[hidden],#updDlg[hidden]{display:none!important}
+#updDlg{position:fixed;inset:0;z-index:9001;background:rgba(4,9,18,.6);display:flex;align-items:flex-end;justify-content:center}
+#updDlg .pan{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(var(--vvh,100vh) - 20px);overflow:auto}
+#updDlg .hd{display:flex;gap:12px;align-items:center}#updDlg .hd img{width:48px;height:48px;border-radius:12px}#updDlg h2{margin:0;font-size:20px}#updDlg small{color:var(--mute)}
+#updDlg ul{margin:14px 0 6px;padding-left:20px;line-height:1.5;font-size:15px}#updDlg li{margin:6px 0}
+#updDlg .b{display:grid;gap:8px;margin-top:14px}#updDlg .b button{min-height:50px}
+.pwabar #updSub{display:block;color:#c0c6cf;font-size:13px}
 #pwaWel .pan{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(var(--vvh,100vh) - 20px);overflow:auto}
 #pwaWel h2{margin:6px 0 8px;font-size:21px}
 #pwaWel p{margin:8px 0;font-size:15px;line-height:1.45;color:var(--mute)}
@@ -3251,7 +3303,8 @@ body.kb .pwabar{display:none!important}
 </style>
 <div id="splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ed39a"/><stop offset="1" stop-color="#0a8a5c"/></linearGradient><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12233b"/><stop offset="1" stop-color="#070f1c"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#bg)"/><circle cx="32" cy="30" r="19" fill="none" stroke="#1f3150" stroke-width="4.2"/><path d="M16.8 41.4A19 19 0 1 1 47.2 41.4" fill="none" stroke="url(#g)" stroke-width="4.2" stroke-linecap="round"/><circle cx="47.2" cy="41.4" r="2.7" fill="#c0c6cf"/><text x="32" y="31.5" text-anchor="middle" font-family="DejaVu Sans,Roboto,Arial,sans-serif" font-weight="800" font-size="12.5" fill="#fff">ADS</text><text x="32" y="41.5" text-anchor="middle" font-family="DejaVu Sans,Roboto,Arial,sans-serif" font-weight="700" font-size="8" fill="#c0c6cf" letter-spacing=".8">360</text><rect x="22.5" y="49" width="19" height="8.6" rx="4.3" fill="#2ed39a"/><text x="32" y="55.6" text-anchor="middle" font-family="DejaVu Sans,Roboto,Arial,sans-serif" font-weight="800" font-size="6.2" fill="#06121f" letter-spacing=".6">PRO</text></svg><b>ADS 360 PRO</b><small>Cada kilómetro cuenta</small><i></i></div>
 <div class="pwabar" id="pwaBar" hidden role="region" aria-label="Instalar aplicación"><img src="icon-192.png" alt=""><div><b>Instala ADS 360 PRO</b>Ábrela desde tu pantalla de inicio, sin barra del navegador.</div><button class="go" id="pwaBarGo">Instalar</button><button class="x" id="pwaBarX" aria-label="Cerrar">×</button></div>
-<div class="pwabar" id="updBar" hidden role="status"><img src="icon-192.png" alt=""><div><b>Nueva versión disponible</b>Tus registros se conservan.</div><button class="go" id="updGo">Actualizar</button><button class="x" id="updX" aria-label="Más tarde">×</button></div>
+<div class="pwabar" id="updBar" hidden role="status"><img src="icon-192.png" alt=""><div><b id="updTit">Nueva versión disponible</b><span id="updSub">Tus registros y tu sesión se conservan.</span> <button type="button" class="lnk" id="updNews" style="min-height:32px;padding:0;color:#2ed39a">Ver novedades</button></div><button class="go" id="updGo">Actualizar ahora</button><button class="x" id="updX" aria-label="Más tarde">×</button></div>
+<div id="updDlg" hidden role="dialog" aria-modal="true" aria-labelledby="updDlgT"><div class="pan"><div class="hd"><img src="icon-192.png" alt=""><div><h2 id="updDlgT">Novedades</h2><small id="updDlgV"></small></div></div><ul id="updDlgL"></ul><p class="hint" id="updDlgH"></p><div class="b"><button class="pri" id="updDlgGo">Actualizar ahora</button><button id="updDlgX">Cerrar</button></div></div></div>
 <div id="pwaWel" hidden role="dialog" aria-modal="true" aria-labelledby="pwaWelT"><div class="pan">
   <div class="hd"><img src="icon-192.png" alt=""><div><h2 id="pwaWelT">Bienvenido a ADS 360 PRO</h2></div></div>
   <p>Tus registros se guardan <b>solo en este móvil</b>, dentro de esta aplicación. No se envían a ningún servidor.</p>
@@ -3262,7 +3315,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.2.0',$=function(i){return document.getElementById(i)};
+var VER='2027.3.0',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
@@ -3296,16 +3349,53 @@ function alertBox(m){var a=$('alertTxt'),b=$('alertBox');if(a&&b){a.textContent=
 $('pwaBarGo').onclick=install;$('pwaBarX').onclick=function(){$('pwaBar').hidden=true;ls('ads360-pwa-bar-x',String(Date.now()))};
 $('pwaInstall').onclick=install;
 /* -- service worker y actualizaciones -- */
-function watch(r){reg=r;if(r.waiting&&navigator.serviceWorker.controller)showUpd();
-  r.addEventListener('updatefound',function(){var w=r.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd()})});card()}
-function showUpd(){$('updBar').hidden=false;card()}
-$('updGo').onclick=function(){$('updBar').hidden=true;updAsked=true;if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});else location.reload()};
-$('updX').onclick=function(){$('updBar').hidden=true};
-$('pwaUpd').onclick=function(){if(!reg){toastP(canSW?'Comprobando…':'Las actualizaciones automáticas solo funcionan en la versión publicada con https.');return}
-  toastP('Buscando actualizaciones…');reg.update().then(function(){setTimeout(function(){if(reg.waiting)showUpd();else if(!reg.installing)toastP('Tienes la última versión ('+VER+').')},1500)}).catch(function(){toastP('Sin conexión: inténtalo cuando tengas internet.')})};
+function watch(r){reg=r;if(r.waiting&&navigator.serviceWorker.controller){swReady=true;showUpd()}
+  r.addEventListener('updatefound',function(){var w=r.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller){swReady=true;showUpd()}})});card();checkVersion()}
+/* -- 2027.3.0 · actualizaciones: detectar, avisar con novedades y no interrumpir una jornada activa -- */
+var NEW=null,swReady=false,snoozed=0;
+function cmpV(a,b){a=String(a||'0').split('.');b=String(b||'0').split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i]||0,10),y=parseInt(b[i]||0,10);if(x!==y)return x>y?1:-1}return 0}
+function lang(){try{return(window.ADS360_i18n&&ADS360_i18n.lang())||'es'}catch(e){return'es'}}
+function onJob(){try{return!!(window.ADS360_core&&ADS360_core.activeJ())}catch(e){return false}}
+function checkVersion(manual){if(!navigator.onLine||location.protocol==='file:')return Promise.resolve(null);
+  return fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
+    if(v&&v.version&&cmpV(v.version,VER)>0){NEW=v;if(reg)reg.update().catch(function(){});showUpd(manual)}return v}).catch(function(){return null})}
+function showUpd(manual){card();if(!NEW&&!swReady)return;
+  if(onJob()&&!manual){$('updBar').hidden=true;return}
+  if(!manual&&Date.now()-snoozed<4*36e5)return;
+  $('updTit').textContent=NEW&&NEW.version?'Nueva versión '+NEW.version+' disponible':'Nueva versión disponible';
+  $('updSub').textContent=onJob()?'Tienes una jornada en curso: puedes actualizar al terminarla.':'Tus registros y tu sesión se conservan.';
+  $('updBar').hidden=false}
+function notesFor(v){var n=v&&v.notes||{};return n[lang()]||n.es||[]}
+function openNews(v,after){v=v||NEW;if(!v)return;$('updDlgT').textContent=after?'Novedades de esta versión':'Novedades';$('updDlgV').textContent='ADS 360 PRO '+v.version+(v.date?' · '+v.date:'');
+  $('updDlgL').innerHTML=notesFor(v).map(function(t){return'<li>'+String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</li>'}).join('');
+  $('updDlgGo').hidden=!!after;$('updDlgH').textContent=after?'':onJob()?'Tienes una jornada en curso. Si actualizas ahora, la jornada sigue guardada, pero te recomendamos hacerlo al terminar.':'La aplicación se recargará en unos segundos. No perderás registros ni la sesión.';
+  $('updDlg').hidden=false}
+function applyUpd(){var go=function(){$('updBar').hidden=true;$('updDlg').hidden=true;updAsked=true;toastP('Actualizando…');
+    try{if(window.ADS360_sync)ADS360_sync.sync()}catch(e){}
+    if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){if(!refreshing)location.reload()},4000);return}
+    if(reg){reg.update().then(function(){var w=reg.waiting||reg.installing;if(!w){location.reload();return}
+      if(w.state==='installed'){w.postMessage({type:'SKIP_WAITING'});return}
+      w.addEventListener('statechange',function(){if(w.state==='installed')w.postMessage({type:'SKIP_WAITING'})})}).catch(function(){location.reload()});setTimeout(function(){if(!refreshing)location.reload()},15000);return}
+    location.reload()};
+  if(onJob()){var t='Tienes una jornada en curso. Tus registros están guardados y no se perderán, pero la app se recargará. ¿Actualizar ahora?';
+    if(window.ADS360_core&&ADS360_core.confirm){ADS360_core.confirm(t,'Actualizar ahora',go);return}}
+  go()}
+$('updGo').onclick=applyUpd;$('updDlgGo').onclick=applyUpd;
+$('updNews').onclick=function(){openNews()};$('updDlgX').onclick=function(){$('updDlg').hidden=true};
+$('updDlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+$('updX').onclick=function(){$('updBar').hidden=true;snoozed=Date.now()};
+/* Cuando termina la jornada, se ofrece la actualización pendiente. */
+setInterval(function(){if((NEW||swReady)&&$('updBar').hidden&&!onJob()&&Date.now()-snoozed>4*36e5)showUpd()},60000);
+setInterval(function(){if(document.visibilityState==='visible')checkVersion()},30*60000);
+/* Tras actualizar: mostrar las novedades una sola vez. */
+(function(){var last=ls('ads360-ver-seen');ls('ads360-ver-seen',VER);if(last&&cmpV(VER,last)>0)addEventListener('load',function(){setTimeout(function(){
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(v&&v.version===VER)openNews(v,true)}).catch(function(){})},1600)})})();
+$('pwaUpd').onclick=function(){if(location.protocol==='file:'){toastP('Las actualizaciones automáticas solo funcionan en la versión publicada con https.');return}
+  if(!navigator.onLine){toastP('Sin conexión: inténtalo cuando tengas internet.');return}
+  toastP('Buscando actualizaciones…');checkVersion(true).then(function(v){if(NEW){showUpd(true);openNews()}else if(reg)reg.update().then(function(){setTimeout(function(){if(reg.waiting){swReady=true;showUpd(true)}else toastP('Tienes la última versión ('+VER+').')},1500)}).catch(function(){toastP('Tienes la versión '+VER+'.')});else toastP(v?'Tienes la última versión ('+VER+').':'No se pudo comprobar. Inténtalo más tarde.')})};
 var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing||!updAsked)return;refreshing=true;location.reload()});
   addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js',{scope:'./'}).then(watch).catch(function(){card()})});
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&reg&&navigator.onLine)reg.update().catch(function(){})})}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&navigator.onLine){if(reg)reg.update().catch(function(){});checkVersion()}})}
 /* -- notificaciones -- */
 window.ADS360_askNotif=function(){if(!('Notification' in window)){alertBox('Este navegador no permite notificaciones.');return}
   if(Notification.permission==='denied'){alertBox('Las notificaciones están bloqueadas. Actívalas en Ajustes de Android → Aplicaciones → ADS 360 PRO (o Chrome) → Notificaciones.');return}
@@ -3320,6 +3410,8 @@ function card(){var st=$('pwaState');if(!st)return;$('pwaVer').textContent='Vers
   st.className='pwast';st.innerHTML=row('Modo',isAndroidApp?'App Android (APK)':inst?'Aplicación instalada':location.protocol==='file:'?'Archivo local':'Navegador')+
    row('Sin conexión',isAndroidApp?'Sí (incluida en la app)':reg?'Preparada':canSW?'Preparando…':'No disponible aquí')+
    row('Almacenamiento permanente',persisted===true?'Concedido':persisted===false?'No concedido todavía':'—')+
+   row('Actualización',NEW||swReady?('Disponible'+(NEW?' ('+NEW.version+')':'')+(onJob()?' · al terminar la jornada':'')):'Al día')+
+   row('Conexión',navigator.onLine?'En línea':'Sin conexión')+
    row('Notificaciones del sistema',isAndroidApp?'Gestionadas por la app':np==='granted'?'Permitidas':np==='denied'?'Bloqueadas':np==='default'?'Sin permiso':'No disponibles');
   $('pwaInstall').hidden=inst||isAndroidApp;$('pwaUpd').hidden=isAndroidApp;
   $('pwaHint').textContent=isAndroidApp?'Esta versión va dentro del APK: se actualiza instalando un APK nuevo.':inst?'Con la app instalada, los avisos con la pantalla apagada dependen de Android: si cierras la app del todo, pueden no llegar.':'Instálala para abrirla a pantalla completa desde tu pantalla de inicio.'}
