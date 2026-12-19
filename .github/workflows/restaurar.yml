@@ -1,0 +1,51 @@
+# ADS 360 PRO · Restaurar una versión anterior
+# Uso desde el móvil: GitHub → Actions → «Restaurar versión» → Run workflow → escribe la etiqueta (por ejemplo v2027.2.0).
+# NO publica nada por sí solo: crea una rama con los archivos de esa versión y te da el enlace para abrir
+# la solicitud de publicación. La web solo cambia cuando tú la fusionas (tu confirmación).
+# Los registros de los usuarios no se tocan: viven en cada móvil y en Supabase, no en estos archivos.
+name: Restaurar versión
+
+on:
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: 'Versión a restaurar (por ejemplo v2027.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preparar la rama de restauración
+        env:
+          TAG: ${{ github.event.inputs.etiqueta }}
+        run: |
+          set -e
+          case "$TAG" in v20[0-9][0-9].*) ;; *) echo "Etiqueta no válida: $TAG"; exit 1;; esac
+          git rev-parse "$TAG" >/dev/null 2>&1 || { echo "No existe la etiqueta $TAG. Mira las disponibles en la pestaña Releases."; exit 1; }
+          BR="restaurar/${TAG}-$(date +%Y%m%d%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BR"
+          # Archivos de la app de esa versión; las automatizaciones actuales (.github, scripts, tests) se conservan.
+          git checkout "$TAG" -- $(git ls-tree -r --name-only "$TAG" | grep -vE '^(\.github/|scripts/|tests/)')
+          # La versión restaurada se publica con un número NUEVO para que los móviles la detecten como actualización.
+          OLD=$(node -p "require('./version.json').version" 2>/dev/null || echo "")
+          git commit -qm "Restaurar $TAG" || { echo "No hay diferencias con main."; exit 0; }
+          git push origin "$BR"
+          {
+            echo "### Rama preparada: \`$BR\`"
+            echo ""
+            echo "Contiene los archivos de $TAG (versión $OLD)."
+            echo ""
+            echo "**Importante:** antes de fusionar, cambia la versión a un número mayor que la publicada en index.html (VER), service-worker.js (VERSION) y version.json; si no, los móviles no la detectarán como actualización y el control de calidad avisará."
+            echo ""
+            echo "Abre la solicitud de publicación: https://github.com/${GITHUB_REPOSITORY}/compare/main...${BR}?expand=1"
+          } >> "$GITHUB_STEP_SUMMARY"

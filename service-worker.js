@@ -8,7 +8,7 @@
    nueva, muestra las novedades y se actualiza con «Actualizar ahora», sin descargar ZIP ni reinstalar. */
 const VERSION = '2027.3.0';
 const CACHE = 'ads360-pro-' + VERSION;
-const ASSETS = ["./", "index.html", "ads360-config.js", "manifest.json", "privacidad.html", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png"];
+const ASSETS = ["./", "index.html", "ads360-config.js", "manifest.json", "i18n.js", "privacidad.html", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png"];
 
 self.addEventListener('install', (e) => {
   // No se activa sola: espera a que el usuario pulse «Actualizar ahora» (nunca en mitad de una jornada).

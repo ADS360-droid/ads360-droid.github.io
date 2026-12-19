@@ -1,0 +1,69 @@
+# ADS 360 PRO · Control de calidad
+# Se ejecuta en cada cambio y en cada solicitud de publicación (pull request).
+# Si falla, NO fusiones la solicitud: la web pública no cambia hasta que lo haces tú.
+name: Control de calidad
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobaciones:
+    name: Seguridad, versiones y sintaxis
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check.js
+
+  base-de-datos:
+    name: Base de datos y seguridad por filas (PostgreSQL 16)
+    needs: comprobaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pruebas
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar supabase/ads360_supabase.sql dos veces y comprobar RLS
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: pruebas
+        run: bash tests/sql/run.sh
+
+  pruebas:
+    name: Pruebas de funcionamiento (Supabase simulado)
+    needs: comprobaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Sincronización, actualizaciones e idiomas
+        run: bash tests/run-all.sh

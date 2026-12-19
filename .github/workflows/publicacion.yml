@@ -1,0 +1,62 @@
+# ADS 360 PRO · Publicación e historial de versiones
+# Se ejecuta SOLO cuando un cambio llega a la rama main (es decir, cuando tú fusionas una solicitud).
+#  1. Espera a que GitHub Pages publique la web.
+#  2. Comprueba que https://ads360-droid.github.io/version.json sirve la versión nueva (no da por publicada una versión sin verlo).
+#  3. Crea la etiqueta vAAAA.N.N y una «Release» con las novedades: es el historial que permite restaurar versiones.
+name: Publicación
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicacion
+  cancel-in-progress: false
+
+jobs:
+  verificar-y-registrar:
+    name: Verificar la web publicada y registrar la versión
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Leer la versión
+        id: v
+        run: |
+          VERSION=$(node -p "require('./version.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versión en main: $VERSION"
+      - name: Control de calidad
+        run: node scripts/check.js
+      - name: Comprobar que la web pública sirve la versión ${{ steps.v.outputs.version }}
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          SITE: https://ads360-droid.github.io
+        run: |
+          for i in $(seq 1 40); do
+            LIVE=$(curl -fsS "$SITE/version.json?t=$(date +%s)" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).version)}catch(e){console.log('')}})" || true)
+            echo "Intento $i: la web pública sirve «${LIVE:-nada}»"
+            if [ "$LIVE" = "$VERSION" ]; then
+              curl -fsS "$SITE/service-worker.js?t=$(date +%s)" | grep -q "const VERSION = '$VERSION'" && echo "Service worker publicado: $VERSION"
+              echo "PUBLICADA Y VERIFICADA: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "La web pública no muestra $VERSION tras 20 minutos. Revisa Settings → Pages y la pestaña Actions." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Crear etiqueta y Release v${{ steps.v.outputs.version }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then echo "La etiqueta $TAG ya existe: nada que registrar."; exit 0; fi
+          node -e "const v=require('./version.json');const n=v.notes||{};console.log('## ADS 360 PRO '+v.version+'\n\n**Novedades**\n'+(n.es||[]).map(x=>'- '+x).join('\n')+'\n\n**Nouveautés**\n'+(n.fr||[]).map(x=>'- '+x).join('\n')+'\n\n_Publicada y verificada en https://ads360-droid.github.io/_')" > notas.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "ADS 360 PRO $VERSION" --notes-file notas.md
