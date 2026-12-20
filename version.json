@@ -1,32 +1,14 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.0",
+  "version": "2027.3.1",
   "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
-      "Jornada: varios trayectos por jornada con origen, destino, salida, llegada y kilómetros (lecturas del cuentakilómetros o distancia escrita). La «Duración del trayecto» se calcula sola, también al cruzar medianoche, y funciona sin conexión ni GPS.",
-      "Más rápida con historiales largos: el cambio entre Inicio, Jornada, Partes y Finanzas es varias veces más ágil.",
-      "Cuenta conectada de serie: ya no hay que configurar Supabase en cada móvil.",
-      "Confirmación de correo y recuperación de contraseña vuelven a la app (adiós al error de localhost:3000).",
-      "Google y Apple aparecen automáticamente en cuanto se activan en el servidor.",
-      "Sincronización más segura entre Android y iPhone: un dato antiguo ya no pisa uno nuevo y se guarda historial de versiones.",
-      "Saludo con tu propio nombre en lugar de «Sanogo».",
-      "Avisos de actualización con novedades y botón «Actualizar ahora», sin interrumpir una jornada en curso.",
-      "Aplicación en español y francés.",
-      "Política de privacidad, descarga de tus datos y eliminación de la cuenta (RGPD)."
+      "Finanzas: presupuesto mensual editable y Deudas y cuotas. Sin importes de ejemplo precargados. Los trayectos y kilómetros se conservan."
     ],
     "fr": [
-      "Journée : plusieurs trajets par journée avec origine, destination, départ, arrivée et kilomètres (relevés du compteur ou distance saisie). La « Durée du trajet » se calcule seule, même après minuit, et fonctionne sans connexion ni GPS.",
-      "Plus rapide avec un long historique : le passage entre Accueil, Journée, Rapports et Finances est plusieurs fois plus fluide.",
-      "Compte connecté d’office : plus besoin de configurer Supabase sur chaque téléphone.",
-      "La confirmation d’e-mail et la récupération du mot de passe reviennent à l’app (fini l’erreur localhost:3000).",
-      "Google et Apple apparaissent automatiquement dès qu’ils sont activés sur le serveur.",
-      "Synchronisation plus sûre entre Android et iPhone : une donnée ancienne n’écrase plus une donnée récente et un historique des versions est conservé.",
-      "Salutation avec votre propre prénom au lieu de « Sanogo ».",
-      "Alertes de mise à jour avec nouveautés et bouton « Mettre à jour », sans interrompre une journée en cours.",
-      "Application en espagnol et en français.",
-      "Politique de confidentialité, téléchargement de vos données et suppression du compte (RGPD)."
+      "Finances : budget mensuel modifiable et Dettes et mensualités. Aucun montant prérempli. Les trajets et kilomètres sont conservés."
     ]
   }
 }

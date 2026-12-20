@@ -46,5 +46,5 @@ http.createServer((req,res)=>{let p=url.parse(req.url).pathname;if(p==='/__offli
   if(p==='/__swbump'){global.SWBUMP=(global.SWBUMP||0)+1;res.end('ok');return}
   if(p==='/__version'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{global.VERSION_OVERRIDE=b||null;res.end('ok')});return}
   if(p.endsWith('/'))p+='index.html';if(p==='/version.json'&&global.VERSION_OVERRIDE){res.writeHead(200,{'Content-Type':'application/json'});return res.end(global.VERSION_OVERRIDE)}
-  const f=path.join(ROOT,path.normalize(p));fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end()}if(p==='/service-worker.js'&&global.SWBUMP)d=Buffer.from(String(d).replace("const VERSION = '2027.3.0'","const VERSION = '2027.4."+global.SWBUMP+"'"));res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(d)})}).listen(PORT);
+  const f=path.join(ROOT,path.normalize(p));fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end()}if(p==='/service-worker.js'&&global.SWBUMP)d=Buffer.from(String(d).replace(/const VERSION = '\d+\.\d+\.\d+'/,"const VERSION = '2027.4."+global.SWBUMP+"'"));res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(d)})}).listen(PORT);
 console.log('listo',PORT,SPORT);

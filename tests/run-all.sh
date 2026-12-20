@@ -21,5 +21,6 @@ if git fetch -q --depth=1 origin main 2>/dev/null; then
   node tests/e2e-migracion.js http://localhost:8096/ || rc=1
   kill $WEB 2>/dev/null; rm -rf "$MIG"
 else echo "  (sin acceso a main: prueba omitida)"; fi
+echo "== Presupuesto mensual, deudas y copia de seguridad (cifras inventadas)" && node tests/e2e-deudas.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 exit $rc
