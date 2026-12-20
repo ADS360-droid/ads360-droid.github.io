@@ -256,16 +256,20 @@ html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab{backg
 .debtc button:not(.pri){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}.debtc button.pri{background:#2ed39a;color:#06121f;border-color:#2ed39a}
 .debtc button.del{color:#ff8a7e}.debtc button[aria-pressed=true]{background:#2ed39a;color:#06121f;border-color:#2ed39a}
 .dbbox{border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;margin-top:12px}
-.dbrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}.dbrow:last-child{border-bottom:0}
-.dbrow .tx{flex:1;min-width:0}.dbrow .tx b{display:block;font-size:15px}.dbrow .am{font-weight:800;white-space:nowrap}
+.dbrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}.dbrow:last-child{border-bottom:0}
+.dbrow .tx{flex:1 1 150px;min-width:0}.dbrow .tx small{overflow-wrap:normal}.dbrow .am{margin-left:auto}.dbrow button{margin-left:auto}
+.debtc .kpi b{overflow-wrap:break-word;word-break:normal;font-size:clamp(17px,4.8vw,22px)}.dbrow .tx b{display:block;font-size:15px}.dbrow .am{font-weight:800;white-space:nowrap}
 .dbrow button{min-height:40px;padding:0 10px;font-size:13.5px;flex:none}
 .dbtag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}.dbtag.ok{background:rgba(46,211,154,.18);color:#2ed39a}.dbtag.pe{background:rgba(242,179,61,.18);color:#f2b33d}.dbtag.pr{background:rgba(255,255,255,.12);color:#d7dee8}
 .mpb{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}.mph{font-size:16px;margin:0 0 8px}
 .mpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-.mpt{width:100%;border-collapse:collapse;font-size:14px}.mpt th,.mpt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.mpt th:first-child,.mpt td:first-child{text-align:left;white-space:normal}
+.mpt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.mpt th,.mpt td{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.mpt th:first-child,.mpt td:first-child{text-align:left;white-space:normal}
 .mpt th{font-size:12.5px;color:var(--mute);font-weight:650}.mpt tfoot td{font-weight:800;border-bottom:0}.mpx{color:var(--bad);font-weight:750}
-.mpf{margin-top:14px;padding-top:4px}.mpb .dbline{border-bottom-color:var(--line)}
-.dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}.dbline b{white-space:nowrap}.dbline.tot{border-bottom:0;font-size:16.5px;padding-top:10px}
+.mpf{margin-top:14px;padding-top:4px}.mpl{display:none}
+@media (max-width:520px){.mpt thead{display:none}.mpt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mpt tfoot tr{border-bottom:0}
+.mpt td{border:0!important;padding:1px 0!important;white-space:normal}.mpt td:nth-child(1){grid-column:1;grid-row:1;font-weight:700}.mpt td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-weight:750}
+.mpt td:nth-child(2){grid-column:1;grid-row:2;text-align:left!important;font-size:12.5px;color:var(--mute)}.mpt td:nth-child(3){grid-column:2;grid-row:2;text-align:right;font-size:12.5px;color:var(--mute)}.mpl{display:inline;font-weight:500}}.mpb .dbline{border-bottom-color:var(--line)}
+.dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}.dbline b{white-space:nowrap;text-align:right}.dbline b small{display:block;white-space:normal;font-weight:500}.dbline>span{flex:1;min-width:0}.dbline.tot{border-bottom:0;font-size:16.5px;padding-top:10px}
 .mchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .mchips button{flex:none;font-size:14px;min-height:42px}
 .mchips button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
@@ -3032,10 +3036,10 @@ function renderMPlan(){var ym=F0.day.slice(0,7),c=mpCalc(ym),p=mpGet(ym),h='';
     '<div class="mpgrid">'+MPC.map(function(x){return'<div><label for="mp_'+x[0]+'">'+esc(x[1])+' (€)</label><input id="mp_'+x[0]+'" inputmode="decimal" placeholder="0" value="'+(it[x[0]]?eurIn(it[x[0]]):'')+'"></div>'}).join('')+'</div>'+
     '<p class="hint">Comida cuenta los gastos de Alimentación y Café; Alquiler, los de Alquiler y Vivienda; Moto y transporte, los de Moto, Transporte y Combustible personal; Otros gastos, los de Otros, Aparcamiento y Alojamiento.</p>'+
     '<p class="err" id="eMp"></p><div class="rowb"><button type="button" class="pri" id="mpSave">Guardar desglose</button><button type="button" id="mpCancel">Cancelar</button>'+(p?'<button type="button" class="del" id="mpDel">Quitar desglose</button>':'')+'</div></div>';$('mpBox').innerHTML=h;return}
-  function st(v){return v<0?'<span class="mpx">Exceso '+esc(eur(-v))+'</span>':esc(eur(v))}
+  function st(v){return v<0?'<span class="mpx">Exceso '+esc(eur(-v))+'</span>':'<span class="mpl">Queda </span>'+esc(eur(v))}
   h='<div class="mpb"><h3 class="mph">Gastos previstos · '+esc(ymName(ym))+'</h3><div class="scroll"><table class="mpt"><thead><tr><th>Categoría</th><th>Previsto</th><th>Gastado</th><th>Queda</th></tr></thead><tbody>'+
-    c.rows.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+esc(eur(x.prev))+'</td><td>'+esc(eur(x.gas))+'</td><td>'+st(x.left)+'</td></tr>'}).join('')+
-    '</tbody><tfoot><tr><td>Total gastos base</td><td>'+esc(eur(c.prev))+'</td><td>'+esc(eur(c.gas))+'</td><td>'+st(c.prev-c.gas)+'</td></tr></tfoot></table></div>'+
+    c.rows.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+'<span class="mpl">Previsto </span>'+esc(eur(x.prev))+'</td><td>'+'<span class="mpl">Gastado </span>'+esc(eur(x.gas))+'</td><td>'+st(x.left)+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>Total gastos base</td><td>'+'<span class="mpl">Previsto </span>'+esc(eur(c.prev))+'</td><td>'+'<span class="mpl">Gastado </span>'+esc(eur(c.gas))+'</td><td>'+st(c.prev-c.gas)+'</td></tr></tfoot></table></div>'+
     (c.extra?'<p class="hint">Otros gastos del mes fuera del desglose: '+esc(eur(c.extra))+'.</p>':'')+
     '<div class="dbline"><span>Ingreso neto previsto</span><b>'+(c.inc==null?'Sin definir':esc(eur(c.inc)))+'</b></div><div class="dbline"><span>Total gastos base</span><b>'+esc(eur(c.prev))+'</b></div>'+
     '<div class="dbline tot"><span>Margen antes de la cuota</span><b'+(c.margin!=null&&c.margin<0?' style="color:var(--bad)"':' style="color:var(--acc)"')+'>'+(c.margin==null?'—':(c.margin<0?'−':'')+esc(eur(Math.abs(c.margin))))+'</b></div>'+
@@ -3048,7 +3052,7 @@ function foodBox(ym,c){var r=c.rows.filter(function(x){return x.k==='comida'})[0
   var blocks=[],d=d0;while(d<d1){var e=addDays(monday(d),7);if(e>d1)e=d1;blocks.push([d,e]);d=e}
   var acc=0;h+='<div class="scroll"><table class="mpt"><thead><tr><th>Semana</th><th>Previsto</th><th>Gastado</th><th>Saldo</th></tr></thead><tbody>'+blocks.map(function(b,i){var n=0,x=b[0];while(x<b[1]){n++;x=addDays(x,1)}
     var pv=i<blocks.length-1?Math.round(r.prev*n/dm):r.prev-acc;acc+=pv;var g=S.fin.filter(function(f){return f.kind==='out'&&cats.indexOf(f.cat)>=0&&f.d>=b[0]&&f.d<b[1]}).reduce(function(s,f){return s+f.amt},0),sl=pv-g;
-    return'<tr><td>'+(+b[0].slice(8))+'–'+(+addDays(b[1],-1).slice(8))+' '+MES[+ym.slice(5,7)-1]+'</td><td>'+esc(eur(pv))+'</td><td>'+esc(eur(g))+'</td><td>'+(sl<0?'<span class="mpx">Exceso '+esc(eur(-sl))+'</span>':esc(eur(sl)))+'</td></tr>'}).join('')+'</tbody></table></div>'+
+    return'<tr><td>'+(+b[0].slice(8))+'–'+(+addDays(b[1],-1).slice(8))+' '+MES[+ym.slice(5,7)-1]+'</td><td>'+'<span class="mpl">Previsto </span>'+esc(eur(pv))+'</td><td>'+'<span class="mpl">Gastado </span>'+esc(eur(g))+'</td><td>'+(sl<0?'<span class="mpx">Exceso '+esc(eur(-sl))+'</span>':'<span class="mpl">Saldo </span>'+esc(eur(sl)))+'</td></tr>'}).join('')+'</tbody></table></div>'+
     '<p class="hint">Cada semana recibe la parte de los '+esc(eur(r.prev))+' que le corresponde por sus días del mes.</p></div>';return h}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mpBox button');if(!b)return;var ym=F0.day.slice(0,7);
   if(b.id==='mpNew'||b.id==='mpEdit'){MPE=true;renderMPlan();return}if(b.id==='mpCancel'){MPE=false;renderMPlan();return}
@@ -3072,7 +3076,7 @@ function renderDebts(){var ym=F0.day.slice(0,7),P=monthPlan(ym),h='';
   h+='</div>';$('dbPlan').innerHTML=h;
   var L=S.debts||[];$('dbList').innerHTML=(L.length?L.map(function(d){var s=debtSum(d),pct=Math.round(s.paid/d.total*100);
     return'<div class="dbbox"><div class="ch" style="margin:0 0 6px"><h2 data-noi18n style="font-size:16px">'+esc(d.name)+'</h2><span>'+esc(eur(d.total))+' · '+d.n+' meses · sin intereses</span></div>'+
-     '<div class="kpis">'+kpi('Pagado',eur(s.paid)+' · '+s.np+'/'+d.n,'pos')+kpi('Saldo restante',eur(s.left),s.left>0?'':'pos')+kpi('Cuotas pendientes',String(s.nl))+kpi('Inicio',ymName(d.start)+(d.prov?' (provisional)':''))+'</div>'+
+     '<div class="kpis">'+kpi('Pagado',eur(s.paid)+' · '+s.np+'/'+d.n,'pos')+kpi('Saldo restante',eur(s.left),s.left>0?'':'pos')+kpi('Cuotas pendientes',String(s.nl))+kpi(d.prov?'Inicio provisional':'Inicio',ymName(d.start))+'</div>'+
      '<div class="bar"><i style="width:'+pct+'%"></i></div><p class="hint" style="margin:2px 0 6px">'+(d.mode==='desc'?'La cuota ya viene descontada de tu ingreso neto.':'La cuota se paga aparte: se suma a los gastos previstos del mes.')+' Marcar una cuota como pagada no crea un gasto nuevo: no la registres también en Movimientos.</p>'+
      s.qs.map(function(q){return'<div class="dbrow"><div class="tx"><b>Cuota '+(q.i+1)+' · '+esc(ymName(q.ym))+(q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>')+'</b><small>'+(q.paid?'Pagada el '+esc(ddmm(q.paid)):'Sin pagar')+'</small></div><span class="am">'+esc(eur(q.amt))+'</span><button type="button" data-dbpay="'+esc(d.id)+'|'+q.i+'">'+(q.paid?'Desmarcar':'Marcar pagada')+'</button></div>'}).join('')+
      '<div class="rowb"><button type="button" data-dbedit="'+esc(d.id)+'">Editar</button><button type="button" class="del" data-dbdel="'+esc(d.id)+'">Eliminar deuda</button></div></div>'}).join(''):'<p class="hint">No tienes deudas registradas.</p>')+(DBF?'':'<div class="rowb"><button type="button" class="pri" data-dbnew="1">Añadir deuda</button></div>');

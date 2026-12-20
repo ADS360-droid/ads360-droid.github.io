@@ -8,7 +8,8 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  await ctx.addInitScript(()=>{localStorage.setItem('ads360-sb-config',JSON.stringify({url:'http://127.0.0.1:8091',key:'sb_publishable_test'}));localStorage.setItem('ads360-pwa-welcome','1')});await ctx.clock.install({time:new Date('2027-03-10T10:00:00+01:00')});
  const pg=await ctx.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));await pg.goto(APP);await pg.waitForTimeout(800);return {ctx,pg}}
 (async()=>{const b=await chromium.launch();const {pg}=await perfil(b);
- const t=async s=>(await pg.innerText(s)).replace(/\s+/g,' ');
+ /* En móvil cada fila muestra etiquetas («Previsto 600,00 €»); se quitan para comparar las cifras */
+ const t=async s=>(await pg.innerText(s)).replace(/\s+/g,' ').replace(/(Previsto|Gastado|Queda|Saldo) (?=[\d−-])/g,'');
  const addFin=(id,d,cat,amt)=>pg.evaluate(([id,d,cat,amt])=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.fin.push({id,d,kind:'out',cat,amt,note:'inventado'});c.setReal(R)},[id,d,cat,amt]);
  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor.push({id:'jx1',sd:'2027-03-01',st:'06:00',ed:'2027-03-01',et:'15:00',seg:[],prev:'si'});R.fin.push({id:'fprev',d:'2027-02-20',kind:'out',cat:'otrosout',amt:1000,note:''});c.setReal(R);c.go('finanzas')});
  console.log('1. Presupuesto mensual');

@@ -14,7 +14,7 @@ var FR={
 /* --- Marca y navegación --- */
 'Cada kilómetro cuenta':'Chaque kilomètre compte','Cada kilómetro cuenta.':'Chaque kilomètre compte.','ADS 360 PRO · Cada kilómetro cuenta.':'ADS 360 PRO · Chaque kilomètre compte.',
 'MODO SIMULADOR · Practicas sin modificar tu historial real':'MODE SIMULATEUR · Entraînez-vous sans modifier votre historique réel',
-'Inicio':'Début','Jornada':'Journée','Partes':'Rapports','Finanzas':'Finances','Más':'Plus','Navegación principal':'Navigation principale',
+'Inicio':'Début','Inicio provisional':'Début provisoire','Jornada':'Journée','Partes':'Rapports','Finanzas':'Finances','Más':'Plus','Navegación principal':'Navigation principale',
 'Hoy':'Aujourd’hui','Día anterior':'Jour précédent','Día siguiente':'Jour suivant','Elegir día':'Choisir le jour','Anterior':'Précédent','Siguiente':'Suivant',
 'Ayuda y normativa':'Aide et réglementation','Cerrar':'Fermer','Cancelar':'Annuler','Guardar':'Enregistrer','Aceptar':'Accepter','Confirmar':'Confirmer','Entendido':'Compris','Deshacer':'Annuler l’action','Borrar':'Effacer','Quitar':'Retirer','Opcional':'Facultatif','Ahora':'Maintenant','Más tarde':'Plus tard',
 'Logotipo ADS 360':'Logo ADS 360','Ilustración de un camión europeo con semirremolque':'Illustration d’un camion européen avec semi-remorque',
