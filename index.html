@@ -192,6 +192,7 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .sgl .d{font-weight:750;white-space:nowrap}
 .sgl .sw{width:34px;height:34px;border-radius:10px}
 .sw.k-tray{background:var(--acc)}
+.sgl .trx small{display:block}
 .calc.bad{background:var(--inc-bg);color:var(--inc)}.calc.pend{color:var(--near)}
 .sgl .d.trd small{display:block;font-weight:500;font-size:11px;color:var(--mute);text-align:right}
 .sgl .sw svg{width:20px;height:20px}
@@ -838,6 +839,10 @@ input::placeholder{text-overflow:ellipsis}
     <div class="btns"><button type="button" id="yANow">Llegada: ahora</button><button type="button" id="yAClr">Quitar llegada</button></div>
     <div class="calc" id="yCalc"></div>
     <div class="btns" id="yFixW" hidden><button type="button" id="yFix"></button></div>
+    <span class="lb">Kilómetros</span>
+    <div class="two"><div><label for="yK0">Km al salir</label><input id="yK0" inputmode="decimal" autocomplete="off" placeholder="Ej.: 340.120"></div><div><label for="yK1">Km al llegar</label><input id="yK1" inputmode="decimal" autocomplete="off" placeholder="Ej.: 340.265"></div></div>
+    <label for="yDist">Distancia (km), si no tienes las dos lecturas</label><input id="yDist" inputmode="decimal" autocomplete="off" placeholder="Ej.: 145">
+    <div class="calc" id="yKcalc"></div>
     <p class="hint">Duración del trayecto: tiempo transcurrido entre la salida y la llegada, con las paradas incluidas. No es tiempo de conducción del tacógrafo y no se suma a él.</p>
     <div class="err" id="eY"></div>
     <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Guardar</button></div>
@@ -1074,7 +1079,8 @@ function cleanJ(j){
   /* Trayectos de la jornada (2027.3.0). Solo se añade el campo si hay trayectos: las jornadas antiguas no cambian. */
   var reDT=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,tr=[],tids={};
   (Array.isArray(j.tray)?j.tray:[]).forEach(function(t){if(!t||!reDT.test(t.sal||''))return;var id=str(t.id||uid(),40);if(tids[id])id=uid();tids[id]=1;
-    tr.push({id:id,from:str(t.from,60),to:str(t.to,60),sal:t.sal,lle:reDT.test(t.lle||'')?t.lle:''})});
+    var o={id:id,from:str(t.from,60),to:str(t.to,60),sal:t.sal,lle:reDT.test(t.lle||'')?t.lle:''},a0=km(t.km0),a1=km(t.km1),ds=km(t.dist);
+    if(a0!=null)o.km0=a0;if(a1!=null)o.km1=a1;if(ds!=null&&ds>0)o.dist=ds;tr.push(o)});
   if(tr.length){tr.sort(function(a,b){return a.sal<b.sal?-1:a.sal>b.sal?1:0});J.tray=tr}
   return J;
 }
@@ -1774,11 +1780,18 @@ function findJ(id){return S.jor.filter(function(j){return j.id===id})[0]}
 function trDur(t){var a=t.sal?toUTC(t.sal.slice(0,10),t.sal.slice(11,16)):null;if(!a)return{st:'bad'};if(!t.lle)return{st:'pend'};
   var b=toUTC(t.lle.slice(0,10),t.lle.slice(11,16));if(!b)return{st:'bad'};var m=(b.ms-a.ms)/MIN;return m<0?{st:'neg',min:m}:{st:'ok',min:m}}
 function dtS(v){return v?sd(v.slice(0,10))+' '+v.slice(11,16):''}
+/* Distancia del trayecto: una sola por trayecto. Con las dos lecturas del cuentakilómetros se calcula la diferencia;
+   si no, se usa la distancia escrita a mano; si no hay datos, «Kilómetros pendientes» (nunca 0 km). */
+function trKm(t){if(t.km0!=null&&t.km1!=null)return t.km1<t.km0?{st:'neg'}:{st:'ok',km:t.km1-t.km0,src:'odo'};
+  if(t.dist!=null&&t.dist>0)return{st:'ok',km:t.dist,src:'man'};return{st:'pend'}}
+function trKmTxt(t){var k=trKm(t);if(k.st==='neg')return'';if(k.st==='pend')return'Kilómetros pendientes';
+  return k.src==='odo'?'Km '+odoF(t.km0)+' → '+odoF(t.km1)+' · '+kmF(k.km):'Distancia escrita: '+kmF(k.km)}
 function trayList(J){var L=J.tray||[],h='<h3 style="font-size:17px;margin:18px 0 0">Trayectos ('+L.length+')</h3>';
   if(!L.length)return h+'<p class="hint">Sin trayectos. Añade el origen, el destino, la salida y la llegada de cada desplazamiento de esta jornada.</p>';
-  h+=L.map(function(t){var x=trDur(t),bad=x.st==='neg'||x.st==='bad';
+  h+=L.map(function(t){var x=trDur(t),bad=x.st==='neg'||x.st==='bad'||trKm(t).st==='neg';
     var right=x.st==='ok'?'<span class="d trd">'+esc(fmtD(x.min))+'<small>Duración del trayecto</small></span>':x.st==='pend'?'<span class="d" style="color:var(--near)">Pendiente de llegada</span>':'<span class="d" style="color:var(--inc)">Revisar</span>';
-    return'<button type="button" class="sgl" data-tray="'+esc(t.id)+'"'+(bad?' style="border-color:var(--inc)"':'')+'><span class="sw k-tray">'+ic('km')+'</span><span class="tx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>Salida '+esc(dtS(t.sal))+(t.lle?' · Llegada '+esc(dtS(t.lle)):'')+'</small>'+
+    return'<button type="button" class="sgl" data-tray="'+esc(t.id)+'"'+(bad?' style="border-color:var(--inc)"':'')+'><span class="sw k-tray">'+ic('km')+'</span><span class="tx trx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>Salida '+esc(dtS(t.sal))+(t.lle?' · Llegada '+esc(dtS(t.lle)):'')+'</small>'+
+      (trKm(t).st==='neg'?'<small style="color:var(--inc)">La lectura final del cuentakilómetros es menor que la inicial: toca para revisarla.</small>':'<small'+(trKm(t).st==='pend'?' style="color:var(--near)"':'')+'>'+esc(trKmTxt(t))+'</small>')+
       (x.st==='neg'?'<small style="color:var(--inc)">La llegada es anterior a la salida: toca para corregirla.</small>':x.st==='bad'?'<small style="color:var(--inc)">Hora no válida (cambio de hora): toca para corregirla.</small>':'')+'</span>'+right+'</button>'}).join('');
   return h+'<p class="hint">Duración del trayecto: tiempo transcurrido entre salida y llegada, con paradas. No es tiempo de conducción y no se suma al tacógrafo.</p>'}
 var YJ=null,YE=null;
@@ -1793,12 +1806,26 @@ function calcY(){var v=yVal(),el=$('yCalc'),x,fix=$('yFixW');fix.hidden=true;el.
   if(x.st==='neg'){el.textContent='La llegada ('+dtS(v.lle)+') es anterior a la salida ('+dtS(v.sal)+'). Corrige la fecha o la hora de llegada.';el.classList.add('bad');
     var nd=addDays(v.lle.slice(0,10),1),y=trDur({sal:v.sal,lle:nd+'T'+v.lle.slice(11,16)});if(y.st==='ok'&&y.min<=24*60){$('yFix').textContent='¿Llegaste al día siguiente? Cambiar la llegada a '+dtS(nd+'T'+v.lle.slice(11,16));$('yFix').dataset.d=nd;fix.hidden=false}return}
   el.textContent='Duración del trayecto: '+fmtD(x.min)}
+function yKm(){return{a:parseKm($('yK0').value),b:parseKm($('yK1').value),d:parseKm($('yDist').value)}}
+function calcK(){var k=yKm(),el=$('yKcalc'),J=YJ,both=k.a!=null&&k.b!=null,txt,warn='';el.className='calc';$('yDist').disabled=both;
+  if(Number.isNaN(k.a)||Number.isNaN(k.b)||(!both&&Number.isNaN(k.d))){el.textContent='Revisa los kilómetros: solo números (por ejemplo 340.855).';el.classList.add('bad');return}
+  if(both){if(k.b<k.a){el.textContent='La lectura final ('+odoF(k.b)+') es menor que la inicial ('+odoF(k.a)+'). Revísala.';el.classList.add('bad');return}
+    if(k.b-k.a>5000){el.textContent='Más de 5.000 km en un trayecto: revisa las lecturas.';el.classList.add('bad');return}
+    txt='Distancia del trayecto: '+kmF(k.b-k.a)+' (cuentakilómetros)'+(k.d!=null&&!Number.isNaN(k.d)?'. Con las dos lecturas no se usa la distancia escrita.':'')}
+  else if(k.d!=null){if(k.d<=0){el.textContent='La distancia escrita tiene que ser mayor que 0.';el.classList.add('bad');return}
+    if(k.d>5000){el.textContent='Más de 5.000 km en un trayecto: revisa la distancia.';el.classList.add('bad');return}
+    txt='Distancia del trayecto: '+kmF(k.d)+' (escrita a mano)'}
+  else{el.textContent='Kilómetros pendientes';el.classList.add('pend');return}
+  if(J&&J.km0!=null){var lo=J.km0,hi=J.km1!=null?J.km1:Infinity;[k.a,k.b].forEach(function(v){if(v!=null&&(v<lo||v>hi))warn=' Atención: una lectura queda fuera de los km de la jornada ('+odoF(J.km0)+' → '+(J.km1!=null?odoF(J.km1):'en curso')+').'})}
+  el.textContent=txt+(warn?(/\.$/.test(txt)?'':'.')+warn:'')}
 function openY(J,t){YJ=J;YE=t;var L=(J.tray||[]),last=L[L.length-1],n=wall(Date.now());
   $('tY').textContent=t?'Editar trayecto':'Añadir trayecto';$('yInfo').textContent='Jornada del '+fmtDay(J.sd)+'.';$('eY').textContent='';
   var sal=t?t.sal:(J.active?n.d+'T'+n.t:(last&&last.lle?last.lle:J.sd+'T'+J.st)),lle=t?t.lle:'';
   $('yFrom').value=t?t.from:(last?last.to:(J.from||''));$('yTo').value=t?t.to:(L.length?'':(J.to||''));
   $('ySd').value=sal.slice(0,10);$('ySt').value=sal.slice(11,16);$('yAd').value=lle?lle.slice(0,10):'';$('yAt').value=lle?lle.slice(11,16):'';
-  $('wYDel').hidden=!t;calcY();openS('sY')}
+  var k0=t?t.km0:(last?last.km1:(J.km0!=null?J.km0:null));
+  $('yK0').value=k0!=null?odoF(k0):'';$('yK1').value=t&&t.km1!=null?odoF(t.km1):'';$('yDist').value=t&&t.dist!=null?odoF(t.dist):'';
+  $('wYDel').hidden=!t;calcY();calcK();openS('sY')}
 function saveY(){var E=$('eY'),v=yVal(),J=YJ;if(!J)return;
   if(!v.from||!v.to){E.textContent='Indica el origen y el destino.';return}
   if(!v.sal){E.textContent='Indica la fecha y la hora de salida.';return}
@@ -1807,13 +1834,21 @@ function saveY(){var E=$('eY'),v=yVal(),J=YJ;if(!J)return;
   if(x.st==='bad'){E.textContent='Esa hora no existe (cambio de hora) o no es válida. Revisa la salida y la llegada.';return}
   if(x.st==='neg'){E.textContent='La llegada es anterior a la salida. Corrige la fecha o la hora de llegada.';return}
   if(x.st==='ok'&&x.min>72*60){E.textContent='El trayecto dura más de 72 h. Revisa las fechas.';return}
-  var old=snap(),rec={from:v.from,to:v.to,sal:v.sal,lle:v.lle};
+  var k=yKm(),both=k.a!=null&&k.b!=null;
+  if(Number.isNaN(k.a)||Number.isNaN(k.b)||(!both&&Number.isNaN(k.d))){E.textContent='Revisa los kilómetros: solo números (por ejemplo 340.855).';return}
+  if(both&&k.b<k.a){E.textContent='La lectura final del cuentakilómetros es menor que la inicial. Revísala.';return}
+  if(both&&k.b-k.a>5000){E.textContent='Más de 5.000 km en un trayecto: revisa las lecturas.';return}
+  if(!both&&k.d!=null&&k.d<=0){E.textContent='La distancia escrita tiene que ser mayor que 0.';return}
+  if(!both&&k.d!=null&&k.d>5000){E.textContent='Más de 5.000 km en un trayecto: revisa la distancia.';return}
+  var old=snap(),rec={from:v.from,to:v.to,sal:v.sal,lle:v.lle,km0:k.a,km1:k.b,dist:both?null:k.d};
   if(!J.tray)J.tray=[];
-  if(YE&&J.tray.indexOf(YE)>=0)Object.assign(YE,rec);else{rec.id=uid();J.tray.push(rec)}
+  var tgt;if(YE&&J.tray.indexOf(YE)>=0){Object.assign(YE,rec);tgt=YE}else{rec.id=uid();J.tray.push(rec);tgt=rec}
+  ['km0','km1','dist'].forEach(function(f){if(tgt[f]==null)delete tgt[f]});
   J.tray.sort(function(a,b){return a.sal<b.sal?-1:a.sal>b.sal?1:0});
-  save();closeS('sY');render();toast('Trayecto guardado · '+(x.st==='ok'?'Duración del trayecto: '+fmtD(x.min):'pendiente de llegada'),function(){restore(old)})}
+  save();closeS('sY');render();var kk=trKm(tgt);toast('Trayecto guardado · '+(x.st==='ok'?'Duración del trayecto: '+fmtD(x.min):'pendiente de llegada')+' · '+(kk.st==='ok'?kmF(kk.km):'kilómetros pendientes'),function(){restore(old)})}
 $('fY').onsubmit=function(ev){ev.preventDefault();saveY()};
 ['yFrom','yTo','ySd','ySt','yAd','yAt'].forEach(function(id){$(id).addEventListener('input',calcY);$(id).addEventListener('change',calcY)});
+['yK0','yK1','yDist'].forEach(function(id){$(id).addEventListener('input',calcK)});
 $('ySNow').onclick=function(){var n=wall(Date.now());$('ySd').value=n.d;$('ySt').value=n.t;calcY()};
 $('yANow').onclick=function(){var n=wall(Date.now());$('yAd').value=n.d;$('yAt').value=n.t;calcY()};
 $('yAClr').onclick=function(){$('yAd').value='';$('yAt').value='';calcY()};
