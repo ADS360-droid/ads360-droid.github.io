@@ -1,10 +1,12 @@
 {
   "app": "ADS 360 PRO",
   "version": "2027.3.0",
-  "date": "2026-12-19",
+  "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
+      "Jornada: varios trayectos por jornada con origen, destino, salida y llegada. La «Duración del trayecto» se calcula sola, también al cruzar medianoche, y funciona sin conexión ni GPS.",
+      "Más rápida con historiales largos: el cambio entre Inicio, Jornada, Partes y Finanzas es varias veces más ágil.",
       "Cuenta conectada de serie: ya no hay que configurar Supabase en cada móvil.",
       "Confirmación de correo y recuperación de contraseña vuelven a la app (adiós al error de localhost:3000).",
       "Google y Apple aparecen automáticamente en cuanto se activan en el servidor.",
@@ -15,6 +17,8 @@
       "Política de privacidad, descarga de tus datos y eliminación de la cuenta (RGPD)."
     ],
     "fr": [
+      "Journée : plusieurs trajets par journée avec origine, destination, départ et arrivée. La « Durée du trajet » se calcule seule, même après minuit, et fonctionne sans connexion ni GPS.",
+      "Plus rapide avec un long historique : le passage entre Accueil, Journée, Rapports et Finances est plusieurs fois plus fluide.",
       "Compte connecté d’office : plus besoin de configurer Supabase sur chaque téléphone.",
       "La confirmation d’e-mail et la récupération du mot de passe reviennent à l’app (fini l’erreur localhost:3000).",
       "Google et Apple apparaissent automatiquement dès qu’ils sont activés sur le serveur.",

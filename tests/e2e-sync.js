@@ -60,6 +60,13 @@ async function login(d,email){await d.pg.evaluate(()=>window.ADS360_core.go('cue
  console.log('6. Borrado se propaga');
  await A.pg.evaluate(()=>{const c=window.ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.fin=R.fin.filter(f=>f.id!=='fA1');c.setReal(R)});await A.pg.waitForTimeout(4000);
  await B.pg.evaluate(()=>window.ADS360_sync.sync(true));await B.pg.waitForTimeout(1500);rb=await B.pg.evaluate(()=>window.ADS360_core.getReal());ok(!rb.fin.some(f=>f.id==='fA1'),'gasto borrado en A desaparece en B');
+ console.log('6b. Trayectos de la jornada (ficticios) viajan entre móviles');
+ await A.pg.evaluate(()=>{const c=window.ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));const J=R.jor.find(j=>j.id==='jA1');J.tray=[{id:'yA1',from:'Ciudad A',to:'Ciudad B',sal:'2026-12-18T22:30',lle:'2026-12-19T00:45'},{id:'yA2',from:'Ciudad B',to:'Ciudad C',sal:'2026-12-19T01:00',lle:''}];c.setReal(R)});await A.pg.waitForTimeout(4000);
+ await B.pg.evaluate(()=>window.ADS360_sync.sync(true));await B.pg.waitForTimeout(1500);rb=await B.pg.evaluate(()=>window.ADS360_core.getReal());
+ const tb=(rb.jor.find(j=>j.id==='jA1')||{}).tray||[];ok(tb.length===2&&tb[0].lle==='2026-12-19T00:45'&&tb[1].lle==='','B recibe los 2 trayectos (uno pendiente de llegada)');
+ await B.pg.evaluate(()=>{const c=window.ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor.find(j=>j.id==='jA1').tray[1].lle='2026-12-19T02:10';c.setReal(R)});await B.pg.waitForTimeout(4000);
+ await A.pg.evaluate(()=>window.ADS360_sync.sync(true));await A.pg.waitForTimeout(1500);
+ const ta=(await A.pg.evaluate(()=>window.ADS360_core.getReal().jor.find(j=>j.id==='jA1').tray));ok(ta.length===2&&ta[1].lle==='2026-12-19T02:10','la llegada añadida en B llega a A, sin duplicar trayectos');
  console.log('7. Aislamiento: usuario C no ve datos de A');
  const C=await device(browser,'C');await login(C,'c@test.es');const rc=await C.pg.evaluate(()=>window.ADS360_core.getReal());await C.pg.evaluate(()=>window.ADS360_core.go('inicio'));
  ok(!rc.jor.length&&!rc.fin.length,'C no recibe nada de A');h1=await C.pg.textContent('.hero h1');ok(/Claire/.test(h1),'saludo de C con su nombre de cuenta: '+h1.trim());

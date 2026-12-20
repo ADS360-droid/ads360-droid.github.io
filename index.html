@@ -191,6 +191,9 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .sgl .tx small{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .sgl .d{font-weight:750;white-space:nowrap}
 .sgl .sw{width:34px;height:34px;border-radius:10px}
+.sw.k-tray{background:var(--acc)}
+.calc.bad{background:var(--inc-bg);color:var(--inc)}.calc.pend{color:var(--near)}
+.sgl .d.trd small{display:block;font-weight:500;font-size:11px;color:var(--mute);text-align:right}
 .sgl .sw svg{width:20px;height:20px}
 .rowb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .rowb button{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -820,6 +823,28 @@ input::placeholder{text-overflow:ellipsis}
   </form>
 </div>
 
+<!-- Hoja trayecto (2027.3.0): origen, destino, salida, llegada y duración del trayecto -->
+<div class="sheet" id="sY" role="dialog" aria-modal="true" aria-labelledby="tY">
+  <form class="pan" id="fY" novalidate>
+    <h2 id="tY">Añadir trayecto</h2>
+    <p class="hint" id="yInfo"></p>
+    <div class="two"><div><label for="yFrom">Origen</label><input id="yFrom" maxlength="60" autocomplete="off"></div><div><label for="yTo">Destino</label><input id="yTo" maxlength="60" autocomplete="off"></div></div>
+    <span class="lb">Salida</span>
+    <div class="dt"><input type="date" id="ySd" aria-label="Fecha de salida"><input type="time" id="ySt" aria-label="Hora de salida"></div>
+    <div class="btns"><button type="button" id="ySNow">Salida: ahora</button></div>
+    <span class="lb">Llegada</span>
+    <div class="dt"><input type="date" id="yAd" aria-label="Fecha de llegada"><input type="time" id="yAt" aria-label="Hora de llegada"></div>
+    <p class="hint">Déjala vacía si aún no has llegado.</p>
+    <div class="btns"><button type="button" id="yANow">Llegada: ahora</button><button type="button" id="yAClr">Quitar llegada</button></div>
+    <div class="calc" id="yCalc"></div>
+    <div class="btns" id="yFixW" hidden><button type="button" id="yFix"></button></div>
+    <p class="hint">Duración del trayecto: tiempo transcurrido entre la salida y la llegada, con las paradas incluidas. No es tiempo de conducción del tacógrafo y no se suma a él.</p>
+    <div class="err" id="eY"></div>
+    <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Guardar</button></div>
+    <div class="btns" id="wYDel" hidden><button type="button" class="del" id="bYDel">Eliminar trayecto</button></div>
+  </form>
+</div>
+
 <!-- Hoja finanzas -->
 <div class="sheet" id="sM" role="dialog" aria-modal="true" aria-labelledby="tM">
   <form class="pan" id="fM" novalidate>
@@ -981,11 +1006,16 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\
 
 /* ---- Hora peninsular española: CET (UTC+1) / CEST (UTC+2), regla de la UE ---- */
 function lastSun(y,m0){var d=new Date(Date.UTC(y,m0+1,0));return d.getUTCDate()-d.getUTCDay()}
-function dstS(y){return Date.UTC(y,2,lastSun(y,2),1)}
-function dstE(y){return Date.UTC(y,9,lastSun(y,9),1)}
+/* Rendimiento: las fechas de cambio de hora de cada año se calculan una sola vez. */
+var DSTC={};function dstY(y){return DSTC[y]||(DSTC[y]=[Date.UTC(y,2,lastSun(y,2),1),Date.UTC(y,9,lastSun(y,9),1)])}
+function dstS(y){return dstY(y)[0]}
+function dstE(y){return dstY(y)[1]}
 function offH(ms){var y=new Date(ms).getUTCFullYear();return(ms>=dstS(y)&&ms<dstE(y))?2:1}
 var reD=/^\d{4}-\d{2}-\d{2}$/,reT=/^\d{2}:\d{2}$/;
-function toUTC(d,t){
+/* Rendimiento: cada fecha y hora se convierte una sola vez (resultado idéntico; se entrega una copia). */
+var TUC=Object.create(null),TUN=0;
+function toUTC(d,t){var k=d+'|'+t,c=TUC[k];if(c===undefined){if(TUN>40000){TUC=Object.create(null);TUN=0}c=TUC[k]=toUTC0(d,t);TUN++}return c?(c.amb?{ms:c.ms,amb:true}:{ms:c.ms}):null}
+function toUTC0(d,t){
   if(!reD.test(d||'')||!reT.test(t||''))return null;
   var a=d.split('-').map(Number),b=t.split(':').map(Number);
   if(b[0]>23||b[1]>59||a[1]<1||a[1]>12||a[2]<1||a[2]>31)return null;
@@ -1014,7 +1044,7 @@ function fmtD(min){if(min==null)return'—';min=Math.round(min);var neg=min<0;mi
 function fmtHM(min){min=Math.round(min||0);var neg=min<0;min=Math.abs(min);return(neg?'−':'')+Math.floor(min/60)+':'+pad(min%60)}
 function kmF(n){return n==null?'Pendiente':(Math.round(n*10)/10).toLocaleString('es-ES',{maximumFractionDigits:1})+' km'}
 function odoF(n){return n==null?'Pendiente':(Math.round(n*10)/10).toLocaleString('es-ES',{maximumFractionDigits:1,useGrouping:true})}
-function eur(c){return(c/100).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,useGrouping:true})}
+var EURF=null;function eur(c){if(!EURF)try{EURF=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,useGrouping:true})}catch(e){}return EURF?EURF.format(c/100):(c/100).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,useGrouping:true})}
 function parseKm(s){s=String(s==null?'':s).replace(/\s|km/gi,'');if(!s)return null;
   var m=s.match(/^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/);if(!m)return NaN;
   var n=parseFloat(m[1].replace(/[.,]/g,'')+(m[2]?'.'+m[2]:''));return(isFinite(n)&&n<1e8)?n:NaN}
@@ -1041,6 +1071,11 @@ function cleanJ(j){
   (Array.isArray(j.seg)?j.seg:[]).forEach(function(g){
     if(!g||!TYPES[g.type]||!reD.test(g.sd)||!reT.test(g.st)||!reD.test(g.ed)||!reT.test(g.et))return;
     J.seg.push({id:str(g.id||uid(),40),type:g.type,sd:g.sd,st:g.st,ed:g.ed,et:g.et,note:str(g.note,120)})});
+  /* Trayectos de la jornada (2027.3.0). Solo se añade el campo si hay trayectos: las jornadas antiguas no cambian. */
+  var reDT=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,tr=[],tids={};
+  (Array.isArray(j.tray)?j.tray:[]).forEach(function(t){if(!t||!reDT.test(t.sal||''))return;var id=str(t.id||uid(),40);if(tids[id])id=uid();tids[id]=1;
+    tr.push({id:id,from:str(t.from,60),to:str(t.to,60),sal:t.sal,lle:reDT.test(t.lle||'')?t.lle:''})});
+  if(tr.length){tr.sort(function(a,b){return a.sal<b.sal?-1:a.sal>b.sal?1:0});J.tray=tr}
   return J;
 }
 function clean(o){
@@ -1131,8 +1166,14 @@ function analyze(J,now){
 
 function infData(o){return o}
 var M={A:[],G:[],now:0};
+/* Rendimiento: el análisis completo solo se repite si cambian las jornadas, las compensaciones o el minuto actual. */
+var BA_KEY=null,BA_S=null;
 function buildAll(now){
   now=now||nowMs();
+  var key;try{key=now+'|'+JSON.stringify(S.jor)+'|'+JSON.stringify(S.comp||{})}catch(e){key=null}
+  if(key!==null&&key===BA_KEY&&BA_S===S)return M;
+  var res=buildAll0(now);BA_KEY=key;BA_S=S;return res}
+function buildAll0(now){
   var A=S.jor.map(function(J){return analyze(J,now)}).filter(function(r){return!r.bad}).sort(function(x,y){return x.s-y.s}),G=[];
   var lastOdo={};
   A.forEach(function(r){var p=plateN(r.J.plate);if(!p)return;var L=lastOdo[p];
@@ -1571,7 +1612,8 @@ function renderJornada(){
   h+=segs.length||inval.length?segs.map(function(x){var g=x.g;return'<button type="button" class="sgl" data-seg="'+esc(g.id)+'">'+sw2(g.type)+'<span class="tx"><b>'+TYPES[g.type]+(x.live?' · en curso':'')+'</b><small>'+esc(sw(x.u0))+' → '+(x.live?'ahora':esc(wall(x.u1).d===wall(x.u0).d?hm(x.u1):sw(x.u1)))+(g.note?' · '+esc(g.note):'')+'</small></span><span class="d">'+(x.live?'<span data-up="'+x.u0+'"></span>':esc(fmtD((x.u1-x.u0)/MIN)))+'</span></button>'}).join('')+
     inval.map(function(g){return'<button type="button" class="sgl" data-seg="'+esc(g.id)+'" style="border-color:var(--inc)">'+sw2(g.type)+'<span class="tx"><b>'+TYPES[g.type]+'</b><small style="color:var(--inc)">Horario incorrecto: toca para corregir</small></span></button>'}).join('')
     :'<p class="hint">Sin tramos: todo el tiempo queda sin clasificar.</p>';
-  h+='<div class="rowb">'+(r.active?'<button type="button" class="pri" data-finish="1">'+ic('stop')+' Finalizar jornada</button>':'')+'<button type="button" data-addseg="1">'+ic('plus')+' Añadir tramo</button><button type="button" data-editj="1">'+ic('edit')+' Editar jornada</button></div></article>';
+  h+=trayList(Jd);
+  h+='<div class="rowb">'+(r.active?'<button type="button" class="pri" data-finish="1">'+ic('stop')+' Finalizar jornada</button>':'')+'<button type="button" data-addseg="1">'+ic('plus')+' Añadir tramo</button><button type="button" data-addtray="1">'+ic('plus')+' Añadir trayecto</button><button type="button" data-editj="1">'+ic('edit')+' Editar jornada</button></div></article>';
   $('jView').innerHTML=h;
 }
 
@@ -1726,6 +1768,57 @@ $('bHelpTop').onclick=function(){openS('sH')};
 $('bNewJ').onclick=function(){openJ(null,todayK(),'start')};
 $('bManJ').onclick=function(){openJ(null,sel,'manual')};
 function findJ(id){return S.jor.filter(function(j){return j.id===id})[0]}
+/* ---------- Trayectos de la jornada (2027.3.0) ----------
+   Duración del trayecto = tiempo transcurrido entre salida y llegada (hora peninsular, también al cruzar medianoche
+   o en el cambio de hora), paradas incluidas. Es independiente del tiempo de conducción y no se suma a ningún total. */
+function trDur(t){var a=t.sal?toUTC(t.sal.slice(0,10),t.sal.slice(11,16)):null;if(!a)return{st:'bad'};if(!t.lle)return{st:'pend'};
+  var b=toUTC(t.lle.slice(0,10),t.lle.slice(11,16));if(!b)return{st:'bad'};var m=(b.ms-a.ms)/MIN;return m<0?{st:'neg',min:m}:{st:'ok',min:m}}
+function dtS(v){return v?sd(v.slice(0,10))+' '+v.slice(11,16):''}
+function trayList(J){var L=J.tray||[],h='<h3 style="font-size:17px;margin:18px 0 0">Trayectos ('+L.length+')</h3>';
+  if(!L.length)return h+'<p class="hint">Sin trayectos. Añade el origen, el destino, la salida y la llegada de cada desplazamiento de esta jornada.</p>';
+  h+=L.map(function(t){var x=trDur(t),bad=x.st==='neg'||x.st==='bad';
+    var right=x.st==='ok'?'<span class="d trd">'+esc(fmtD(x.min))+'<small>Duración del trayecto</small></span>':x.st==='pend'?'<span class="d" style="color:var(--near)">Pendiente de llegada</span>':'<span class="d" style="color:var(--inc)">Revisar</span>';
+    return'<button type="button" class="sgl" data-tray="'+esc(t.id)+'"'+(bad?' style="border-color:var(--inc)"':'')+'><span class="sw k-tray">'+ic('km')+'</span><span class="tx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>Salida '+esc(dtS(t.sal))+(t.lle?' · Llegada '+esc(dtS(t.lle)):'')+'</small>'+
+      (x.st==='neg'?'<small style="color:var(--inc)">La llegada es anterior a la salida: toca para corregirla.</small>':x.st==='bad'?'<small style="color:var(--inc)">Hora no válida (cambio de hora): toca para corregirla.</small>':'')+'</span>'+right+'</button>'}).join('');
+  return h+'<p class="hint">Duración del trayecto: tiempo transcurrido entre salida y llegada, con paradas. No es tiempo de conducción y no se suma al tacógrafo.</p>'}
+var YJ=null,YE=null;
+function yVal(){function dtv(d,t){return reD.test(d)&&reT.test(t)?d+'T'+t:''}return{from:$('yFrom').value.trim().slice(0,60),to:$('yTo').value.trim().slice(0,60),sal:dtv($('ySd').value,$('ySt').value),lle:dtv($('yAd').value,$('yAt').value),
+  salPart:!!($('ySd').value||$('ySt').value),llePart:!!($('yAd').value||$('yAt').value)}}
+function calcY(){var v=yVal(),el=$('yCalc'),x,fix=$('yFixW');fix.hidden=true;el.className='calc';
+  if(!v.sal){el.textContent='Indica la fecha y la hora de salida.';return}
+  if(v.llePart&&!v.lle){el.textContent='Completa la fecha y la hora de llegada, o déjalas vacías.';return}
+  x=trDur(v);
+  if(x.st==='pend'){el.textContent='Duración del trayecto: pendiente de llegada';el.classList.add('pend');return}
+  if(x.st==='bad'){el.textContent='Esa hora no existe (cambio de hora) o no es válida.';el.classList.add('bad');return}
+  if(x.st==='neg'){el.textContent='La llegada ('+dtS(v.lle)+') es anterior a la salida ('+dtS(v.sal)+'). Corrige la fecha o la hora de llegada.';el.classList.add('bad');
+    var nd=addDays(v.lle.slice(0,10),1),y=trDur({sal:v.sal,lle:nd+'T'+v.lle.slice(11,16)});if(y.st==='ok'&&y.min<=24*60){$('yFix').textContent='¿Llegaste al día siguiente? Cambiar la llegada a '+dtS(nd+'T'+v.lle.slice(11,16));$('yFix').dataset.d=nd;fix.hidden=false}return}
+  el.textContent='Duración del trayecto: '+fmtD(x.min)}
+function openY(J,t){YJ=J;YE=t;var L=(J.tray||[]),last=L[L.length-1],n=wall(Date.now());
+  $('tY').textContent=t?'Editar trayecto':'Añadir trayecto';$('yInfo').textContent='Jornada del '+fmtDay(J.sd)+'.';$('eY').textContent='';
+  var sal=t?t.sal:(J.active?n.d+'T'+n.t:(last&&last.lle?last.lle:J.sd+'T'+J.st)),lle=t?t.lle:'';
+  $('yFrom').value=t?t.from:(last?last.to:(J.from||''));$('yTo').value=t?t.to:(L.length?'':(J.to||''));
+  $('ySd').value=sal.slice(0,10);$('ySt').value=sal.slice(11,16);$('yAd').value=lle?lle.slice(0,10):'';$('yAt').value=lle?lle.slice(11,16):'';
+  $('wYDel').hidden=!t;calcY();openS('sY')}
+function saveY(){var E=$('eY'),v=yVal(),J=YJ;if(!J)return;
+  if(!v.from||!v.to){E.textContent='Indica el origen y el destino.';return}
+  if(!v.sal){E.textContent='Indica la fecha y la hora de salida.';return}
+  if(v.llePart&&!v.lle){E.textContent='Completa la fecha y la hora de llegada, o déjalas vacías si aún no has llegado.';return}
+  var x=trDur(v);
+  if(x.st==='bad'){E.textContent='Esa hora no existe (cambio de hora) o no es válida. Revisa la salida y la llegada.';return}
+  if(x.st==='neg'){E.textContent='La llegada es anterior a la salida. Corrige la fecha o la hora de llegada.';return}
+  if(x.st==='ok'&&x.min>72*60){E.textContent='El trayecto dura más de 72 h. Revisa las fechas.';return}
+  var old=snap(),rec={from:v.from,to:v.to,sal:v.sal,lle:v.lle};
+  if(!J.tray)J.tray=[];
+  if(YE&&J.tray.indexOf(YE)>=0)Object.assign(YE,rec);else{rec.id=uid();J.tray.push(rec)}
+  J.tray.sort(function(a,b){return a.sal<b.sal?-1:a.sal>b.sal?1:0});
+  save();closeS('sY');render();toast('Trayecto guardado · '+(x.st==='ok'?'Duración del trayecto: '+fmtD(x.min):'pendiente de llegada'),function(){restore(old)})}
+$('fY').onsubmit=function(ev){ev.preventDefault();saveY()};
+['yFrom','yTo','ySd','ySt','yAd','yAt'].forEach(function(id){$(id).addEventListener('input',calcY);$(id).addEventListener('change',calcY)});
+$('ySNow').onclick=function(){var n=wall(Date.now());$('ySd').value=n.d;$('ySt').value=n.t;calcY()};
+$('yANow').onclick=function(){var n=wall(Date.now());$('yAd').value=n.d;$('yAt').value=n.t;calcY()};
+$('yAClr').onclick=function(){$('yAd').value='';$('yAt').value='';calcY()};
+$('yFix').onclick=function(){if(this.dataset.d){$('yAd').value=this.dataset.d;calcY()}};
+$('bYDel').onclick=function(){var J=YJ,t=YE;if(!J||!t)return;confirmDlg('¿Eliminar este trayecto?',(t.from||'¿?')+' → '+(t.to||'¿?')+' · salida '+dtS(t.sal),'Eliminar',function(){var old=snap();J.tray=(J.tray||[]).filter(function(x){return x!==t});if(!J.tray.length)delete J.tray;save();closeS('sY');render();toast('Trayecto eliminado',function(){restore(old)})})};
 function freePick(dk){
   if(S.free[dk]){var old=snap();var was=S.free[dk];delete S.free[dk];save();render();toast(FREE[was]+' quitado',function(){restore(old)});return}
   $('tC').textContent='Marcar el '+sd(dk);$('cTxt').innerHTML='Elige el tipo de día. Un día sin registro no cuenta como descanso.<div class="seg3" style="margin-top:12px">'+Object.keys(FREE).map(function(k){return'<button type="button" data-freeset="'+k+'" data-dk="'+dk+'">'+FREE[k]+'</button>'}).join('')+'</div>';$('cOk').textContent='Cancelar';cFn=null;openS('sC')}
@@ -1743,6 +1836,8 @@ document.addEventListener('click',function(e){
   if(d.openj){var J=findJ(d.openj);if(J){setDay(J.sd);selJ=J.id;go('jornada')}return}
   if(d.addseg){var J1=findJ(selJ);if(J1)openG(J1,null);return}
   if(d.editj){var J2=findJ(selJ);if(J2)openJ(J2,null,'edit');return}
+  if(d.addtray){var J5=findJ(selJ);if(J5)openY(J5,null);return}
+  if(d.tray){var J6=findJ(selJ);if(J6){var y6=(J6.tray||[]).filter(function(x){return x.id===d.tray})[0];if(y6)openY(J6,y6)}return}
   if(d.seg){var J3=findJ(selJ);if(J3){if(d.seg==='live')openG(J3,'live');else{var g=J3.seg.filter(function(s){return s.id===d.seg})[0];if(g)openG(J3,g)}}return}
   if(d.v&&t.parentNode.dataset.gap){var J4=findJ(t.parentNode.dataset.gap);if(J4&&J4.prev!==d.v){var old2=snap();J4.prev=d.v;save();render();toast({si:'Descanso ininterrumpido confirmado',no:'Marcado: no fue descanso ininterrumpido',pend:'Pendiente de confirmar'}[d.v],function(){restore(old2)})}return}
   if(d.inf!=null&&INF[+d.inf]){showInf(INF[+d.inf]);return}
@@ -2251,7 +2346,7 @@ Object.assign(IC,{
 });
 function prof(){if(!CFG.prof||typeof CFG.prof!=='object')CFG.prof={};var p=CFG.prof;['driver','company','truckNo','tractor','tr1','tr2','base','card'].forEach(function(k){if(typeof p[k]!=='string')p[k]=''});return p}
 function cmpDT(a,b){var x=(a.d||'')+(a.t||a.ld||'00:00'),y=(b.d||'')+(b.t||b.ld||'00:00');return x<y?-1:x>y?1:0}
-function numF(n,dec){return n==null||n===''?'':(Math.round(n*Math.pow(10,dec||0))/Math.pow(10,dec||0)).toLocaleString('es-ES',{maximumFractionDigits:dec||0})}
+var NUMF={};function numF(n,dec){if(n==null||n==='')return'';dec=dec||0;var v=Math.round(n*Math.pow(10,dec))/Math.pow(10,dec),f=NUMF[dec];if(f===undefined)try{f=NUMF[dec]=new Intl.NumberFormat('es-ES',{maximumFractionDigits:dec})}catch(e){f=NUMF[dec]=null}return f?f.format(v):v.toLocaleString('es-ES',{maximumFractionDigits:dec})}
 function lit(n){return n==null?'—':numF(n,1)+' L'}
 function dtF(v){return v?ddmm(v.slice(0,10))+' '+v.slice(11,16):''}
 function vehMatch(p,veh){return!veh||plateN(p)===plateN(veh)}
@@ -3363,22 +3458,22 @@ function showUpd(manual){card();if(!NEW&&!swReady)return;
   if(onJob()&&!manual){$('updBar').hidden=true;return}
   if(!manual&&Date.now()-snoozed<4*36e5)return;
   $('updTit').textContent=NEW&&NEW.version?'Nueva versión '+NEW.version+' disponible':'Nueva versión disponible';
-  $('updSub').textContent=onJob()?'Tienes una jornada en curso: puedes actualizar al terminarla.':'Tus registros y tu sesión se conservan.';
+  $('updGo').hidden=onJob();$('updSub').textContent=onJob()?'Tienes una jornada en curso: puedes actualizar al terminarla.':'Tus registros y tu sesión se conservan.';
   $('updBar').hidden=false}
 function notesFor(v){var n=v&&v.notes||{};return n[lang()]||n.es||[]}
 function openNews(v,after){v=v||NEW;if(!v)return;$('updDlgT').textContent=after?'Novedades de esta versión':'Novedades';$('updDlgV').textContent='ADS 360 PRO '+v.version+(v.date?' · '+v.date:'');
   $('updDlgL').innerHTML=notesFor(v).map(function(t){return'<li>'+String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</li>'}).join('');
-  $('updDlgGo').hidden=!!after;$('updDlgH').textContent=after?'':onJob()?'Tienes una jornada en curso. Si actualizas ahora, la jornada sigue guardada, pero te recomendamos hacerlo al terminar.':'La aplicación se recargará en unos segundos. No perderás registros ni la sesión.';
+  $('updDlgGo').hidden=!!after||onJob();$('updDlgH').textContent=after?'':onJob()?'Tienes una jornada en curso: podrás actualizar cuando la termines.':'La aplicación se recargará en unos segundos. No perderás registros ni la sesión.';
   $('updDlg').hidden=false}
 function applyUpd(){var go=function(){$('updBar').hidden=true;$('updDlg').hidden=true;updAsked=true;toastP('Actualizando…');
     try{if(window.ADS360_sync)ADS360_sync.sync()}catch(e){}
-    if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){if(!refreshing)location.reload()},4000);return}
+    if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){if(!refreshing&&!onJob())location.reload()},4000);return}
     if(reg){reg.update().then(function(){var w=reg.waiting||reg.installing;if(!w){location.reload();return}
       if(w.state==='installed'){w.postMessage({type:'SKIP_WAITING'});return}
-      w.addEventListener('statechange',function(){if(w.state==='installed')w.postMessage({type:'SKIP_WAITING'})})}).catch(function(){location.reload()});setTimeout(function(){if(!refreshing)location.reload()},15000);return}
+      w.addEventListener('statechange',function(){if(w.state==='installed')w.postMessage({type:'SKIP_WAITING'})})}).catch(function(){location.reload()});setTimeout(function(){if(!refreshing&&!onJob())location.reload()},15000);return}
     location.reload()};
-  if(onJob()){var t='Tienes una jornada en curso. Tus registros están guardados y no se perderán, pero la app se recargará. ¿Actualizar ahora?';
-    if(window.ADS360_core&&ADS360_core.confirm){ADS360_core.confirm(t,'Actualizar ahora',go);return}}
+  /* Con una jornada activa nunca se recarga ni se aplica la actualización: queda pendiente hasta que la termines. */
+  if(onJob()){$('updDlg').hidden=true;toastP('Tienes una jornada en curso: la actualización se aplicará cuando la termines. Tus registros están guardados.');return}
   go()}
 $('updGo').onclick=applyUpd;$('updDlgGo').onclick=applyUpd;
 $('updNews').onclick=function(){openNews()};$('updDlgX').onclick=function(){$('updDlg').hidden=true};
@@ -3393,7 +3488,7 @@ setInterval(function(){if(document.visibilityState==='visible')checkVersion()},3
 $('pwaUpd').onclick=function(){if(location.protocol==='file:'){toastP('Las actualizaciones automáticas solo funcionan en la versión publicada con https.');return}
   if(!navigator.onLine){toastP('Sin conexión: inténtalo cuando tengas internet.');return}
   toastP('Buscando actualizaciones…');checkVersion(true).then(function(v){if(NEW){showUpd(true);openNews()}else if(reg)reg.update().then(function(){setTimeout(function(){if(reg.waiting){swReady=true;showUpd(true)}else toastP('Tienes la última versión ('+VER+').')},1500)}).catch(function(){toastP('Tienes la versión '+VER+'.')});else toastP(v?'Tienes la última versión ('+VER+').':'No se pudo comprobar. Inténtalo más tarde.')})};
-var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing||!updAsked)return;refreshing=true;location.reload()});
+var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing||!updAsked||onJob())return;refreshing=true;location.reload()});
   addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js',{scope:'./'}).then(watch).catch(function(){card()})});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&navigator.onLine){if(reg)reg.update().catch(function(){});checkVersion()}})}
 /* -- notificaciones -- */

@@ -15,6 +15,10 @@ const V=v=>fetch(APP+'__version',{method:'POST',body:v?JSON.stringify({version:v
  await V('2027.4.1');await fetch(APP+'__swbump');
  await pg.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await pg.waitForTimeout(4000);
  ok(await pg.isHidden('#updBar'),'con jornada activa NO aparece el aviso automático');
+ await pg.evaluate(()=>{window.__sinRecarga=1});await pg.click('#pwaUpd',{force:true}).catch(()=>{});await pg.evaluate(()=>{document.getElementById('pwaUpd').click()});await pg.waitForTimeout(3000);
+ ok(await pg.evaluate(()=>document.getElementById('updGo').hidden),'búsqueda manual con jornada activa: el botón «Actualizar» no se ofrece');
+ await pg.evaluate(()=>{document.getElementById('updGo').click();document.getElementById('updDlgGo').click()});await pg.waitForTimeout(6000);
+ ok(await pg.evaluate(()=>window.__sinRecarga===1&&!!ADS360_core.activeJ()),'aunque se fuerce «Actualizar», la app no se recarga y la jornada sigue activa');
  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));const J=R.jor.find(j=>j.id==='jU');J.ed='2026-12-19';J.et='07:00';J.active=false;J.live=null;c.setReal(R)});
  await pg.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await pg.waitForTimeout(3000);
  ok(await pg.isVisible('#updBar'),'jornada terminada → aparece el aviso: '+(await pg.textContent('#updTit')));

@@ -224,6 +224,22 @@ var FR={
 'Editar jornada':'Modifier la journée','Línea de tiempo de la jornada':'Chronologie de la journée','Pausa de 4 h 30:':'Pause de 4 h 30 :','Descanso diario:':'Repos journalier :','Logotipo ADS 360 ':'Logo ADS 360',
 'Esta versión usa reglas locales en español: funciona sin internet y tus datos no salen del teléfono. Entiende horas (11:13), duraciones («dos horas y dieciséis minutos», «media hora»), kilómetros, actividades (conducir, pausa, descanso, carga, descarga, espera) y gastos o ingresos en euros.':'Cette version utilise des règles locales en espagnol : elle fonctionne sans internet et vos données ne quittent pas le téléphone. Écrivez en espagnol : elle comprend les heures (11:13), les durées (« dos horas y dieciséis minutos »), les kilomètres, les activités (conducir, pausa, descanso, carga, descarga, espera) et les dépenses ou revenus en euros.',
 'ene':'janv.','feb':'févr.','mar':'mars','abr':'avr.','may':'mai','jun':'juin','jul':'juil.','ago':'août','sep':'sept.','oct':'oct.','nov':'nov.','dic':'déc.',
+'Tienes una jornada en curso: podrás actualizar cuando la termines.':'Vous avez une journée en cours : vous pourrez mettre à jour à la fin.',
+'Tienes una jornada en curso: la actualización se aplicará cuando la termines. Tus registros están guardados.':'Vous avez une journée en cours : la mise à jour s’appliquera à la fin. Vos enregistrements sont sauvegardés.',
+/* --- Trayectos de la jornada (2027.3.0) --- */
+'Añadir trayecto':'Ajouter un trajet','Editar trayecto':'Modifier le trajet','Salida':'Départ','Llegada':'Arrivée','Salida: ahora':'Départ : maintenant','Llegada: ahora':'Arrivée : maintenant','Quitar llegada':'Effacer l’arrivée',
+'Fecha de salida':'Date de départ','Hora de salida':'Heure de départ','Fecha de llegada':'Date d’arrivée','Hora de llegada':'Heure d’arrivée','Déjala vacía si aún no has llegado.':'Laissez vide si vous n’êtes pas encore arrivé.',
+'Duración del trayecto':'Durée du trajet','Pendiente de llegada':'Arrivée en attente','Revisar':'À vérifier','Eliminar trayecto':'Supprimer le trajet','¿Eliminar este trayecto?':'Supprimer ce trajet ?','Trayecto eliminado':'Trajet supprimé',
+'Duración del trayecto: tiempo transcurrido entre la salida y la llegada, con las paradas incluidas. No es tiempo de conducción del tacógrafo y no se suma a él.':'Durée du trajet : temps écoulé entre le départ et l’arrivée, arrêts compris. Ce n’est pas du temps de conduite du chronotachygraphe et il ne s’y ajoute pas.',
+'Duración del trayecto: tiempo transcurrido entre salida y llegada, con paradas. No es tiempo de conducción y no se suma al tacógrafo.':'Durée du trajet : temps écoulé entre départ et arrivée, arrêts compris. Ce n’est pas du temps de conduite et il ne s’ajoute pas au chronotachygraphe.',
+'Sin trayectos. Añade el origen, el destino, la salida y la llegada de cada desplazamiento de esta jornada.':'Aucun trajet. Ajoutez l’origine, la destination, le départ et l’arrivée de chaque déplacement de cette journée.',
+'Indica la fecha y la hora de salida.':'Indiquez la date et l’heure de départ.','Completa la fecha y la hora de llegada, o déjalas vacías.':'Complétez la date et l’heure d’arrivée, ou laissez-les vides.',
+'Completa la fecha y la hora de llegada, o déjalas vacías si aún no has llegado.':'Complétez la date et l’heure d’arrivée, ou laissez-les vides si vous n’êtes pas encore arrivé.',
+'Duración del trayecto: pendiente de llegada':'Durée du trajet : arrivée en attente','Esa hora no existe (cambio de hora) o no es válida.':'Cette heure n’existe pas (changement d’heure) ou n’est pas valide.',
+'Esa hora no existe (cambio de hora) o no es válida. Revisa la salida y la llegada.':'Cette heure n’existe pas (changement d’heure) ou n’est pas valide. Vérifiez le départ et l’arrivée.',
+'La llegada es anterior a la salida. Corrige la fecha o la hora de llegada.':'L’arrivée est antérieure au départ. Corrigez la date ou l’heure d’arrivée.','Indica el origen y el destino.':'Indiquez l’origine et la destination.',
+'El trayecto dura más de 72 h. Revisa las fechas.':'Le trajet dure plus de 72 h. Vérifiez les dates.','La llegada es anterior a la salida: toca para corregirla.':'L’arrivée est antérieure au départ : touchez pour la corriger.',
+'Hora no válida (cambio de hora): toca para corregirla.':'Heure non valide (changement d’heure) : touchez pour la corriger.',
 'Real Decreto 1561/1995':'Real Decreto 1561/1995 (Espagne)','Ley 16/1987 de Ordenación de los Transportes Terrestres':'Loi espagnole 16/1987 sur les transports terrestres (LOTT)'
 };
 var DIAS={'Lunes':'Lundi','Martes':'Mardi','Miércoles':'Mercredi','Jueves':'Jeudi','Viernes':'Vendredi','Sábado':'Samedi','Domingo':'Dimanche'};
@@ -292,6 +308,15 @@ var PAT=[
  [/^(\d+) jornadas? · (\d+) viajes? · (.+) gasoil$/,function(m){return m[1]+' journée(s) · '+m[2]+' trajet(s) · '+m[3]+' gazole'}],
  [/^Últ\. (.+)$/,function(m){return'Dern. '+m[1]}],
  [/^Guardado automático activo\. Historial real: (\d+) jornadas? y (\d+) movimientos?\.$/,function(m){return'Enregistrement automatique actif. Historique réel : '+m[1]+' journée(s) et '+m[2]+' opération(s).'}],
+ [/^Trayectos \((\d+)\)$/,function(m){return'Trajets ('+m[1]+')'}],
+ [/^Salida (.+?)(?: · Llegada (.+))?$/,function(m){return'Départ '+fecha(m[1])+(m[2]?' · Arrivée '+fecha(m[2]):'')}],
+ [/^Duración del trayecto: (\d.*)$/,function(m){return'Durée du trajet : '+m[1]}],
+ [/^Jornada del (.+)\.$/,function(m){var f=fecha(m[1]);return'Journée du '+f.charAt(0).toLowerCase()+f.slice(1)+'.'}],
+ [/^La llegada \((.+)\) es anterior a la salida \((.+)\)\. Corrige la fecha o la hora de llegada\.$/,function(m){return'L’arrivée ('+fecha(m[1])+') est antérieure au départ ('+fecha(m[2])+'). Corrigez la date ou l’heure d’arrivée.'}],
+ [/^¿Llegaste al día siguiente\? Cambiar la llegada a (.+)$/,function(m){return'Arrivé le lendemain ? Mettre l’arrivée au '+fecha(m[1])}],
+ [/^Trayecto guardado · Duración del trayecto: (.+)$/,function(m){return'Trajet enregistré · Durée du trajet : '+m[1]}],
+ [/^Trayecto guardado · pendiente de llegada$/,function(){return'Trajet enregistré · arrivée en attente'}],
+ [/^(.+) → (.+) · salida (.+)$/,function(m){return m[1]+' → '+m[2]+' · départ '+fecha(m[3])}],
  [/^↓ (.+)$/,function(m){return'↓ '+(FR[m[1]]||m[1])}],
  [/^Creador: Adama D\. S\. · ADS 360 PRO 2027 · Versión$/,function(){return'Créateur : Adama D. S. · ADS 360 PRO 2027 · Version'}]
 ];

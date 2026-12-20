@@ -10,5 +10,16 @@ sleep 1
 rc=0
 echo "== Sincronización, cuentas, conflictos y aislamiento" && node tests/e2e-sync.js || rc=1
 echo "== Actualizaciones automáticas y modo sin conexión" && node tests/e2e-update.js || rc=1
+echo "== Trayectos de la jornada (datos ficticios)" && node tests/e2e-trayectos.js || rc=1
+echo "== Registros anteriores: datos de la versión publicada (main) abiertos con la nueva"
+if git fetch -q --depth=1 origin main 2>/dev/null; then
+  MIG=$(mktemp -d); mkdir -p "$MIG/anterior" "$MIG/nueva"
+  git archive FETCH_HEAD | tar -x -C "$MIG/anterior"
+  cp index.html i18n.js ads360-config.js service-worker.js version.json manifest.json privacidad.html ./*.png "$MIG/nueva/"
+  python3 -m http.server 8096 -d "$MIG" > /dev/null 2>&1 &
+  WEB=$!; sleep 1
+  node tests/e2e-migracion.js http://localhost:8096/ || rc=1
+  kill $WEB 2>/dev/null; rm -rf "$MIG"
+else echo "  (sin acceso a main: prueba omitida)"; fi
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 exit $rc
