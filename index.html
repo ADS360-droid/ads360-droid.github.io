@@ -243,25 +243,6 @@ html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab{backg
 .kpi small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .kpi b{font-size:clamp(19px,5.6vw,24px);font-weight:800;overflow-wrap:anywhere}
 .kpi b.neg{color:var(--bad)}
-/* Deudas y cuotas (2027.3.0): mismo estilo oscuro y verde que la tarjeta principal */
-.debtc{background:linear-gradient(150deg,var(--night) 0%,var(--night2) 70%,#0b3a2c 140%);color:#eef1f5;border-color:transparent}
-.debtc .ch h2{color:#fff}.debtc .ch span,.debtc .hint,.debtc small,.debtc .m{color:#aab6c6}
-.debtc .kpi{background:rgba(255,255,255,.07)}.debtc .kpi b{color:#fff}.debtc .kpi b.pos{color:#2ed39a}.debtc .kpi b.neg{color:#ff8a7e}
-.debtc .bar{background:rgba(255,255,255,.12)}.debtc .bar i{background:#2ed39a}
-.debtc label,.debtc .lb{color:#d7dee8}.debtc input,.debtc select{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.18)}
-.debtc button:not(.pri){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}.debtc button.pri{background:#2ed39a;color:#06121f;border-color:#2ed39a}
-.debtc button.del{color:#ff8a7e}.debtc button[aria-pressed=true]{background:#2ed39a;color:#06121f;border-color:#2ed39a}
-.dbbox{border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;margin-top:12px}
-.dbrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}.dbrow:last-child{border-bottom:0}
-.dbrow .tx{flex:1;min-width:0}.dbrow .tx b{display:block;font-size:15px}.dbrow .am{font-weight:800;white-space:nowrap}
-.dbrow button{min-height:40px;padding:0 10px;font-size:13.5px;flex:none}
-.dbtag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}.dbtag.ok{background:rgba(46,211,154,.18);color:#2ed39a}.dbtag.pe{background:rgba(242,179,61,.18);color:#f2b33d}.dbtag.pr{background:rgba(255,255,255,.12);color:#d7dee8}
-.mpb{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}.mph{font-size:16px;margin:0 0 8px}
-.mpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-.mpt{width:100%;border-collapse:collapse;font-size:14px}.mpt th,.mpt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.mpt th:first-child,.mpt td:first-child{text-align:left;white-space:normal}
-.mpt th{font-size:12.5px;color:var(--mute);font-weight:650}.mpt tfoot td{font-weight:800;border-bottom:0}.mpx{color:var(--bad);font-weight:750}
-.mpf{margin-top:14px;padding-top:4px}.mpb .dbline{border-bottom-color:var(--line)}
-.dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}.dbline b{white-space:nowrap}.dbline.tot{border-bottom:0;font-size:16.5px;padding-top:10px}
 .mchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .mchips button{flex:none;font-size:14px;min-height:42px}
 .mchips button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
@@ -602,8 +583,7 @@ input::placeholder{text-overflow:ellipsis}
   <div class="seg3" style="margin-top:4px" id="fModeB"><button data-fm="dia">Día</button><button data-fm="semana">Semana</button><button data-fm="mes">Mes</button><button data-fm="ano">Año</button></div>
   <div class="pnav"><button id="fPrev" aria-label="Anterior">‹</button><b id="fLab"></b><button id="fNext" aria-label="Siguiente">›</button></div>
   <div class="card"><div class="ch"><h2>Balance privado</h2><span>Nunca se incluye en los documentos de empresa</span></div><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div></div>
-  <div class="card"><div class="ch"><h2>Presupuesto y objetivo</h2></div><label for="fMonth" style="margin-top:0">Mes y año del presupuesto</label><input type="month" id="fMonth" min="2000-01" max="2100-12"><div class="two"><div><label for="fBud">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><p class="hint" id="fBudHint">Presupuesto general: se usa en los meses que no tienen desglose propio.</p><div id="mpBox"></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></div>
-  <div class="card debtc" id="debtCard"><div class="ch"><h2>Deudas y cuotas</h2><span>Privado · nunca en los partes de empresa</span></div><div id="dbPlan"></div><div id="dbList"></div><div id="dbForm"></div></div>
+  <div class="card"><div class="ch"><h2>Presupuesto y objetivo</h2></div><div class="two"><div><label for="fBud" style="margin-top:0">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal" style="margin-top:0">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></div>
   <div class="rowb"><button class="pri" data-addfin="out"></button><button data-addfin="in"></button></div>
   <div class="card"><div class="ch"><h2>Por categorías</h2></div><div id="fCats"></div></div>
   <div class="card"><div class="ch"><h2>Movimientos</h2><span id="fCount"></span></div><div id="fList"></div></div>
@@ -944,7 +924,7 @@ var MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','sep
 var DIAS=['L','M','X','J','V','S','D'];
 var H=3600000,MIN=60000;
 var FIN_IN={salario:'Salario',dietas:'Dietas',extras:'Horas extraordinarias',complementos:'Complementos',otrosin:'Otros ingresos'};
-var FIN_OUT={alimentacion:'Alimentación',transporte:'Transporte',cafe:'Café',aparcamiento:'Aparcamiento',alojamiento:'Alojamiento',multa:'Multas confirmadas',otrosout:'Otros gastos',vivienda:'Vivienda',combpers:'Combustible personal',moto:'Gastos de moto',alquiler:'Alquiler',luz:'Luz',agua:'Agua',telefono:'Teléfono y WiFi'};
+var FIN_OUT={alimentacion:'Alimentación',transporte:'Transporte',cafe:'Café',aparcamiento:'Aparcamiento',alojamiento:'Alojamiento',multa:'Multas confirmadas',otrosout:'Otros gastos',vivienda:'Vivienda',combpers:'Combustible personal',moto:'Gastos de moto'};
 var FREE={descanso:'Descanso',libre:'Día libre',vacaciones:'Vacaciones'};
 var IC={
  cloud:'<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.6A6 6 0 0 0 6.2 9.3 4.6 4.6 0 0 0 7 18.5z"/><path d="M12 11.5v5M9.8 14.3l2.2 2.2 2.2-2.2"/>',
@@ -1004,7 +984,7 @@ function lastSun(y,m0){var d=new Date(Date.UTC(y,m0+1,0));return d.getUTCDate()-
 function dstS(y){return Date.UTC(y,2,lastSun(y,2),1)}
 function dstE(y){return Date.UTC(y,9,lastSun(y,9),1)}
 function offH(ms){var y=new Date(ms).getUTCFullYear();return(ms>=dstS(y)&&ms<dstE(y))?2:1}
-var reD=/^\d{4}-\d{2}-\d{2}$/,reT=/^\d{2}:\d{2}$/,reYM=/^\d{4}-(0[1-9]|1[0-2])$/;
+var reD=/^\d{4}-\d{2}-\d{2}$/,reT=/^\d{2}:\d{2}$/;
 function toUTC(d,t){
   if(!reD.test(d||'')||!reT.test(t||''))return null;
   var a=d.split('-').map(Number),b=t.split(':').map(Number);
@@ -1047,8 +1027,8 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 /* ================= Datos ================= */
 var canStore=false;
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canStore=true}catch(e){}
-function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{},debts:[]}}
-var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,mplan:{},th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
+function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}}
+var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
 function cleanJ(j){
   if(!j||!reD.test(j.sd)||!reT.test(j.st))return null;
   function km(v){return(typeof v==='number'&&isFinite(v)&&v>=0&&v<1e8)?v:null}
@@ -1642,7 +1622,7 @@ function renderFin(){
   var hours=a.work/60,mo=F0.day.slice(0,7),ma=monthAgg(+mo.slice(0,4),+mo.slice(5,7));
   var k=[['Gastos',eur(a.gas)],['Ingresos',eur(a.ing)],['Ahorro registrado',eur(a.aho),a.aho<0],['Coste medio por jornada',a.jn?eur(Math.round(a.gas/a.jn)):'Sin jornadas'],['Ingreso por hora trabajada',hours>0&&a.ing?eur(Math.round(a.ing/hours))+'/h':'—'],['Ingreso por km',a.km>0&&a.ing?(a.ing/100/a.km).toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' €/km':'—']];
   $('fKpis').innerHTML=k.map(function(x){return'<div class="kpi"><small>'+x[0]+'</small><b'+(x[2]?' class="neg"':'')+'>'+esc(x[1])+'</b></div>'}).join('');
-  var BUD=budFor(mo),bh='';if(BUD!=null){var left=BUD-ma.gas,p=Math.min(100,ma.gas/BUD*100||0);bh='<p class="line" style="margin-top:12px">Presupuesto de '+esc(cap(MESL[+mo.slice(5,7)-1]))+': <b>'+esc(eur(BUD))+'</b> · Restante: <b style="color:'+(left<0?'var(--bad)':'var(--acc)')+'">'+esc(eur(left))+'</b></p><div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+p+'%"></i></div>'}
+  var bh='';if(CFG.budget!=null){var left=CFG.budget-ma.gas,p=Math.min(100,ma.gas/CFG.budget*100||0);bh='<p class="line" style="margin-top:12px">Presupuesto de '+esc(cap(MESL[+mo.slice(5,7)-1]))+': <b>'+esc(eur(CFG.budget))+'</b> · Restante: <b style="color:'+(left<0?'var(--bad)':'var(--acc)')+'">'+esc(eur(left))+'</b></p><div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+p+'%"></i></div>'}
   else bh='<p class="hint">Define un presupuesto mensual más abajo para ver el restante.</p>';
   $('fBudget').innerHTML=bh+'<p class="hint">Las horas trabajadas y los km salen de tus jornadas del periodo. Las multas solo cuentan si las registras como «Multas confirmadas».</p>';
   var L=S.fin.filter(function(f){return f.d>=R[0]&&f.d<R[1]}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});
@@ -1983,7 +1963,7 @@ function b64(u8){var s='',i,c=0x8000;for(i=0;i<u8.length;i+=c)s+=String.fromChar
 function download(name,data,type){
   try{if(AB&&AB.saveFile){var u8=typeof data==='string'?new TextEncoder().encode(data):data;AB.saveFile(name,type,b64(u8));return true}
     var blob=new Blob([data],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},5000);return true}catch(e){return false}}
-function backupText(){return JSON.stringify({app:'ADS 360',version:3,autor:'Adama D. S.',zona:'Europe/Madrid (hora peninsular)',exportado:new Date().toISOString(),simulador:MODE==='sim',jor:S.jor,free:S.free,fin:S.fin,fuel:S.fuel,trips:S.trips,nights:S.nights,veh:S.veh,comp:S.comp,debts:S.debts||[],cfg:cfgBackup()},null,1)}
+function backupText(){return JSON.stringify({app:'ADS 360',version:3,autor:'Adama D. S.',zona:'Europe/Madrid (hora peninsular)',exportado:new Date().toISOString(),simulador:MODE==='sim',jor:S.jor,free:S.free,fin:S.fin,fuel:S.fuel,trips:S.trips,nights:S.nights,veh:S.veh,comp:S.comp,cfg:cfgBackup()},null,1)}
 function cfgBackup(){var o={};Object.keys(CFG).forEach(function(k){if(k!=='pinHash')o[k]=CFG[k]});return o}
 function cfgRestore(c){if(!c||typeof c!=='object')return false;Object.keys(c).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=c[k]});saveCfg();return true}
 $('bExp').onclick=function(){if(download('ADS360_copia_'+(MODE==='sim'?'simulador_':'')+todayK()+'.json',backupText(),'application/json')){$('eBak').textContent='';toast('Copia exportada'+(AB?' en Descargas.':'. Búscala en Descargas.'))}else $('eBak').textContent='No se pudo descargar. Usa «Copiar o pegar la copia como texto».'};
@@ -2287,34 +2267,8 @@ function cleanPro(o,out){
   out.nights=[];(Array.isArray(o.nights)?o.nights:[]).forEach(function(n){if(!n||!reD.test(n.d))return;out.nights.push({id:s(n.id||uid(),40),d:n.d,plate:s(n.plate,20),town:s(n.town,60),prov:s(n.prov,40),country:s(n.country||'España',40),spot:s(n.spot,80),kind:{camion:1,casa:1,hotel:1,otro:1,pend:1}[n.kind]?n.kind:'pend',status:n.status==='conf'?'conf':'prev',obs:s(n.obs,200)})});
   out.veh=[];(Array.isArray(o.veh)?o.veh:[]).forEach(function(v){if(!v||!v.plate)return;out.veh.push({id:s(v.id||uid(),40),plate:s(v.plate,20).toUpperCase(),kind:{tractora:1,remolque:1,rigido:1,otro:1}[v.kind]?v.kind:'tractora',num:s(v.num,20),model:s(v.model,60),notes:s(v.notes,200)})});
   out.comp={};if(o.comp&&typeof o.comp==='object')Object.keys(o.comp).forEach(function(k){if(o.comp[k])out.comp[String(k).slice(0,40)]=true});
-  out.debts=[];(Array.isArray(o.debts)?o.debts:[]).forEach(function(d){d=cleanDebt(d);if(d)out.debts.push(d)});
 }
-/* ---------- Deudas y cuotas (privado: nunca entra en partes ni documentos de empresa) ---------- */
-function cleanDebt(d){if(!d||typeof d!=='object')return null;var t=Math.round(+d.total),n=Math.round(+d.n);if(!(t>0&&t<1e10&&n>=1&&n<=360)||!reYM.test(d.start||''))return null;
-  var paid={};if(d.paid&&typeof d.paid==='object')Object.keys(d.paid).forEach(function(k){var i=+k;if(i>=0&&i<n&&reD.test(d.paid[k]||''))paid[i]=d.paid[k]});
-  return{id:String(d.id||uid()).slice(0,40),name:String(d.name||'Deuda').slice(0,60),total:t,n:n,start:d.start,prov:!!d.prov,mode:d.mode==='desc'?'desc':'aparte',paid:paid,note:String(d.note||'').slice(0,200)}}
-function ymAdd(ym,k){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1)}
-function ymName(ym){return cap(MESL[+ym.slice(5,7)-1])+' '+ym.slice(0,4)}
-/* Cuotas iguales redondeadas al céntimo; la última ajusta la diferencia para que la suma sea exacta (p. ej. 100,00 € en 3 → 33,33 + 33,33 + 33,34). */
-function quotas(d){var q=Math.round(d.total/d.n),out=[];for(var i=0;i<d.n;i++){var a=i<d.n-1?q:d.total-q*(d.n-1);out.push({i:i,ym:ymAdd(d.start,i),amt:a,paid:d.paid[i]||''})}
-  if(out.length>1&&out[out.length-1].amt<=0){var base=Math.floor(d.total/d.n);out.forEach(function(x,i){x.amt=i<d.n-1?base:d.total-base*(d.n-1)})}return out}
-function debtSum(d){var qs=quotas(d),p=0,np=0;qs.forEach(function(x){if(x.paid){p+=x.amt;np++}});return{qs:qs,paid:p,np:np,left:d.total-p,nl:d.n-np}}
-/* ---------- Plan mensual: ingreso neto y gastos base por categoría, SOLO del mes en que se define (nunca se copia a otros meses) ---------- */
-var MPC=[['alquiler','Alquiler',['alquiler','vivienda']],['comida','Comida',['alimentacion','cafe']],['moto','Moto y transporte',['moto','transporte','combpers']],['luz','Luz',['luz']],['agua','Agua',['agua']],['telefono','Teléfono y WiFi',['telefono']],['otros','Otros gastos',['otrosout','aparcamiento','alojamiento']]];
-function mpGet(ym){var p=(CFG.mplan||{})[ym];return p&&typeof p==='object'?p:null}
-function ymEnd(ym){return ymAdd(ym,1)+'-01'}
-/* Previsto, gastado (movimientos reales del mes) y queda por categoría. Lo gastado CUBRE lo previsto: nunca se suman los dos. */
-function mpCalc(ym){var p=mpGet(ym);if(!p)return null;var d0=ym+'-01',d1=ymEnd(ym),out=S.fin.filter(function(f){return f.kind==='out'&&f.d>=d0&&f.d<d1}),used={},rows=[],tp=0,tg=0,tproj=0;
-  MPC.forEach(function(c){var pv=+((p.items||{})[c[0]])||0,g=0;out.forEach(function(f){if(c[2].indexOf(f.cat)>=0){g+=f.amt;used[f.id]=1}});if(!pv&&!g)return;rows.push({k:c[0],name:c[1],prev:pv,gas:g,left:pv-g});tp+=pv;tg+=g;tproj+=Math.max(pv,g)});
-  var extra=0;out.forEach(function(f){if(!used[f.id])extra+=f.amt});
-  return{ym:ym,inc:p.inc==null?null:p.inc,rows:rows,prev:tp,gas:tg,extra:extra,proj:tproj+extra,margin:p.inc==null?null:p.inc-tp}}
-/* Presupuesto del mes: el desglose si existe; si no, el presupuesto general de siempre. */
-function budFor(ym){var c=mpCalc(ym);return c?c.prev:CFG.budget}
-/* Previsión del mes. Las cuotas «aparte» se suman a los gastos; las «descontadas» ya están fuera del ingreso y NO se restan otra vez.
-   Marcar una cuota pagada no crea ningún movimiento en Gastos: así no se cuenta dos veces. */
-function monthPlan(ym){var mp=mpCalc(ym),bud=mp?mp.prev:CFG.budget,ap=0,de=0,items=[];(S.debts||[]).forEach(function(d){quotas(d).forEach(function(q){if(q.ym===ym){items.push({d:d,q:q});if(d.mode==='desc')de+=q.amt;else ap+=q.amt}})});
-  var base=mp?mp.proj:bud,gas=base==null?null:base+ap,inc=mp?mp.inc:null;return{ym:ym,inc:inc,mp:mp,bud:bud,base:base,ap:ap,de:de,items:items,gas:gas,res:inc!=null&&gas!=null?inc-gas:null}}
-function ensurePro(d){['fuel','trips','nights','veh','debts'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});if(!d.comp||typeof d.comp!=='object')d.comp={};return d}
+function ensurePro(d){['fuel','trips','nights','veh'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});if(!d.comp||typeof d.comp!=='object')d.comp={};return d}
 ensurePro(REAL);ensurePro(SIM);
 
 /* ---------- Fotos de tickets en IndexedDB ---------- */
@@ -2891,92 +2845,7 @@ document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('bac
 /* ---------- Finanzas protegidas ---------- */
 function renderFinPro(){var v=$('v-finanzas'),locked=!finVisible();Array.prototype.forEach.call(v.children,function(c){if(c.id==='finLock')c.hidden=!locked;else c.hidden=locked});
   if(locked)return;renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
-  $('fBud').value=CFG.budget!=null?(CFG.budget/100).toFixed(2).replace('.',','):'';$('fGoal').value=CFG.saveGoal!=null?(CFG.saveGoal/100).toFixed(2).replace('.',','):'';$('fLockB').hidden=!CFG.pinHash;
-  $('fMonth').value=F0.day.slice(0,7);renderMPlan();renderDebts()}
-$('fMonth').onchange=function(){var v=this.value;if(!reYM.test(v))return;F0.day=v+'-01';F0.mode='mes';MPE=false;DBF=null;render()};
-var MPE=false;/* edición del desglose */
-function renderMPlan(){var ym=F0.day.slice(0,7),c=mpCalc(ym),p=mpGet(ym),h='';
-  $('fBudHint').textContent=c?'Presupuesto general: no se usa en '+ymName(ym)+', que tiene su propio desglose.':'Presupuesto general: se usa en los meses que no tienen desglose propio.';
-  if(!c&&!MPE){$('mpBox').innerHTML='<div class="mpb"><b>'+esc(ymName(ym))+' no tiene desglose propio.</b><p class="hint" style="margin:4px 0 0">Crea uno para fijar el ingreso neto previsto y los gastos base de este mes. No se copia a otros meses.</p><div class="rowb"><button type="button" id="mpNew">Crear desglose de '+esc(ymName(ym))+'</button></div></div>';return}
-  if(MPE){var it=(p&&p.items)||{};h='<div class="mpb"><h3 class="mph">Desglose de '+esc(ymName(ym))+' · editar</h3><label for="mpInc">Ingreso neto previsto (€)</label><input id="mpInc" inputmode="decimal" placeholder="Sin definir" value="'+(p&&p.inc!=null?eurIn(p.inc):'')+'">'+
-    '<div class="mpgrid">'+MPC.map(function(x){return'<div><label for="mp_'+x[0]+'">'+esc(x[1])+' (€)</label><input id="mp_'+x[0]+'" inputmode="decimal" placeholder="0" value="'+(it[x[0]]?eurIn(it[x[0]]):'')+'"></div>'}).join('')+'</div>'+
-    '<p class="hint">Comida cuenta los gastos de Alimentación y Café; Alquiler, los de Alquiler y Vivienda; Moto y transporte, los de Moto, Transporte y Combustible personal; Otros gastos, los de Otros, Aparcamiento y Alojamiento.</p>'+
-    '<p class="err" id="eMp"></p><div class="rowb"><button type="button" class="pri" id="mpSave">Guardar desglose</button><button type="button" id="mpCancel">Cancelar</button>'+(p?'<button type="button" class="del" id="mpDel">Quitar desglose</button>':'')+'</div></div>';$('mpBox').innerHTML=h;return}
-  function st(v){return v<0?'<span class="mpx">Exceso '+esc(eur(-v))+'</span>':esc(eur(v))}
-  h='<div class="mpb"><h3 class="mph">Gastos previstos · '+esc(ymName(ym))+'</h3><div class="scroll"><table class="mpt"><thead><tr><th>Categoría</th><th>Previsto</th><th>Gastado</th><th>Queda</th></tr></thead><tbody>'+
-    c.rows.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+esc(eur(x.prev))+'</td><td>'+esc(eur(x.gas))+'</td><td>'+st(x.left)+'</td></tr>'}).join('')+
-    '</tbody><tfoot><tr><td>Total gastos base</td><td>'+esc(eur(c.prev))+'</td><td>'+esc(eur(c.gas))+'</td><td>'+st(c.prev-c.gas)+'</td></tr></tfoot></table></div>'+
-    (c.extra?'<p class="hint">Otros gastos del mes fuera del desglose: '+esc(eur(c.extra))+'.</p>':'')+
-    '<div class="dbline"><span>Ingreso neto previsto</span><b>'+(c.inc==null?'Sin definir':esc(eur(c.inc)))+'</b></div><div class="dbline"><span>Total gastos base</span><b>'+esc(eur(c.prev))+'</b></div>'+
-    '<div class="dbline tot"><span>Margen antes de la cuota</span><b'+(c.margin!=null&&c.margin<0?' style="color:var(--bad)"':' style="color:var(--acc)"')+'>'+(c.margin==null?'—':(c.margin<0?'−':'')+esc(eur(Math.abs(c.margin))))+'</b></div>'+
-    '<p class="hint">Los importes previstos no son movimientos: lo que registras en Gastos cubre lo previsto y no se suma dos veces. Las cuotas de deudas van aparte, en «Deudas y cuotas».</p>'+foodBox(ym,c)+
-    '<div class="rowb"><button type="button" id="mpEdit">Editar desglose</button></div></div>';$('mpBox').innerHTML=h}
-/* Comida: queda del mes, media diaria según los días que faltan y saldo de cada bloque semanal (lunes a domingo, dentro del mes). */
-function foodBox(ym,c){var r=c.rows.filter(function(x){return x.k==='comida'})[0];if(!r||!r.prev)return'';var d0=ym+'-01',d1=ymEnd(ym),dm=daysIn(+ym.slice(0,4),+ym.slice(5,7)),tk=todayK();
-  var rest=tk<d0?dm:tk>=d1?0:dm-(+tk.slice(8))+1,left=r.prev-r.gas,cats=['alimentacion','cafe'];
-  var h='<div class="mpf"><h3 class="mph">Comida · '+esc(ymName(ym))+'</h3><div class="kpis">'+kpi('Queda para el mes',left<0?'Exceso '+eur(-left):eur(left),left<0?'neg':'')+kpi('Media diaria disponible',rest>0&&left>0?eur(Math.floor(left/rest))+'/día':'—')+kpi('Días restantes',String(rest))+'</div>';
-  var blocks=[],d=d0;while(d<d1){var e=addDays(monday(d),7);if(e>d1)e=d1;blocks.push([d,e]);d=e}
-  var acc=0;h+='<div class="scroll"><table class="mpt"><thead><tr><th>Semana</th><th>Previsto</th><th>Gastado</th><th>Saldo</th></tr></thead><tbody>'+blocks.map(function(b,i){var n=0,x=b[0];while(x<b[1]){n++;x=addDays(x,1)}
-    var pv=i<blocks.length-1?Math.round(r.prev*n/dm):r.prev-acc;acc+=pv;var g=S.fin.filter(function(f){return f.kind==='out'&&cats.indexOf(f.cat)>=0&&f.d>=b[0]&&f.d<b[1]}).reduce(function(s,f){return s+f.amt},0),sl=pv-g;
-    return'<tr><td>'+(+b[0].slice(8))+'–'+(+addDays(b[1],-1).slice(8))+' '+MES[+ym.slice(5,7)-1]+'</td><td>'+esc(eur(pv))+'</td><td>'+esc(eur(g))+'</td><td>'+(sl<0?'<span class="mpx">Exceso '+esc(eur(-sl))+'</span>':esc(eur(sl)))+'</td></tr>'}).join('')+'</tbody></table></div>'+
-    '<p class="hint">Cada semana recibe la parte de los '+esc(eur(r.prev))+' que le corresponde por sus días del mes.</p></div>';return h}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mpBox button');if(!b)return;var ym=F0.day.slice(0,7);
-  if(b.id==='mpNew'||b.id==='mpEdit'){MPE=true;renderMPlan();return}if(b.id==='mpCancel'){MPE=false;renderMPlan();return}
-  if(b.id==='mpDel'){confirmDlg('¿Quitar el desglose de '+ymName(ym)+'?','Tus movimientos no cambian. El mes volverá a usar el presupuesto general.','Quitar desglose',function(){CFG.mplan=Object.assign({},CFG.mplan);delete CFG.mplan[ym];MPE=false;saveCfg();render()});return}
-  if(b.id==='mpSave'){var inc=$('mpInc').value.trim(),iv=inc?parseEur(inc):null,items={},bad=Number.isNaN(iv);
-    MPC.forEach(function(x){var v=$('mp_'+x[0]).value.trim(),n=v?parseEur(v):0;if(Number.isNaN(n))bad=true;else if(n>0)items[x[0]]=n});
-    if(bad){$('eMp').textContent='Revisa los importes.';return}
-    CFG.mplan=Object.assign({},CFG.mplan);CFG.mplan[ym]={inc:iv,items:items};MPE=false;saveCfg();render();toast('Desglose de '+ymName(ym)+' guardado. Solo se aplica a este mes.')}});
-function eurIn(c){return(c/100).toFixed(2).replace('.',',')}
-var DBF=null;/* formulario abierto: null | {id:'' (nueva) o id} */
-function renderDebts(){var ym=F0.day.slice(0,7),P=monthPlan(ym),h='';
-  function line(a,b,c){return'<div class="dbline'+(c||'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
-  h+='<div class="dbbox" style="margin-top:4px"><div class="ch" style="margin:0 0 4px"><h2 style="font-size:16px">Previsión de '+esc(ymName(ym))+'</h2><span>Cambia de mes con ‹ ›</span></div>';
-  h+=line('Ingreso neto previsto',P.inc==null?'Sin definir':esc(eur(P.inc)));
-  h+=line('Gastos base del mes',P.base==null?'Sin definir':esc(eur(P.base))+(P.mp&&P.mp.proj!==P.mp.prev?' <small>(previsto '+esc(eur(P.mp.prev))+'; lo gastado de más ya cuenta)</small>':''));
-  P.items.forEach(function(x){h+=line('Cuota '+(x.q.i+1)+'/'+x.d.n+' · '+esc(x.d.name)+(x.d.mode==='desc'?' <small>(ya descontada del ingreso: no se resta otra vez)</small>':' <small>(se paga aparte)</small>')+(x.q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>'),x.d.mode==='desc'?'<span style="opacity:.65">'+esc(eur(x.q.amt))+'</span>':'+'+esc(eur(x.q.amt)))});
-  if(!P.items.length)h+=line('Cuotas este mes','0,00 €');
-  h+=line('Gastos previstos',P.gas==null?'Define el presupuesto':esc(eur(P.gas)));
-  if(P.res!=null)h+=line(P.res<0?'Faltante':'Sobrante','<span style="color:'+(P.res<0?'#ff8a7e':'#2ed39a')+'">'+(P.res<0?'−':'')+esc(eur(Math.abs(P.res)))+'</span>',' tot');
-  else h+='<p class="hint">Crea el desglose del mes en «Presupuesto y objetivo», con el ingreso neto previsto, para ver el resultado.</p>';
-  h+='</div>';$('dbPlan').innerHTML=h;
-  var L=S.debts||[];$('dbList').innerHTML=(L.length?L.map(function(d){var s=debtSum(d),pct=Math.round(s.paid/d.total*100);
-    return'<div class="dbbox"><div class="ch" style="margin:0 0 6px"><h2 data-noi18n style="font-size:16px">'+esc(d.name)+'</h2><span>'+esc(eur(d.total))+' · '+d.n+' meses · sin intereses</span></div>'+
-     '<div class="kpis">'+kpi('Pagado',eur(s.paid)+' · '+s.np+'/'+d.n,'pos')+kpi('Saldo restante',eur(s.left),s.left>0?'':'pos')+kpi('Cuotas pendientes',String(s.nl))+kpi('Inicio',ymName(d.start)+(d.prov?' (provisional)':''))+'</div>'+
-     '<div class="bar"><i style="width:'+pct+'%"></i></div><p class="hint" style="margin:2px 0 6px">'+(d.mode==='desc'?'La cuota ya viene descontada de tu ingreso neto.':'La cuota se paga aparte: se suma a los gastos previstos del mes.')+' Marcar una cuota como pagada no crea un gasto nuevo: no la registres también en Movimientos.</p>'+
-     s.qs.map(function(q){return'<div class="dbrow"><div class="tx"><b>Cuota '+(q.i+1)+' · '+esc(ymName(q.ym))+(q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>')+'</b><small>'+(q.paid?'Pagada el '+esc(ddmm(q.paid)):'Sin pagar')+'</small></div><span class="am">'+esc(eur(q.amt))+'</span><button type="button" data-dbpay="'+esc(d.id)+'|'+q.i+'">'+(q.paid?'Desmarcar':'Marcar pagada')+'</button></div>'}).join('')+
-     '<div class="rowb"><button type="button" data-dbedit="'+esc(d.id)+'">Editar</button><button type="button" class="del" data-dbdel="'+esc(d.id)+'">Eliminar deuda</button></div></div>'}).join(''):'<p class="hint">No tienes deudas registradas.</p>')+(DBF?'':'<div class="rowb"><button type="button" class="pri" data-dbnew="1">Añadir deuda</button></div>');
-  renderDebtForm()}
-function renderDebtForm(){var box=$('dbForm');if(!DBF){box.innerHTML='';return}var d=DBF.id?(S.debts||[]).filter(function(x){return x.id===DBF.id})[0]:null,locked=d&&debtSum(d).np>0;
-  var v=d||{name:'',total:'',n:'',start:F0.day.slice(0,7),prov:false,mode:'aparte'};
-  box.innerHTML='<div class="dbbox"><div class="ch" style="margin:0 0 4px"><h2 style="font-size:16px">'+(d?'Editar deuda':'Nueva deuda')+'</h2><span>Sin intereses ni comisiones</span></div>'+
-   '<label for="dbName">Nombre</label><input id="dbName" maxlength="60" placeholder="Ej.: préstamo familiar" value="'+esc(v.name)+'">'+
-   '<div class="two"><div><label for="dbTot">Importe total (€)</label><input id="dbTot" inputmode="decimal" placeholder="0,00" value="'+(d?eurIn(v.total):'')+'"'+(locked?' disabled':'')+'></div><div><label for="dbN">Número de meses</label><input id="dbN" inputmode="numeric" placeholder="Ej.: 6" value="'+(d?v.n:'')+'"'+(locked?' disabled':'')+'></div></div>'+
-   (locked?'<p class="hint">Hay cuotas pagadas: el importe y los meses no se pueden cambiar.</p>':'')+
-   '<div class="two"><div><label for="dbStart">Mes de la primera cuota</label><input id="dbStart" type="month" value="'+esc(v.start)+'"></div><div><label class="chk2" style="margin-top:34px"><input type="checkbox" id="dbProv"'+(v.prov?' checked':'')+'> Mes provisional</label></div></div>'+
-   '<span class="lb">¿Cómo se paga la cuota?</span><div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="dbMode"><button type="button" data-dbm="aparte" aria-pressed="'+(v.mode!=='desc')+'">La pago aparte</button><button type="button" data-dbm="desc" aria-pressed="'+(v.mode==='desc')+'">Ya descontada de mi ingreso</button></div>'+
-   '<div id="dbPrev"></div><p class="err" id="eDb"></p><div class="rowb"><button type="button" class="pri" id="dbSave">Guardar deuda</button><button type="button" id="dbCancel">Cancelar</button></div></div>';
-  ['dbTot','dbN','dbStart'].forEach(function(i){$(i).oninput=debtPrev});debtPrev()}
-function debtForm(){var t=parseEur($('dbTot').value),n=parseInt($('dbN').value,10),st=$('dbStart').value,m=$('dbMode').querySelector('[aria-pressed=true]');
-  return{name:$('dbName').value.trim()||'Deuda',total:t,n:n,start:st,prov:$('dbProv').checked,mode:m?m.dataset.dbm:'aparte'}}
-function debtPrev(){var f=debtForm(),p=$('dbPrev');if(!(f.total>0)||!(f.n>=1&&f.n<=360)||!reYM.test(f.start)){p.innerHTML='';return}
-  var qs=quotas({total:f.total,n:f.n,start:f.start,paid:{}}),eq=qs.filter(function(q){return q.amt===qs[0].amt}).length;
-  p.innerHTML='<p class="hint" style="margin-top:10px">'+(eq===qs.length?qs.length+' cuotas de '+esc(eur(qs[0].amt)):eq+' cuotas de '+esc(eur(qs[0].amt))+' y una última de '+esc(eur(qs[qs.length-1].amt)))+', de '+esc(ymName(qs[0].ym))+' a '+esc(ymName(qs[qs.length-1].ym))+'. Total: '+esc(eur(f.total))+'.</p>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#debtCard button');if(!b)return;var dd=b.dataset;
-  if(dd.dbnew){DBF={id:''};renderDebts();setTimeout(function(){var n=$('dbName');if(n)n.focus()},50);return}
-  if(dd.dbedit){DBF={id:dd.dbedit};renderDebts();return}
-  if(dd.dbm){$('dbMode').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});return}
-  if(b.id==='dbCancel'){DBF=null;renderDebts();return}
-  if(b.id==='dbSave'){var f=debtForm(),old=DBF.id?(S.debts||[]).filter(function(x){return x.id===DBF.id})[0]:null,locked=old&&debtSum(old).np>0;
-    if(locked){f.total=old.total;f.n=old.n}
-    if(!(f.total>0)){$('eDb').textContent='Escribe el importe total.';return}if(!(f.n>=1&&f.n<=360)){$('eDb').textContent='Escribe el número de meses (1 a 360).';return}if(!reYM.test(f.start)){$('eDb').textContent='Elige el mes de la primera cuota.';return}
-    var nd=cleanDebt({id:old?old.id:uid(),name:f.name,total:f.total,n:f.n,start:f.start,prov:f.prov,mode:f.mode,paid:old?old.paid:{},note:old?old.note:''});
-    if(!S.debts)S.debts=[];if(old)S.debts[S.debts.indexOf(old)]=nd;else S.debts.push(nd);DBF=null;save();render();toast(old?'Deuda actualizada':'Deuda añadida. No se ha registrado ningún pago.');return}
-  if(dd.dbdel){var d=(S.debts||[]).filter(function(x){return x.id===dd.dbdel})[0];if(!d)return;confirmDlg('¿Eliminar la deuda «'+d.name+'»?','Se borrarán la deuda y el registro de sus cuotas pagadas. Tus movimientos de Finanzas no cambian.','Eliminar deuda',function(){var old=snap();S.debts=S.debts.filter(function(x){return x!==d});save();render();toast('Deuda eliminada',function(){restore(old)})});return}
-  if(dd.dbpay){var p=dd.dbpay.split('|'),d2=(S.debts||[]).filter(function(x){return x.id===p[0]})[0],i=+p[1];if(!d2)return;
-    if(d2.paid[i]){confirmDlg('¿Desmarcar la cuota '+(i+1)+'?','Volverá a figurar como pendiente.','Desmarcar',function(){delete d2.paid[i];save();render()});return}
-    d2.paid[i]=todayK();save();render();toast('Cuota '+(i+1)+' marcada como pagada. No se ha añadido a tus gastos.');return}
-});
+  $('fBud').value=CFG.budget!=null?(CFG.budget/100).toFixed(2).replace('.',','):'';$('fGoal').value=CFG.saveGoal!=null?(CFG.saveGoal/100).toFixed(2).replace('.',','):'';$('fLockB').hidden=!CFG.pinHash}
 
 /* ---------- Eventos de los módulos nuevos ---------- */
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
@@ -3110,8 +2979,8 @@ render();
 var core=window.ADS360_core;if(!core)return;
 var $=function(i){return document.getElementById(i)};
 var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
-var ARR=['jor','fin','fuel','trips','nights','veh','debts'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
-var CFG_SYNC=['prof','name','nameSet','budget','saveGoal','mplan'];
+var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
+var CFG_SYNC=['prof','name','nameSet','budget','saveGoal'];
 /* La firma manuscrita no sale del móvil (minimización de datos, RGPD art. 5.1.c). */
 function cfgOut(){var c=pick(core.getCfg(),CFG_SYNC);if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);delete c.prof.sign}return c}
 function cfgIn(r){var c=pick(r||{},CFG_SYNC),loc=core.getCfg().prof||{};if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);if(loc.sign)c.prof.sign=loc.sign;else delete c.prof.sign}

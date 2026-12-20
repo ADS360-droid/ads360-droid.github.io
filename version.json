@@ -1,7 +1,7 @@
 {
   "app": "ADS 360 PRO",
   "version": "2027.3.0",
-  "date": "2026-12-20",
+  "date": "2026-12-19",
   "critical": false,
   "notes": {
     "es": [
@@ -10,7 +10,6 @@
       "Google y Apple aparecen automáticamente en cuanto se activan en el servidor.",
       "Sincronización más segura entre Android y iPhone: un dato antiguo ya no pisa uno nuevo y se guarda historial de versiones.",
       "Saludo con tu propio nombre en lugar de «Sanogo».",
-      "Finanzas: presupuesto por mes (ingreso neto previsto y gastos por categoría, con lo que queda y el detalle de comida) y tarjeta «Deudas y cuotas», sin pagos automáticos ni gastos duplicados.",
       "Avisos de actualización con novedades y botón «Actualizar ahora», sin interrumpir una jornada en curso.",
       "Aplicación en español y francés.",
       "Política de privacidad, descarga de tus datos y eliminación de la cuenta (RGPD)."
@@ -21,7 +20,6 @@
       "Google et Apple apparaissent automatiquement dès qu’ils sont activés sur le serveur.",
       "Synchronisation plus sûre entre Android et iPhone : une donnée ancienne n’écrase plus une donnée récente et un historique des versions est conservé.",
       "Salutation avec votre propre prénom au lieu de « Sanogo ».",
-      "Finances : budget par mois (revenu net prévu et dépenses par catégorie, avec le reste et le détail de l’alimentation) et carte « Dettes et mensualités », sans paiements automatiques ni dépenses en double.",
       "Alertes de mise à jour avec nouveautés et bouton « Mettre à jour », sans interrompre une journée en cours.",
       "Application en espagnol et en français.",
       "Politique de confidentialité, téléchargement de vos données et suppression du compte (RGPD)."
