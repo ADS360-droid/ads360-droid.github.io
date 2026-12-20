@@ -10,5 +10,6 @@ sleep 1
 rc=0
 echo "== Sincronización, cuentas, conflictos y aislamiento" && node tests/e2e-sync.js || rc=1
 echo "== Actualizaciones automáticas y modo sin conexión" && node tests/e2e-update.js || rc=1
+echo "== Presupuesto mensual, deudas y copia de seguridad (cifras inventadas)" && node tests/e2e-deudas.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 exit $rc

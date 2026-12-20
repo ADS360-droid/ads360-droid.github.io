@@ -60,9 +60,14 @@ async function login(d,email){await d.pg.evaluate(()=>window.ADS360_core.go('cue
  console.log('6. Borrado se propaga');
  await A.pg.evaluate(()=>{const c=window.ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.fin=R.fin.filter(f=>f.id!=='fA1');c.setReal(R)});await A.pg.waitForTimeout(4000);
  await B.pg.evaluate(()=>window.ADS360_sync.sync(true));await B.pg.waitForTimeout(1500);rb=await B.pg.evaluate(()=>window.ADS360_core.getReal());ok(!rb.fin.some(f=>f.id==='fA1'),'gasto borrado en A desaparece en B');
+ console.log('6b. Deudas y presupuesto mensual (cifras inventadas) viajan entre móviles');
+ await A.pg.evaluate(()=>{const c=window.ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.debts.push({id:'dA1',name:'Deuda de prueba',total:60000,n:4,start:'2027-01',prov:true,mode:'aparte',paid:{0:'2027-01-05'},note:''});c.setReal(R);c.setCfg({mplan:{'2027-01':{inc:90000,items:{alquiler:40000}}}})});await A.pg.waitForTimeout(4000);
+ await B.pg.evaluate(()=>window.ADS360_sync.sync(true));await B.pg.waitForTimeout(1500);rb=await B.pg.evaluate(()=>({d:window.ADS360_core.getReal().debts,m:window.ADS360_core.getCfg().mplan}));
+ ok(rb.d.length===1&&rb.d[0].paid[0]==='2027-01-05'&&rb.m['2027-01']&&rb.m['2027-01'].inc===90000,'B recibe la deuda (con su cuota pagada) y el presupuesto de enero');
+ ok(!(await B.pg.evaluate(()=>window.ADS360_core.getReal().fin.some(f=>/cuota|deuda/i.test(f.note||'')))),'sincronizar la cuota pagada no crea gastos');
  console.log('7. Aislamiento: usuario C no ve datos de A');
  const C=await device(browser,'C');await login(C,'c@test.es');const rc=await C.pg.evaluate(()=>window.ADS360_core.getReal());await C.pg.evaluate(()=>window.ADS360_core.go('inicio'));
- ok(!rc.jor.length&&!rc.fin.length,'C no recibe nada de A');h1=await C.pg.textContent('.hero h1');ok(/Claire/.test(h1),'saludo de C con su nombre de cuenta: '+h1.trim());
+ ok(!rc.jor.length&&!rc.fin.length&&!rc.debts.length,'C no recibe nada de A (ni jornadas, ni gastos, ni deudas)');h1=await C.pg.textContent('.hero h1');ok(/Claire/.test(h1),'saludo de C con su nombre de cuenta: '+h1.trim());
  console.log('8. Exportar y eliminar cuenta (C)');
  await C.pg.evaluate(()=>window.ADS360_core.go('cuenta'));await C.pg.waitForSelector('#acDelAcc');
  const [dl]=await Promise.all([C.pg.waitForEvent('download'),C.pg.click('#acExport')]);ok(/ADS360_mis_datos_nube/.test(dl.suggestedFilename()),'exportación RGPD descargada: '+dl.suggestedFilename());
