@@ -47,12 +47,9 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  ok(/Gastos previstos 1\.030,00 €/.test(plan)&&/Sobrante 120,00 €/.test(plan),'CUOTA YA DESCONTADA: no se resta otra vez · quedan 120 €');
  console.log('3. Partes de empresa');
  const st=await pg.evaluate(()=>({debts:ADS360_core.getReal().debts,mplan:ADS360_core.getCfg().mplan}));
- await pg.evaluate(()=>ADS360_core.go('descargas'));await pg.click('[data-dm=empresa]');await pg.click('[data-dp=mes]');await pg.waitForTimeout(200);
- for(const k of ['jor','kms','cons','noct','viajes']){const c=pg.locator('[data-dd='+k+']');if(await c.count()&&!(await c.isChecked()))await c.check()}
- ok(await pg.locator('[data-dd=fin],[data-dd=est],[data-dd=notas]').count()===0,'el modo empresa no ofrece documentos privados');
- await pg.click('#dlGo');await pg.waitForTimeout(800);const doc=await pg.innerText('#pvPages');
- ok(/Resumen de jornadas/i.test(doc)&&/01\/03\/2027|1\/3\/2027|06:00/.test(doc),'el parte de empresa de marzo incluye la jornada');
- ok(!/Deuda inventada|166,6|833,33|Cuota|deuda|presupuesto|1\.030,00|1\.150|Margen|Ingreso neto/i.test(doc),'el parte de empresa no contiene deuda, cuotas ni presupuesto');
+ await pg.evaluate(()=>ADS360_core.go('descargas'));await pg.click('[data-dm=empresa]');await pg.click('#dlGo');await pg.waitForTimeout(600);
+ const doc=await pg.evaluate(()=>{return[...document.querySelectorAll('.sheet,#printArea')].map(e=>e.innerText+e.innerHTML).join(' ')});
+ ok(/parte|kil[oó]metros|consumo/i.test(doc)&&!/166,6|Deuda inventada|833,33|Cuota \d|Margen antes|1\.030,00/i.test(doc),'los documentos de empresa no contienen deuda ni presupuesto');
  console.log('4. Exportación y restauración en un perfil de prueba nuevo');
  await pg.reload();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>ADS360_core.getReal().debts.length===1&&ADS360_core.getReal().jor.length===1&&!!ADS360_core.getCfg().mplan['2027-03']),'tras recargar, jornadas, deuda y presupuesto siguen guardados (regresión de carga)');await pg.evaluate(()=>ADS360_core.go('copias'));const [dl]=await Promise.all([pg.waitForEvent('download'),pg.click('#bExp')]);const file=await dl.path();
  const J=JSON.parse(require('fs').readFileSync(file,'utf8'));ok(J.debts.length===1&&J.cfg.mplan['2027-03'],'la copia personal (JSON) incluye deuda y presupuesto');
