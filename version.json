@@ -1,20 +1,20 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.2",
+  "version": "2027.3.3",
   "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
-      "Inicio y Jornada rediseñados para entender la jornada de un vistazo: un solo reloj, la actividad actual, la próxima pausa y la conducción del día arriba, y el resto en «Ver detalles».",
-      "Si la próxima pausa no se puede calcular, la app explica qué dato falta y dónde completarlo.",
-      "Jornada: selector de fecha compacto, origen → destino y estado arriba, un solo bloque de kilómetros y las actividades con tiempo a la vista.",
-      "Avisos con icono y texto, y textos que ya no se cortan en móviles estrechos. Los cálculos, las alertas y tus registros no cambian."
+      "Varios trayectos en una jornada, más a mano: «Añadir trayecto» y «Anotar llegada» desde Inicio, y resumen «Sevilla → Girona · 3 trayectos» con las etapas desplegables.",
+      "El origen se sugiere con la última llegada, también si la ruta sigue al día siguiente, y se puede cambiar.",
+      "Si cierras la jornada con un trayecto sin llegada, se conserva y puedes anotar la llegada desde la jornada siguiente.",
+      "Se distingue la duración de los trayectos (con paradas) de la conducción registrada. Los km de los trayectos no se suman a los de la jornada y los contadores de conducción y pausas no cambian."
     ],
     "fr": [
-      "Accueil et Journée repensés pour comprendre la journée d’un coup d’œil : une seule horloge, l’activité en cours, la prochaine pause et la conduite du jour en haut, le reste dans « Voir les détails ».",
-      "Si la prochaine pause ne peut pas être calculée, l’app explique quelle donnée manque et où la compléter.",
-      "Journée : sélecteur de date compact, origine → destination et état en haut, un seul bloc de kilomètres et les activités avec du temps bien visibles.",
-      "Alertes avec icône et texte, et textes qui ne sont plus coupés sur les écrans étroits. Les calculs, les alertes et vos enregistrements ne changent pas."
+      "Plusieurs trajets par journée, plus accessibles : « Ajouter un trajet » et « Noter l’arrivée » depuis l’Accueil, et résumé « Sevilla → Girona · 3 trajets » avec les étapes dépliables.",
+      "L’origine proposée est la dernière arrivée, même si l’itinéraire continue le lendemain, et elle reste modifiable.",
+      "Si vous terminez la journée avec un trajet sans arrivée, il est conservé et vous pouvez noter l’arrivée depuis la journée suivante.",
+      "La durée des trajets (arrêts compris) est distinguée de la conduite enregistrée. Les km des trajets ne s’ajoutent pas à ceux de la journée et les compteurs de conduite et de pause ne changent pas."
     ]
   }
 }

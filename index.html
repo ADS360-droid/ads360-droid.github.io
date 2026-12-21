@@ -644,9 +644,28 @@ details.more>summary span::after{content:" ▾"}details.more[open]>summary span:
 .jbtn{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .jbtn button{min-width:0;padding:4px 6px;font-size:14.5px;gap:6px;overflow-wrap:normal;word-break:normal;line-height:1.2}
 .jbtn button svg{width:18px;height:18px;flex:none}
-.jbtn button.pri,.jbtn [data-editj]{grid-column:1/-1}
+.jbtn button.pri{grid-column:1/-1}
 #v-jornada>.rowb{display:grid;grid-template-columns:minmax(0,1fr)}#v-jornada>.rowb button[hidden]{display:none}
 .empty svg{display:block;margin:0 auto 6px;width:28px;height:28px}
+
+.trh{font-size:17px;font-weight:750;margin:18px 0 0}
+details.etapas{margin-top:14px}
+details.etapas>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-height:44px}
+details.etapas>summary::-webkit-details-marker{display:none}
+details.etapas>summary .trh{margin:0}
+details.etapas>summary .trr{color:var(--mute);font-size:14px;font-weight:650;flex:1;min-width:0}
+details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .trr::after{content:" ▴"}
+.trn{width:30px;height:30px;border-radius:10px;font-weight:800;font-size:14px;color:#fff}
+.trc{font-size:15px;font-weight:650;color:var(--mute);white-space:nowrap;display:inline-block}
+.trtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 12px;margin-top:8px;background:var(--soft);border-radius:12px;padding:8px 12px}
+.trtot small.trp{color:var(--near);font-weight:650;margin-top:1px}
+.trtot small{display:block;font-size:12px;color:var(--mute);font-weight:600;line-height:1.25}.trtot b{font-size:16px;font-variant-numeric:tabular-nums}
+.trpend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;border:1px dashed var(--near);border-radius:12px;padding:10px 12px;font-size:14px}
+.trpend svg{width:18px;height:18px;flex:none;color:var(--near)}.trpend span{flex:1 1 200px}.trpend button{flex:0 0 auto;min-height:40px}
+.trhome{margin-top:12px}
+.trhome p{display:flex;gap:10px;align-items:flex-start;margin:0 2px;font-size:14.5px}.trhome p svg{width:20px;height:20px;flex:none;color:var(--acc);margin-top:2px}
+.trhome small{display:block;color:var(--mute);font-size:12px;font-weight:650}
+.trhome .rowb{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.trhome .rowb button{white-space:nowrap;padding:0 8px;min-width:0}
 </style>
 </head>
 <body>
@@ -725,7 +744,7 @@ details.more>summary span::after{content:" ▾"}details.more[open]>summary span:
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.2</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.3</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1646,6 +1665,7 @@ function actRows(t,ex){ex=ex||{};function row(k,lab,v,cls){return'<span class="a
   if(ex.km!=null||ex.eur!=null)h+='<div class="leg ex">'+(ex.km!=null?'<span class="ar"><span class="sw k-km">'+ic('km')+'</span><em>Km del día</em><b>'+esc(ex.km)+'</b></span>':'')+(ex.eur!=null?'<span class="ar"><span class="sw k-eur">'+ic('eur')+'</span><em>Gastos del día</em><b>'+esc(ex.eur)+'</b></span>':'')+'</div>';
   if(off.length)h+='<details class="actz"><summary>Actividades sin tiempo ('+off.length+')</summary><div class="leg">'+off.join('')+'</div></details>';
   return h}
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('etapas')){UI.trOpen=UI.trOpen||{};UI.trOpen[d.dataset.trj]=d.open}},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;var m=$('iMore');if(!m)return;m.open=true;var tg=b.dataset.more==='lvl'?$('lvlList'):m;setTimeout(function(){try{tg.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){tg.scrollIntoView()}},30)});
 function renderInicio(){
   var L=live(),now=M.now,w=wall(Date.now());
@@ -1680,7 +1700,10 @@ function renderInicio(){
   $('heroBox').innerHTML=h;
   // Avisos (texto e icono) y botones de la jornada
   var lb=alertRows(),lm='';
-  if(L){
+  if(L){var JL=L.r.J,TL=JL.tray||[],pl=null;for(var ti=TL.length-1;ti>=0;ti--)if(!TL[ti].lle){pl={J:JL,t:TL[ti]};break}
+    if(!pl){var pp0=pendPrev(JL);if(pp0.length)pl=pp0[pp0.length-1]}var smL=trSum(JL);
+    lb='<div class="trhome">'+(pl?'<p>'+ic('km')+'<span><small>En ruta'+(pl.J!==JL?' · desde la jornada del '+esc(sd(pl.J.sd)):'')+'</small><b>'+esc((pl.t.from||'¿?')+' → '+(pl.t.to||'¿?'))+'</b> · salida '+esc(dtS(pl.t.sal))+'</span></p>':smL?'<p>'+ic('km')+'<span><small>Ruta de hoy</small><b>'+esc((smL.from||'¿?')+' → '+(smL.to||'¿?'))+'</b> · '+smL.n+' trayecto'+(smL.n>1?'s':'')+'</span></p>':'')+
+      '<div class="rowb">'+(pl?'<button type="button" class="pri" data-traypend="'+esc(pl.J.id+'|'+pl.t.id)+'">'+ic('ok')+' Anotar llegada</button>':'')+'<button type="button" data-addtrayh="1">'+ic('plus')+' '+(pl||smL?'Nuevo trayecto':'Añadir trayecto')+'</button></div></div>'+lb;
     lb+='<div class="card qcard"><div class="ch"><h2>Registrar actividad</h2><span>Confirma la hora al cambiar</span></div>'+quickHTML(L)+'<p class="hint">Carga, descarga y repostaje se registran como «Otros trabajos» y abren su parte.</p></div>';
     lm+='<div class="card"><div class="ch"><h2>Jornada en curso</h2><span>Todos los datos</span></div><div class="hero hgw">'+liveGrid(L,L.r,now,gastHoy)+'</div></div>';
     var pState=L.pend?'na':L.acc>270?'over':270-L.acc<=15?'warn':270-L.acc<=30?'near':'ok';
@@ -1762,8 +1785,8 @@ function renderJornada(){
   var h='';
   if(J.length>1)h+='<div class="jsel">'+J.map(function(x,i){return'<button type="button" data-pickj="'+esc(x.J.id)+'" aria-pressed="'+(x.J.id===selJ)+'">Jornada '+(i+1)+' · '+hm(x.s)+'</button>'}).join('')+'</div>';
   var stc=r.active?['on','live','Jornada en curso']:r.open?['pd','clock','Sin hora de fin']:['ok','ok','Finalizada'];
-  var hasRoute=Jd.from||Jd.to;
-  h+='<article class="card jx"><div class="jxh"><div class="jxl"><p class="jroute'+(hasRoute?'':' none')+'">'+(hasRoute?esc((Jd.from||'¿?')+' → '+(Jd.to||'¿?')):'Origen y destino sin indicar')+'</p>'+
+  var sm=trSum(Jd),hasRoute=sm||Jd.from||Jd.to;
+  h+='<article class="card jx"><div class="jxh"><div class="jxl"><p class="jroute'+(hasRoute?'':' none')+'">'+(sm?esc((sm.from||'¿?')+' → '+(sm.to||'¿?')):hasRoute?esc((Jd.from||'¿?')+' → '+(Jd.to||'¿?')):'Origen y destino sin indicar')+(sm?' <span class="trc">· '+sm.n+' trayecto'+(sm.n>1?'s':'')+'</span>':'')+'</p>'+
     '<span class="stc '+stc[0]+'">'+(stc[0]==='on'?'<i></i>':ic(stc[1]))+stc[2]+'</span></div>'+
     '<div class="jxt"><small>'+(r.active?'Transcurrido':'Duración')+'</small><b>'+(r.active?'<span data-up="'+r.s+'"></span>':r.open?'Pendiente':esc(fmtD(r.elapsed)))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'ahora':r.open?'¿?':esc(wall(r.e).d===wall(r.s).d?hm(r.e):sw(r.e)))+'</small></div></div>';
   var meta=[Jd.plate?'Matrícula '+Jd.plate:'',Jd.veh,Jd.ttype].filter(Boolean);
@@ -1776,6 +1799,8 @@ function renderJornada(){
   h+='<div class="kmbox kmx"><span class="sw k-km">'+ic('km')+'</span><div class="kmm"><small>Kilómetros</small><b>'+(k0?esc(odoF(Jd.km0)):'Km inicial pendiente')+' → '+(k1?esc(odoF(Jd.km1)):(r.active?'en curso':'km final pendiente'))+'</b></div>'+
     '<div class="kmr'+(r.kmInc?' inc':'')+'"><small>Recorridos</small><b>'+(r.kmInc?ic('warn')+' Incoherente':r.km!=null?esc(kmF(r.km)):'Pendiente')+'</b></div></div>'+
     (r.kmInc?'<p class="hxl2 inc">'+ic('warn')+' <span>El km final es menor que el inicial: revísalo en «Editar jornada».</span></p>':(!k1&&k0?'<p class="hint" style="margin:4px 0 0">'+(r.active?'Los km recorridos se calculan al anotar el km final.':'Falta el km final: anótalo en «Editar jornada» para calcular los km recorridos.')+'</p>':''));
+  var PP=pendPrev(Jd);if(PP.length)h+=PP.map(function(p){return'<div class="trpend">'+ic('clock')+'<span>Trayecto sin llegada de la jornada del '+esc(sd(p.J.sd))+': <b>'+esc((p.t.from||'¿?')+' → '+(p.t.to||'¿?'))+'</b>. Anota la llegada aquí; se guarda en su jornada.</span><button type="button" data-traypend="'+esc(p.J.id+'|'+p.t.id)+'">Anotar llegada</button></div>'}).join('');
+  h+=trayList(Jd,r)+'<div class="rowb" style="margin-top:8px"><button type="button" data-addtray="1">'+ic('plus')+' Añadir trayecto</button></div>';
   h+='<p class="line m">Máxima conducción seguida sin pausa válida: <b style="color:var(--ink)">'+esc(fmtD(r.max))+'</b> · Trabajo efectivo: <b style="color:var(--ink)">'+esc(fmtD(r.work))+'</b></p>';
   if(Jd.note)h+='<p class="line">'+esc(Jd.note)+'</p>';
   var q;
@@ -1783,13 +1808,12 @@ function renderJornada(){
   else q='No hay jornada anterior registrada.';
   h+='<div class="gapq"><p>'+q+'<br>¿Fue un descanso ininterrumpido?</p><div class="seg3" data-gap="'+esc(Jd.id)+'"><button type="button" data-v="si" aria-pressed="'+(Jd.prev==='si')+'">Sí</button><button type="button" data-v="no" aria-pressed="'+(Jd.prev==='no')+'">No</button><button type="button" data-v="pend" aria-pressed="'+(Jd.prev==='pend')+'">Pendiente</button></div></div>';
   h+=notes(r.n);
-  h+='<div class="rowb jbtn">'+(r.active?'<button type="button" class="pri" data-finish="1">'+ic('stop')+' Finalizar jornada</button>':'')+'<button type="button" data-addseg="1">'+ic('plus')+' Añadir tramo</button><button type="button" data-addtray="1">'+ic('plus')+' Añadir trayecto</button><button type="button" data-editj="1">'+ic('edit')+' Editar jornada</button></div>';
+  h+='<div class="rowb jbtn">'+(r.active?'<button type="button" class="pri" data-finish="1">'+ic('stop')+' Finalizar jornada</button>':'')+'<button type="button" data-addseg="1">'+ic('plus')+' Añadir tramo</button><button type="button" data-editj="1">'+ic('edit')+' Editar jornada</button></div>';
   var segs=r.segs.slice(),inval=Jd.seg.filter(function(g){return!segs.some(function(x){return x.g===g})});
   h+='<h3 style="font-size:17px;margin:18px 0 0">Tramos ('+(Jd.seg.length+(Jd.live?1:0))+')</h3>';
   h+=segs.length||inval.length?segs.map(function(x){var g=x.g;return'<button type="button" class="sgl" data-seg="'+esc(g.id)+'">'+sw2(g.type)+'<span class="tx"><b>'+TYPES[g.type]+(x.live?' · en curso':'')+'</b><small>'+esc(sw(x.u0))+' → '+(x.live?'ahora':esc(wall(x.u1).d===wall(x.u0).d?hm(x.u1):sw(x.u1)))+(g.note?' · '+esc(g.note):'')+'</small></span><span class="d">'+(x.live?'<span data-up="'+x.u0+'"></span>':esc(fmtD((x.u1-x.u0)/MIN)))+'</span></button>'}).join('')+
     inval.map(function(g){return'<button type="button" class="sgl" data-seg="'+esc(g.id)+'" style="border-color:var(--inc)">'+sw2(g.type)+'<span class="tx"><b>'+TYPES[g.type]+'</b><small style="color:var(--inc)">Horario incorrecto: toca para corregir</small></span></button>'}).join('')
     :'<p class="hint">Sin tramos: todo el tiempo queda sin clasificar.</p>';
-  h+=trayList(Jd);
   h+='</article>';
   $('jView').innerHTML=h;
 }
@@ -1959,14 +1983,31 @@ function trKm(t){if(t.km0!=null&&t.km1!=null)return t.km1<t.km0?{st:'neg'}:{st:'
   if(t.dist!=null&&t.dist>0)return{st:'ok',km:t.dist,src:'man'};return{st:'pend'}}
 function trKmTxt(t){var k=trKm(t);if(k.st==='neg')return'';if(k.st==='pend')return'Kilómetros pendientes';
   return k.src==='odo'?'Km '+odoF(t.km0)+' → '+odoF(t.km1)+' · '+kmF(k.km):'Distancia escrita: '+kmF(k.km)}
-function trayList(J){var L=J.tray||[],h='<h3 style="font-size:17px;margin:18px 0 0">Trayectos ('+L.length+')</h3>';
-  if(!L.length)return h+'<p class="hint">Sin trayectos. Añade el origen, el destino, la salida y la llegada de cada desplazamiento de esta jornada.</p>';
-  h+=L.map(function(t){var x=trDur(t),bad=x.st==='neg'||x.st==='bad'||trKm(t).st==='neg';
+/* ---- Varios trayectos por jornada: resumen de la ruta y continuidad entre jornadas ---- */
+function jKey(J){return J.sd+'T'+J.st}
+function trSum(J){var L=J.tray||[];if(!L.length)return null;var d=0,dp=0,k=0,kp=0;
+  L.forEach(function(t){var x=trDur(t);if(x.st==='ok')d+=x.min;else dp++;var y=trKm(t);if(y.st==='ok')k+=y.km;else kp++});
+  return{n:L.length,from:L[0].from,to:L[L.length-1].to,dur:d,durPend:dp,km:k,kmPend:kp}}
+/* Último trayecto registrado en jornadas anteriores a J (para sugerir el origen al empezar otra jornada) */
+function prevTray(J){var best=null,bk='';S.jor.forEach(function(x){if(x===J||!x.tray||!x.tray.length||jKey(x)>=jKey(J))return;if(jKey(x)>bk){bk=jKey(x);best=x}});return best?best.tray[best.tray.length-1]:null}
+/* Trayectos sin llegada en jornadas anteriores (hasta 3 días antes): se completan desde aquí, sin dejar la jornada abierta */
+function pendPrev(J){var o=[],lim=addDays(J.sd,-3);S.jor.forEach(function(x){if(x===J||x.sd<lim||jKey(x)>=jKey(J))return;(x.tray||[]).forEach(function(t){if(!t.lle)o.push({J:x,t:t})})});return o}
+function trayList(J,r){var L=J.tray||[],h='';
+  if(!L.length)return'<h3 class="trh">Trayectos (0)</h3><p class="hint">Sin trayectos. Añade el origen, el destino, la salida y la llegada de cada carga o entrega de esta jornada.</p>';
+  var sm=trSum(J),pend=L.some(function(t){return!t.lle}),prob=L.some(function(t){var x=trDur(t);return x.st==='neg'||x.st==='bad'||trKm(t).st==='neg'});
+  var open=UI.trOpen&&UI.trOpen[J.id]!=null?UI.trOpen[J.id]:(J.active||L.length<2||pend||prob);
+  h+='<details class="etapas" data-trj="'+esc(J.id)+'"'+(open?' open':'')+'><summary><span class="trh">Trayectos ('+L.length+')</span><span class="trr">'+esc((sm.from||'¿?')+' → '+(sm.to||'¿?'))+'</span></summary>';
+  h+=L.map(function(t,i){var x=trDur(t),bad=x.st==='neg'||x.st==='bad'||trKm(t).st==='neg';
     var right=x.st==='ok'?'<span class="d trd">'+esc(fmtD(x.min))+'<small>Duración del trayecto</small></span>':x.st==='pend'?'<span class="d" style="color:var(--near)">Pendiente de llegada</span>':'<span class="d" style="color:var(--inc)">Revisar</span>';
-    return'<button type="button" class="sgl" data-tray="'+esc(t.id)+'"'+(bad?' style="border-color:var(--inc)"':'')+'><span class="sw k-tray">'+ic('km')+'</span><span class="tx trx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>Salida '+esc(dtS(t.sal))+(t.lle?' · Llegada '+esc(dtS(t.lle)):'')+'</small>'+
+    return'<button type="button" class="sgl" data-tray="'+esc(t.id)+'" data-trayj="'+esc(J.id)+'"'+(bad?' style="border-color:var(--inc)"':'')+'><span class="sw k-tray trn">'+(i+1)+'</span><span class="tx trx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>Salida '+esc(dtS(t.sal))+(t.lle?' · Llegada '+esc(dtS(t.lle)):'')+'</small>'+
       (trKm(t).st==='neg'?'<small style="color:var(--inc)">La lectura final del cuentakilómetros es menor que la inicial: toca para revisarla.</small>':'<small'+(trKm(t).st==='pend'?' style="color:var(--near)"':'')+'>'+esc(trKmTxt(t))+'</small>')+
       (x.st==='neg'?'<small style="color:var(--inc)">La llegada es anterior a la salida: toca para corregirla.</small>':x.st==='bad'?'<small style="color:var(--inc)">Hora no válida (cambio de hora): toca para corregirla.</small>':'')+'</span>'+right+'</button>'}).join('');
-  return h+'<p class="hint">Duración del trayecto: tiempo transcurrido entre salida y llegada, con paradas. No es tiempo de conducción y no se suma al tacógrafo.</p>'}
+  h+='</details>';
+  /* Totales: la duración de los trayectos incluye paradas; la conducción es la registrada en los tramos de la jornada */
+  h+='<div class="trtot"><span><small>Duración de los trayectos (con paradas)</small><b>'+esc(fmtD(sm.dur))+'</b>'+(sm.durPend?'<small class="trp">+ '+sm.durPend+' sin llegada</small>':'')+'</span>'+
+    (r?'<span><small>Conducción registrada en la jornada</small><b>'+esc(fmtD(r.tot.cond))+'</b></span>':'')+
+    '<span><small>Km de los trayectos</small><b>'+(sm.km||!sm.kmPend?esc(kmF(sm.km)):'Pendientes')+'</b>'+(sm.km&&sm.kmPend?'<small class="trp">+ '+sm.kmPend+' con km pendientes</small>':'')+'</span></div>';
+  return h+'<p class="hint">La duración de un trayecto es el tiempo entre salida y llegada, con paradas: no es tiempo de conducción y no cambia los contadores de conducción ni de pausas. Los km de los trayectos son un desglose: no se suman a los km de la jornada.</p>'}
 var YJ=null,YE=null;
 function yVal(){function dtv(d,t){return reD.test(d)&&reT.test(t)?d+'T'+t:''}return{from:$('yFrom').value.trim().slice(0,60),to:$('yTo').value.trim().slice(0,60),sal:dtv($('ySd').value,$('ySt').value),lle:dtv($('yAd').value,$('yAt').value),
   salPart:!!($('ySd').value||$('ySt').value),llePart:!!($('yAd').value||$('yAt').value)}}
@@ -1994,7 +2035,8 @@ function calcK(){var k=yKm(),el=$('yKcalc'),J=YJ,both=k.a!=null&&k.b!=null,txt,w
 function openY(J,t){YJ=J;YE=t;var L=(J.tray||[]),last=L[L.length-1],n=wall(Date.now());
   $('tY').textContent=t?'Editar trayecto':'Añadir trayecto';$('yInfo').textContent='Jornada del '+fmtDay(J.sd)+'.';$('eY').textContent='';
   var sal=t?t.sal:(J.active?n.d+'T'+n.t:(last&&last.lle?last.lle:J.sd+'T'+J.st)),lle=t?t.lle:'';
-  $('yFrom').value=t?t.from:(last?last.to:(J.from||''));$('yTo').value=t?t.to:(L.length?'':(J.to||''));
+  var pv=last?null:prevTray(J);
+  $('yFrom').value=t?t.from:(last?last.to:(pv&&pv.to?pv.to:(J.from||'')));$('yTo').value=t?t.to:(L.length?'':(J.to||''));
   $('ySd').value=sal.slice(0,10);$('ySt').value=sal.slice(11,16);$('yAd').value=lle?lle.slice(0,10):'';$('yAt').value=lle?lle.slice(11,16):'';
   var k0=t?t.km0:(last?last.km1:(J.km0!=null?J.km0:null));
   $('yK0').value=k0!=null?odoF(k0):'';$('yK1').value=t&&t.km1!=null?odoF(t.km1):'';$('yDist').value=t&&t.dist!=null?odoF(t.dist):'';
@@ -2045,7 +2087,9 @@ document.addEventListener('click',function(e){
   if(d.addseg){var J1=findJ(selJ);if(J1)openG(J1,null);return}
   if(d.editj){var J2=findJ(selJ);if(J2)openJ(J2,null,'edit');return}
   if(d.addtray){var J5=findJ(selJ);if(J5)openY(J5,null);return}
-  if(d.tray){var J6=findJ(selJ);if(J6){var y6=(J6.tray||[]).filter(function(x){return x.id===d.tray})[0];if(y6)openY(J6,y6)}return}
+  if(d.traypend){var pp=d.traypend.split('|'),J7=findJ(pp[0]);if(J7){var y7=(J7.tray||[]).filter(function(x){return x.id===pp[1]})[0];if(y7)openY(J7,y7)}return}
+  if(d.addtrayh){var ar=activeR();if(ar)openY(ar.J,null);return}
+  if(d.tray){var J6=findJ(d.trayj||selJ);if(J6){var y6=(J6.tray||[]).filter(function(x){return x.id===d.tray})[0];if(y6)openY(J6,y6)}return}
   if(d.seg){var J3=findJ(selJ);if(J3){if(d.seg==='live')openG(J3,'live');else{var g=J3.seg.filter(function(s){return s.id===d.seg})[0];if(g)openG(J3,g)}}return}
   if(d.v&&t.parentNode.dataset.gap){var J4=findJ(t.parentNode.dataset.gap);if(J4&&J4.prev!==d.v){var old2=snap();J4.prev=d.v;save();render();toast({si:'Descanso ininterrumpido confirmado',no:'Marcado: no fue descanso ininterrumpido',pend:'Pendiente de confirmar'}[d.v],function(){restore(old2)})}return}
   if(d.inf!=null&&INF[+d.inf]){showInf(INF[+d.inf]);return}
@@ -3730,7 +3774,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.2',$=function(i){return document.getElementById(i)};
+var VER='2027.3.3',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
