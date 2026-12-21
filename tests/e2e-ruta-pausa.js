@@ -26,12 +26,12 @@ const raw=pg=>pg.evaluate(()=>localStorage.getItem('ads360-tacografo-v1'));
 
  console.log('1. Pausa: tiempo que llevas ≠ hora en que se alcanza el mínimo');
  ({ctx,pg}=await abrir(b,[VIEJO,J1,J2()],{t:'2026-12-21T17:00:00+01:00'}));h=T(await pg.innerText('#heroBox .pbx'));
- ok(/Pausa de 45 min en curso 32 min desde las 16:28/.test(h),'arriba, el tiempo de pausa: 32 min desde las 16:28');
- ok(/Faltan 13 min para el mínimo de 45 min/.test(h)&&/Objetivo: 17:13/.test(h),'debajo, lo que falta (13 min) y la hora objetivo (17:13)');
+ ok(/Pausa en curso/.test(h)&&/32 min/.test(h)&&/Inicio de la pausa · 16:28/.test(h),'el tiempo de pausa (32 min) y su inicio (16:28)');
+ ok(/Faltan 13 min/.test(h)&&/Objetivo: 45 min, a las 17:13/.test(h),'aparte, lo que falta (13 min) y la hora objetivo (17:13)');
  ok(!(await pg.$('#heroBox .now')),'no repite «Ahora · Pausa» fuera de la tarjeta');
  await pg.clock.fastForward('15:00');await pg.waitForTimeout(1500);h=T(await pg.innerText('#heroBox .pbx'));
- ok(/47 min/.test(h)&&/Mínimo de 45 min cumplido/.test(h)&&/Objetivo alcanzado a las 17:13/.test(h),'a las 17:15: 47 min de pausa · «Mínimo cumplido» · «alcanzado a las 17:13»');
- ok(/El contador de 4 h 30 vuelve a cero/.test(h),'y explica que el contador de 4 h 30 vuelve a cero');
+ ok(/47 min/.test(h)&&/Objetivo alcanzado/.test(h)&&/45 min alcanzados a las 17:13/.test(h),'a las 17:15: 47 min de pausa · «Objetivo alcanzado» · «45 min alcanzados a las 17:13»');
+ ok(/Confirma solo esta pausa, no toda la jornada/.test(h),'y aclara que solo confirma esta pausa');
  const L=await pg.evaluate(()=>{const l=ADS360_test.live();return{day:l.day,dayLeft:l.dayLeft}});
  const two=T(await pg.innerText('#heroBox .two2'));const fh=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
  ok(two.includes(fh(L.day))&&two.includes(fh(L.dayLeft)),'conducción hoy y restante = las que calcula la app ('+fh(L.day)+' / '+fh(L.dayLeft)+')');
@@ -74,7 +74,7 @@ const raw=pg=>pg.evaluate(()=>localStorage.getItem('ads360-tacografo-v1'));
 
  console.log('4. En francés');
  ({ctx,pg}=await abrir(b,[J1,J2()],{lang:'fr'}));await pg.waitForTimeout(300);h=T(await pg.innerText('#heroBox'));
- ok(/Pause de 45 min en cours/.test(h)&&/Minimum de 45 min atteint/.test(h)&&/Objectif atteint à 17:13/.test(h)&&/Activité Arrivée Terminer/.test(h),'Inicio en francés');
+ ok(/Objectif atteint/.test(h)&&/45 min atteints à 17:13/.test(h)&&/Activité Arrivée Terminer/.test(h),'Inicio en francés');
  await pg.click('#liveBox [data-route]');await pg.waitForTimeout(400);const rf=T(await pg.innerText('#sR'));
  ok(/Itinéraire complet/.test(rf)&&/3 trajets · 2 jours/.test(rf)&&/Jour 1/.test(rf)&&/Arrivée en attente/.test(rf)&&/Ouvrir la journée/.test(rf),'Ruta completa en francés');
  ok(!/Ruta completa|trayectos|Llegada|Abrir jornada|Conducción de la jornada|Día /.test(rf),'sin restos en español');

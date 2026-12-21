@@ -1,18 +1,16 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.5",
+  "version": "2027.3.6",
   "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
-      "Inicio: durante una pausa se distingue el tiempo que llevas de pausa de la hora en que alcanzas el mínimo (por ejemplo, 45 min). Debajo, tres botones a mano: «Actividad», «Llegada» y «Finalizar».",
-      "Cierre de jornada más claro: primero el km final, con el sugerido de la última llegada para aceptarlo o corregirlo; después, lo que falta en tarjetas, con «Sigo mañana» para dejar el trayecto abierto.",
-      "Nueva vista «Ruta completa»: une los trayectos de una misma ruta aunque dure varios días, por día, con las llegadas pendientes. Desde cada etapa se abre su jornada. Los km se cuentan una vez y la conducción es la de cada jornada."
+      "Inicio: el aro de la pausa cambia de color según el estado, siempre con texto e icono. Azul: pausa en curso (faltan más de 5 min). Ámbar: casi lista (5 min o menos). Verde: objetivo de esta pausa alcanzado, con la hora en que se alcanzó; el contador sigue con el tiempo real. Gris: no se puede calcular, con el dato que falta.",
+      "El objetivo es el que ya calculaba la app (45 min, o 30 min en la segunda parte de una pausa fraccionada). Las reglas de pausas y los registros no cambian. El verde confirma solo esa pausa, no toda la jornada."
     ],
     "fr": [
-      "Accueil : pendant une pause, le temps de pause écoulé est distingué de l’heure à laquelle vous atteignez le minimum (par exemple 45 min). Juste en dessous, trois boutons à portée de main : « Activité », « Arrivée » et « Terminer ».",
-      "Fin de journée plus claire : d’abord le km final, avec celui de la dernière arrivée à accepter ou corriger ; ensuite ce qui manque, en cartes, avec « Je continue demain » pour laisser le trajet ouvert.",
-      "Nouvelle vue « Itinéraire complet » : elle réunit les trajets d’un même itinéraire même sur plusieurs jours, par jour, avec les arrivées en attente. Chaque étape ouvre sa journée. Les km sont comptés une fois et la conduite est celle de chaque journée."
+      "Accueil : l’anneau de la pause change de couleur selon l’état, toujours avec un texte et une icône. Bleu : pause en cours (plus de 5 min restantes). Ambre : presque terminée (5 min ou moins). Vert : objectif de cette pause atteint, avec l’heure ; le compteur continue avec le temps réel. Gris : calcul impossible, avec la donnée manquante.",
+      "L’objectif est celui que l’app calculait déjà (45 min, ou 30 min pour la seconde partie d’une pause fractionnée). Les règles de pause et les enregistrements ne changent pas. Le vert confirme seulement cette pause, pas toute la journée."
     ]
   }
 }

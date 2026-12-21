@@ -22,6 +22,12 @@ var FR={
 'Pendientes':'En attente',
 'La duración de un trayecto es el tiempo entre salida y llegada, con paradas: no es tiempo de conducción y no cambia los contadores de conducción ni de pausas. Los km de los trayectos son un desglose: no se suman a los km de la jornada.':'La durée d’un trajet est le temps entre le départ et l’arrivée, arrêts compris : ce n’est pas du temps de conduite et cela ne modifie pas les compteurs de conduite ni de pause. Les km des trajets sont un détail : ils ne s’ajoutent pas aux km de la journée.',
 'Anotar llegada':'Noter l’arrivée',
+/* --- 2027.3.6 · Anneau de la pause --- */
+'Casi lista':'Presque terminée',
+'Objetivo alcanzado':'Objectif atteint',
+'Objetivo sin calcular':'Objectif non calculé',
+'Confirma solo esta pausa, no toda la jornada.':'Confirme seulement cette pause, pas toute la journée.',
+'· segunda parte de la pausa fraccionada':'· seconde partie de la pause fractionnée',
 /* --- 2027.3.5 · Pause, boutons rapides, fin de journée et itinéraire complet --- */
 'Descanso en curso':'Repos en cours',
 'Faltan':'Encore',
@@ -395,6 +401,13 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^Hay (.+) sin clasificar \((.+?)–(\d\d:\d\d)\) desde la última pausa válida\.$/,function(m){return'Il y a '+m[1]+' non classés ('+fecha(m[2])+'–'+m[3]+') depuis la dernière pause valable.'}],
+ [/^Hay tramos superpuestos \((.+?)–(\d\d:\d\d)\) desde la última pausa válida\.$/,function(m){return'Il y a des périodes qui se chevauchent ('+fecha(m[1])+'–'+m[2]+') depuis la dernière pause valable.'}],
+ [/^(\d+) min alcanzados$/,function(m){return m[1]+' min atteints'}],
+ [/^(\d+) min alcanzados a las (\d\d:\d\d)$/,function(m){return m[1]+' min atteints à '+m[2]}],
+ [/^Inicio de la pausa · (\d\d:\d\d)$/,function(m){return'Début de la pause · '+m[1]}],
+ [/^Objetivo: (\d+) min, a las$/,function(m){return'Objectif : '+m[1]+' min, à'}],
+ [/^Pausa de (\d+) min$/,function(m){return'Pause de '+m[1]+' min'}],
  [/^Pausa de (\d+) min en curso$/,function(m){return'Pause de '+m[1]+' min en cours'}],
  [/^desde las (\d\d:\d\d)$/,function(m){return'depuis '+m[1]}],
  [/^Mínimo de (\d+) min cumplido$/,function(m){return'Minimum de '+m[1]+' min atteint'}],

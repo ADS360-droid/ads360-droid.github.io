@@ -6,7 +6,7 @@
    Para publicar una versión nueva: cambia VERSION aquí, VER en index.html y version.json
    (el control de calidad de GitHub comprueba que las tres coinciden). La app detecta la versión
    nueva, muestra las novedades y se actualiza con «Actualizar ahora», sin descargar ZIP ni reinstalar. */
-const VERSION = '2027.3.5';
+const VERSION = '2027.3.6';
 const CACHE = 'ads360-pro-' + VERSION;
 const ASSETS = ["./", "index.html", "ads360-config.js", "manifest.json", "i18n.js", "privacidad.html", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png"];
 

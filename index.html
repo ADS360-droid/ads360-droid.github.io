@@ -716,6 +716,18 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .rsb small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:3px}.rsb small svg{width:18px;height:18px;flex:none}
 .rst.ok .rs svg{color:var(--ok)}.rst.pend .rs{color:var(--warn);font-weight:650}.rst.pend .rs svg{color:var(--warn)}
 .rarr{margin-top:6px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
+/* ===== 2027.3.6 · Aro de la pausa por estados ===== */
+.pbx.pz{--pzc:#5cc8ff;border-left-color:var(--pzc);text-align:center}.pbx.pz-a{--pzc:#f5b532}.pbx.pz-g{--pzc:#2ee57a}.pbx.pz-n{--pzc:#8a97a8}
+.pzst{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:0!important;font-size:15px!important}.pzst svg{width:20px!important;height:20px!important;color:var(--pzc)}.pzst b{color:#fff}.pzst span{color:#b9c3d3;font-size:13px}
+.pring{position:relative;width:min(210px,50vw);aspect-ratio:1;margin:8px auto 2px}
+.pring>svg{position:absolute;inset:0;width:100%;height:100%}.pring>svg circle{fill:none;stroke-width:9}.pring>svg .trk{stroke:rgba(255,255,255,.12)}.pring>svg .prg{stroke:var(--pzc);stroke-linecap:round}.pz-g .pring>svg .prg{stroke-linecap:butt}
+.pin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 18%}
+.pin .big{font-size:clamp(30px,9vw,42px)!important;margin:0!important;line-height:1}.pin .pfa{color:#e8edf4;font-size:14px;font-weight:650;line-height:1.25}.pin .pfa b{color:#fff}
+.pin svg{position:static;width:24px;height:24px;margin-top:4px;color:var(--pzc);flex:none}
+.pz .pgoal{justify-content:center}.pz .pgoal svg{color:var(--pzc)!important}
+.pz .psm{font-size:13px!important;color:#c8d1de!important;margin-top:6px!important}
+.pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
+.pz .hxbtn{margin-top:8px}.pz-n .pring{width:min(130px,36vw)}.pz-n .pin{padding:0 6%}.pz-n .pin .big{font-size:24px!important;white-space:nowrap}.pz-n .pin .pfa{font-size:12.5px}.pz-n .pin svg{display:none}
 </style>
 </head>
 <body>
@@ -794,7 +806,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.5</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.6</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1740,6 +1752,26 @@ function actRows(t,ex){ex=ex||{};function row(k,lab,v,cls){return'<span class="a
   return h}
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('etapas')){UI.trOpen=UI.trOpen||{};UI.trOpen[d.dataset.trj]=d.open}},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-more]');if(!b)return;var m=$('iMore');if(!m)return;m.open=true;var tg=b.dataset.more==='lvl'?$('lvlList'):m;setTimeout(function(){try{tg.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){tg.scrollIntoView()}},30)});
+/* ---- 2027.3.6 · Aro de la pausa: el color indica un estado, siempre con texto e icono ----
+   Azul: faltan más de 5 min · Ámbar: faltan 5 min o menos (no es un error) · Verde: objetivo de ESTA pausa alcanzado
+   (el contador sigue con el tiempo real) · Gris: faltan datos, no se inventa ninguna hora.
+   El objetivo aplicable y si se ha cumplido salen de live() (45 min, o 30 min si es la segunda parte de una pausa fraccionada). */
+IC.sand='<path d="M6 3h12M6 21h12M7 3c0 5 5 6.5 5 9s-5 4-5 9M17 3c0 5-5 6.5-5 9s5 4 5 9"/>';
+function pauseRing(L,lv,now){var pl=lv&&lv.plan,ls=L.r.liveState,el=(now-L.since)/MIN,R=52,C=2*Math.PI*R;
+  var needH=ls.split1?30:45,head=function(ico,t){return'<p class="pzst">'+ic(ico)+'<b>'+t+'</b>'+(pl&&pl!==needH?'<span>Pausa de '+pl+' min</span>':L.type==='desc'?'<span>Descanso</span>':'')+'</p>'};
+  var ring=function(frac,inner){return'<div class="pring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="'+R+'"/>'+(frac>0?'<circle class="prg" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+(C*Math.min(1,frac)).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 60 60)"/>':'')+'</svg><div class="pin"><b class="big"><span data-upm="'+L.since+'">'+esc(fmtD(Math.floor(el)))+'</span></b>'+inner+'</div></div>'};
+  var foot='<p class="pst">Inicio de la pausa · '+hm(L.since)+'</p>';
+  if(L.pend)return{c:'pz pz-n',h:head('info','No se puede calcular')+ring(0,'<span class="pfa">Objetivo sin calcular</span>'+ic('info'))+
+    '<p class="psm"><span>'+esc(L.why)+'</span> <b>Qué falta:</b> <span>'+esc(pendFix(L.why))+'</span></p>'+foot+'<button type="button" class="hxbtn" data-goj="1">'+ic('jor')+' Revisar en Jornada</button>'};
+  var need=ls.split1?30:45,so=ls.block||0,remMs=(need-so)*MIN,goal=now+remMs,done=!!L.resetByCurrent;
+  if(done)return{c:'pz pz-g',h:head('ok','Objetivo alcanzado')+ring(1,'<span class="pfa">'+need+' min alcanzados</span>'+ic('pausa'))+
+    '<p class="pgoal ok">'+ic('ok')+' <span>'+need+' min alcanzados a las '+hm(Math.min(goal,now))+'</span></p>'+
+    '<p class="psm">Confirma solo esta pausa, no toda la jornada.</p>'+foot};
+  var amber=remMs<=5*MIN;
+  return{c:'pz '+(amber?'pz-a':'pz-b'),h:head(amber?'sand':'clock',amber?'Casi lista':'Pausa en curso')+
+    ring(so/need,'<span class="pfa">Faltan <b data-cdm="'+goal+'">'+esc(fmtD(Math.max(1,Math.ceil(remMs/MIN))))+'</b></span>'+ic(amber?'sand':'clock'))+
+    '<p class="psm">Objetivo: '+need+' min, a las <b>'+hm(goal)+'</b>'+(need===45?' · o 15 + 30 min':' · segunda parte de la pausa fraccionada')+'</p>'+
+    (pl&&now<L.since+pl*MIN&&Math.abs(L.since+pl*MIN-goal)>MIN?'<p class="psm">Tu pausa de '+pl+' min termina a las '+hm(L.since+pl*MIN)+'.</p>':'')+foot}}
 function renderInicio(){
   var L=live(),now=M.now,w=wall(Date.now());
   var gastHoy=S.fin.filter(function(f){return f.d===w.d&&f.kind==='out'}).reduce(function(s,f){return s+f.amt},0);
@@ -1752,11 +1784,12 @@ function renderInicio(){
   }else{
     var r=L.r,lv=r.J.live,plq=pendTrayQ(r.J);
     h+='<div class="hxst"><span class="chip live"><i></i>Jornada en curso</span><span class="hxsm">desde las '+hm(r.s)+' · <span data-up="'+r.s+'"></span></span></div>';
-    var pzz=(L.type==='pausa'||L.type==='desc')&&!L.pend;
+    var pzz=L.type==='pausa'||L.type==='desc';
     if(!pzz)h+='<div class="now"><span class="sw k-'+(L.type||'unc')+'">'+ic(L.type||'unc')+'</span><div><small>Ahora</small><b>'+(L.type?esc(TYPES[L.type])+(L.type==='otros'&&lv&&lv.note?' · '+esc(lv.note):''):'Sin actividad seleccionada')+'</b><span>'+(L.type?'desde las '+hm(L.since)+' · <span data-up="'+L.since+'"></span>':'Elige una actividad en «Registrar actividad»')+'</span></div></div>';
     // Próxima pausa (conducción seguida, máximo 4 h 30)
     var pb,pc;
-    if(L.pend){pc='na';pb='<small>Próxima pausa</small><b class="mid2">'+ic('info')+' No se puede calcular</b><p>'+esc(L.why)+'</p><p><b>Qué falta:</b> '+esc(pendFix(L.why))+'</p><button type="button" class="hxbtn" data-goj="1">'+ic('jor')+' Revisar en Jornada</button>'}
+    if(pzz){var pz=pauseRing(L,lv,now);pc=pz.c;pb=pz.h}
+    else if(L.pend){pc='na';pb='<small>Próxima pausa</small><b class="mid2">'+ic('info')+' No se puede calcular</b><p>'+esc(L.why)+'</p><p><b>Qué falta:</b> '+esc(pendFix(L.why))+'</p><button type="button" class="hxbtn" data-goj="1">'+ic('jor')+' Revisar en Jornada</button>'}
     else if(L.type==='pausa'||L.type==='desc'){var pl=lv&&lv.plan,pe=pl?L.since+pl*MIN:0,need=L.breakNeed||45,so=L.breakSoFar||0,goal=now+(need-so)*MIN,done=!!L.resetByCurrent;pc=done?'ok':'near';
       /* Arriba, el tiempo que llevas en pausa; abajo, cuándo se alcanza (o se alcanzó) el mínimo: son dos datos distintos */
       pb='<div class="pnow"><span class="sw k-'+L.type+'">'+ic(L.type)+'</span><div><small>'+(L.type==='desc'?'Descanso en curso':pl?'Pausa de '+pl+' min en curso':'Pausa en curso')+'</small><b class="big"><span data-upm="'+L.since+'">'+esc(fmtD((now-L.since)/MIN))+'</span></b><span class="pds">desde las '+hm(L.since)+'</span></div></div>'+
@@ -3941,7 +3974,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.5',$=function(i){return document.getElementById(i)};
+var VER='2027.3.6',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
