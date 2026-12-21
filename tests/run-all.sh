@@ -24,6 +24,7 @@ else echo "  (sin acceso a main: prueba omitida)"; fi
 echo "== Presupuesto mensual, deudas y copia de seguridad (cifras inventadas)" && node tests/e2e-deudas.js || rc=1
 echo "== Varios trayectos en una jornada (Sevilla → Madrid → Burgos → Girona, ficticio)" && node tests/e2e-varios-trayectos.js || rc=1
 echo "== Cierre de jornada sin repetir datos (ficticio)" && node tests/e2e-cierre.js || rc=1
+echo "== Pausa en curso, botones rápidos y Ruta completa (ficticio)" && node tests/e2e-ruta-pausa.js || rc=1
 echo "== Inicio y Jornada: datos mostrados = datos calculados (ficticios)" && node tests/e2e-inicio-jornada.js || rc=1
 echo "== Inicio y Jornada a 360, 390 y 412 px (sin jornada, activa, finalizada): nada tapado ni cortado" && node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas" && IDIOMA=fr ANCHA=1 node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas-fr" || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1

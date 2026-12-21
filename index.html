@@ -678,6 +678,44 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .fchk #fArr{grid-template-columns:1fr 1fr}.fchk #fPrev{grid-template-columns:repeat(3,minmax(0,1fr))}.fchk .fcb:not(#fArr):not(#fPrev){grid-template-columns:1fr}
 .ksug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}.ksug[hidden]{display:none}.ksug>span{flex:1 1 180px;overflow-wrap:anywhere}
 .fchk .ksug b{display:inline;font-size:inherit}.ksug button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}.ksug small.w{flex-basis:100%;color:var(--warn)}
+/* ===== 2027.3.5 · Pausa, botones rápidos, cierre y ruta completa ===== */
+.pnow{display:flex;align-items:center;gap:12px}.pnow .sw{width:52px;height:52px;border-radius:15px;flex:none}.pnow .sw svg{width:28px;height:28px}.pnow>div{min-width:0}
+.pbx .pgoal{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:650;color:#fff}.pbx .pgoal.ok svg{color:#2ed39a}.pbx .pgoal:not(.ok) svg{color:#f2b33d}
+.pbx .pds{display:block;color:#dfe5ee;font-size:14px;margin-top:2px}.pbx .pat{border-top:1px solid rgba(255,255,255,.14);padding-top:8px;margin-top:8px}.pbx .psm{font-size:12.5px;color:#c8d1de;margin-top:4px}
+.qx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.qx3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-weight:750;font-size:14px;line-height:1.15;text-align:center}
+.qx3 button svg{width:26px;height:26px;color:#2ed39a}.qx3 button:active{background:rgba(255,255,255,.16)}
+.fsub{margin:-2px 0 4px;font-size:15px;color:var(--mute)}
+.kmc{margin:8px 0 10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.kmc.miss{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.kmc label{margin:0;font-size:16px;font-weight:750}.kmc>small{display:block;font-size:13.5px;color:var(--mute);margin:2px 0 8px;overflow-wrap:anywhere}.kmc>small b{color:var(--ink)}
+.kmrow{display:flex;gap:8px;align-items:stretch}.kmrow input{flex:1;min-width:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kmrow button{flex:none;min-width:84px;min-height:48px;border-radius:12px;background:var(--ok);border-color:var(--ok);color:#06121f;font-weight:800}
+.kmc small.w{display:block;color:var(--warn);margin-top:8px;font-size:13px}.kmc small.w[hidden]{display:none}
+.fchk{display:grid;gap:8px;margin:0 0 10px;padding:0;background:none;border:0}
+.fpr{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card)}.fpr[hidden]{display:none}
+.fpr.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.fpr.okr{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.fpt{display:flex;align-items:flex-start;gap:10px}.fpt>svg{width:22px;height:22px;flex:none;margin-top:1px}.fpr.warn .fpt>svg{color:var(--warn)}.fpr.okr .fpt>svg{color:var(--ok)}
+.fpt>div{flex:1;min-width:0}.fpt b{display:block;font-size:15px;line-height:1.25}.fpt small{display:block;font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.fpt .fgo{flex:none;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
+.seg2,.seg3b{display:grid;gap:6px;margin-top:10px}.seg2{grid-template-columns:1fr 1fr}.seg3b{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg2 button,.seg3b button{min-height:44px;font-size:13.5px;font-weight:700;padding:4px 6px;border-radius:12px;line-height:1.2}
+.seg2 button[aria-pressed=true],.seg3b button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.fpr input{margin-top:8px}.fpr .hint{margin:6px 0 0}
+.fbt{grid-template-columns:1fr!important;display:grid;gap:8px}.fbt button{min-height:52px}
+#sF .fbt .pri{background:var(--ok);border-color:var(--ok);color:#06121f;font-size:17px;font-weight:800}
+.rtt,#sR .rtt{font-size:clamp(24px,7.5vw,30px);font-weight:800;line-height:1.2;margin:2px 0 0;overflow-wrap:anywhere}.rsub,#sR .rsub{margin:2px 0 10px;color:var(--mute);font-size:15px}
+.rsum{gap:8px;margin-bottom:10px}.rsum>div{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.rsum small{display:block;color:var(--mute);font-size:12.5px}.rsum b{display:block;font-size:22px;font-weight:800}
+.rday{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 10px;overflow:hidden}
+.rdh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rdh>div{min-width:0}.rdh b{display:block;font-size:16px}.rdh small{display:block;color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}.rdh button{flex:none;min-height:44px;padding:0 12px;border-radius:12px;font-size:13.5px;font-weight:700}
+.rst{position:relative;padding:4px 12px 10px 40px}.rst>i{position:absolute;left:16px;top:16px;width:14px;height:14px;border-radius:50%;border:3px solid var(--ok);background:var(--card)}
+.rst>i::after{content:'';position:absolute;left:3px;top:14px;width:2px;height:56px;background:var(--ok)}.rst:last-child>i::after{display:none}
+.rst.pend>i{border-color:var(--warn)}.rst+.rst{border-top:1px solid var(--line)}
+.rsb{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0 0;min-height:44px;color:var(--ink)}.rsb b{display:block;font-size:16.5px}
+.rsb small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:3px}.rsb small svg{width:18px;height:18px;flex:none}
+.rst.ok .rs svg{color:var(--ok)}.rst.pend .rs{color:var(--warn);font-weight:650}.rst.pend .rs svg{color:var(--warn)}
+.rarr{margin-top:6px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -756,7 +794,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.4</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.5</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -951,17 +989,37 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <div class="sheet" id="sF" role="dialog" aria-modal="true" aria-labelledby="tF">
   <form class="pan" id="fF" novalidate>
     <h2 id="tF">Finalizar jornada</h2>
+    <p class="fsub">Revisa antes de cerrar</p>
     <p class="hint" id="fInfo"></p>
+    <div class="kmc" id="fKmCard"><label for="eK1">Km final</label><small id="fcKmT"></small><div class="kmrow"><input id="eK1" inputmode="decimal" placeholder="Opcional"><button type="button" data-fkm="1" id="fKmUse" hidden>Usar</button></div><small class="w" id="fKmW" hidden>Has conducido después de esa llegada: compruébalo en el cuentakilómetros.</small></div>
     <div class="fchk" id="fChk"></div>
     <span class="lb">Fecha y hora de finalización</span>
     <div class="dt"><input type="date" id="eSd" aria-label="Fecha de fin"><input type="time" id="eSt" aria-label="Hora de fin"></div>
-    <label for="eK1">Km finales</label><input id="eK1" inputmode="decimal" placeholder="Opcional">
     <div class="q" id="fNightBox"><span class="lb" style="margin-top:0">¿Dónde vas a descansar esta noche?</span><div class="cats" id="fNk"></div><div id="fNplace" hidden><div class="two" style="margin-top:8px"><input id="fNtown" placeholder="Localidad" aria-label="Localidad"><input id="fNprov" placeholder="Provincia" aria-label="Provincia"></div><input id="fNspot" placeholder="Lugar de estacionamiento" aria-label="Lugar de estacionamiento" style="margin-top:8px"><label class="chk2"><input type="checkbox" id="fNconf"> Ya estoy en el lugar (confirmar ahora)</label></div><p class="hint">Si no eliges nada, no se registra ninguna pernoctación.</p></div>
     <div class="q" id="fTripBox" hidden><label class="chk2" style="margin:0"><input type="checkbox" id="fTripChk"> <span id="fTripTxt"></span></label></div>
     <div class="calc" id="eCalc" hidden></div>
     <div class="err" id="eF"></div>
-    <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Finalizar jornada</button></div>
+    <div class="btns fbt"><button type="submit" class="pri">Cerrar jornada</button><button type="button" data-close>Volver</button></div>
   </form>
+</div>
+
+<!-- Hoja actividad (botón «Actividad» de Inicio) -->
+<div class="sheet" id="sQ" role="dialog" aria-modal="true" aria-labelledby="tQ">
+  <div class="pan">
+    <h2 id="tQ">Registrar actividad</h2>
+    <p class="hint">Elige la actividad y confirma la hora.</p>
+    <div id="qList"></div>
+    <div class="btns fbt"><button type="button" data-close>Volver</button></div>
+  </div>
+</div>
+
+<!-- Hoja ruta completa -->
+<div class="sheet" id="sR" role="dialog" aria-modal="true" aria-labelledby="tR">
+  <div class="pan">
+    <h2 id="tR">Ruta completa</h2>
+    <div id="rBody"></div>
+    <div class="btns fbt"><button type="button" data-close>Volver</button></div>
+  </div>
 </div>
 
 <!-- Hoja tramo -->
@@ -1617,6 +1675,8 @@ var lastMin='';
 function tick(){var n=Date.now(),w=wall(n);$('clk').textContent=w.t;$('clkD').textContent=sd(w.d)+' · UTC+'+w.o;
   var big=$('heroClock');if(big)big.textContent=w.t;
   document.querySelectorAll('[data-cd]').forEach(function(el){var t=+el.dataset.cd,s=Math.max(0,Math.round((t-n)/1000));el.textContent=Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)});
+  document.querySelectorAll('[data-upm]').forEach(function(el){var v=fmtD(Math.floor((n-(+el.dataset.upm))/MIN));if(el.textContent!==v)el.textContent=v});
+  document.querySelectorAll('[data-cdm]').forEach(function(el){var v=fmtD(Math.max(0,Math.ceil((+el.dataset.cdm-n)/MIN)));if(el.textContent!==v)el.textContent=v});
   document.querySelectorAll('[data-up]').forEach(function(el){var t=+el.dataset.up,s=Math.max(0,Math.round((n-t)/1000));el.textContent=Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)});
   if(w.t!==lastMin){var first=!lastMin;lastMin=w.t;if(!first){if(!document.querySelector('.sheet.on')&&(UI.tab==='inicio'||UI.tab==='jornada'))render();else{buildAll()}checkAlerts()}}}
 setInterval(tick,1000);
@@ -1690,19 +1750,27 @@ function renderInicio(){
     var anyOpen=M.A.filter(function(r){return r.open&&!r.active});if(anyOpen.length)h+='<p class="hxl">'+ic('warn')+' <span>Tienes '+anyOpen.length+' jornada'+(anyOpen.length>1?'s':'')+' sin hora de finalización. Revísala'+(anyOpen.length>1?'s':'')+' en la pestaña Jornada.</span></p>';
     h+='</div>';
   }else{
-    var r=L.r,lv=r.J.live;
+    var r=L.r,lv=r.J.live,plq=pendTrayQ(r.J);
     h+='<div class="hxst"><span class="chip live"><i></i>Jornada en curso</span><span class="hxsm">desde las '+hm(r.s)+' · <span data-up="'+r.s+'"></span></span></div>';
-    h+='<div class="now"><span class="sw k-'+(L.type||'unc')+'">'+ic(L.type||'unc')+'</span><div><small>Ahora</small><b>'+(L.type?esc(TYPES[L.type])+(L.type==='otros'&&lv&&lv.note?' · '+esc(lv.note):''):'Sin actividad seleccionada')+'</b><span>'+(L.type?'desde las '+hm(L.since)+' · <span data-up="'+L.since+'"></span>':'Elige una actividad en «Registrar actividad»')+'</span></div></div>';
+    var pzz=(L.type==='pausa'||L.type==='desc')&&!L.pend;
+    if(!pzz)h+='<div class="now"><span class="sw k-'+(L.type||'unc')+'">'+ic(L.type||'unc')+'</span><div><small>Ahora</small><b>'+(L.type?esc(TYPES[L.type])+(L.type==='otros'&&lv&&lv.note?' · '+esc(lv.note):''):'Sin actividad seleccionada')+'</b><span>'+(L.type?'desde las '+hm(L.since)+' · <span data-up="'+L.since+'"></span>':'Elige una actividad en «Registrar actividad»')+'</span></div></div>';
     // Próxima pausa (conducción seguida, máximo 4 h 30)
     var pb,pc;
     if(L.pend){pc='na';pb='<small>Próxima pausa</small><b class="mid2">'+ic('info')+' No se puede calcular</b><p>'+esc(L.why)+'</p><p><b>Qué falta:</b> '+esc(pendFix(L.why))+'</p><button type="button" class="hxbtn" data-goj="1">'+ic('jor')+' Revisar en Jornada</button>'}
-    else if(L.type==='pausa'||L.type==='desc'){var pl=lv&&lv.plan,pe=pl?L.since+pl*MIN:0;pc=L.resetByCurrent?'ok':'near';
-      pb='<small>'+(pl?'Pausa de '+pl+' min · termina a las '+hm(pe):'Pausa en curso')+'</small><b class="big">'+(pl&&now<pe?'<span data-cd="'+pe+'"></span>':esc(fmtHM(L.breakSoFar)))+'</b><p>'+(L.resetByCurrent?ic('ok')+' Pausa válida: el contador de 4 h 30 vuelve a cero.':'Necesitas '+L.breakNeed+' min'+(L.breakNeed===45?' (o 15 + 30)':' seguidos')+' para que la pausa sea válida. Llevas '+esc(fmtHM(L.breakSoFar))+'.')+'</p>'}
+    else if(L.type==='pausa'||L.type==='desc'){var pl=lv&&lv.plan,pe=pl?L.since+pl*MIN:0,need=L.breakNeed||45,so=L.breakSoFar||0,goal=now+(need-so)*MIN,done=!!L.resetByCurrent;pc=done?'ok':'near';
+      /* Arriba, el tiempo que llevas en pausa; abajo, cuándo se alcanza (o se alcanzó) el mínimo: son dos datos distintos */
+      pb='<div class="pnow"><span class="sw k-'+L.type+'">'+ic(L.type)+'</span><div><small>'+(L.type==='desc'?'Descanso en curso':pl?'Pausa de '+pl+' min en curso':'Pausa en curso')+'</small><b class="big"><span data-upm="'+L.since+'">'+esc(fmtD((now-L.since)/MIN))+'</span></b><span class="pds">desde las '+hm(L.since)+'</span></div></div>'+
+        '<p class="pgoal'+(done?' ok':'')+'">'+(done?ic('ok')+' <span>Mínimo de '+need+' min cumplido</span>':ic('clock')+' <span>Faltan <b data-cdm="'+goal+'">'+esc(fmtD(Math.max(0,need-so)))+'</b> para el mínimo de '+need+' min</span>')+'</p>'+
+        '<p class="pat">'+(done?(goal<=now?'Objetivo alcanzado a las <b>'+hm(goal)+'</b>':'Pausa válida'):'Objetivo: <b>'+hm(goal)+'</b>'+(need===45?' · o 15 + 30 min':''))+'</p>'+
+        (done?'<p class="psm">El contador de 4 h 30 vuelve a cero.</p>':pl&&now<pe&&Math.abs(pe-goal)>MIN?'<p class="psm">Tu pausa de '+pl+' min termina a las '+hm(pe)+'.</p>':'')}
     else{var over=L.acc>270;pc=over?'over':270-L.acc<=15?'warn':270-L.acc<=30?'near':'ok';
       pb='<small>'+(L.type==='cond'?'Próxima pausa en':'Conducción que queda hasta la pausa')+'</small>'+(pc==='near'||pc==='warn'?'<span class="tg '+pc+'">'+ic('clock')+(pc==='warn'?' Menos de 15 min':' Menos de 30 min')+'</span>':'')+
         '<b class="big">'+(over?'0:00':L.type==='cond'?'<span data-cd="'+L.nextBreakAt+'"></span>':esc(fmtHM(L.nextBreakIn)))+'</b><div class="bar"><i class="'+(over?'over':'')+'" style="width:'+Math.min(100,L.acc/270*100)+'%"></i></div>'+
         '<p>'+(over?ic('warn')+' <b>Superadas las 4 h 30 sin pausa válida</b> ('+esc(fmtD(L.acc-270))+' de más). Para en cuanto puedas hacerlo con seguridad.':(L.type==='cond'?'Pausa a las <b>'+hmD(L.nextBreakAt,now)+'</b> · ':'Cuenta cuando vuelvas a conducir · ')+'llevas <b>'+fmtHM(L.acc)+'</b> de 4:30 sin pausa válida')+'</p>'}
     h+='<div class="pbx '+pc+'">'+pb+'</div>';
+    h+='<div class="qx3"><button type="button" data-qact="1">'+ic('cond')+'<span>Actividad</span></button>'+
+      (plq?'<button type="button" data-traypend="'+esc(plq.J.id+'|'+plq.t.id)+'">'+ic('km')+'<span>Llegada</span></button>':'<button type="button" data-addtrayh="1">'+ic('plus')+'<span>Trayecto</span></button>')+
+      '<button type="button" data-finish="1">'+ic('ok')+'<span>Finalizar</span></button></div>';
     if(L.split1&&!L.resetByCurrent)h+='<p class="hxl">'+ic('ok')+' <span>Primera parte de la pausa fraccionada (15 min) hecha. Te falta una pausa de al menos 30 min seguidos.</span></p>';
     // Conducción del día (distinta de la pausa)
     var unk=r.tot.unc||r.tot.sol;
@@ -1713,10 +1781,9 @@ function renderInicio(){
   $('heroBox').innerHTML=h;
   // Avisos (texto e icono) y botones de la jornada
   var lb=alertRows(),lm='';
-  if(L){var JL=L.r.J,TL=JL.tray||[],pl=null;for(var ti=TL.length-1;ti>=0;ti--)if(!TL[ti].lle){pl={J:JL,t:TL[ti]};break}
-    if(!pl){var pp0=pendPrev(JL);if(pp0.length)pl=pp0[pp0.length-1]}var smL=trSum(JL);
+  if(L){var JL=L.r.J,pl=pendTrayQ(JL),smL=trSum(JL),rq=pl?routeFor(pl.J,pl.t.id):(JL.tray&&JL.tray.length?routeFor(JL,JL.tray[JL.tray.length-1].id):null);
     lb='<div class="trhome">'+(pl?'<p>'+ic('km')+'<span><small>En ruta'+(pl.J!==JL?' · desde la jornada del '+esc(sd(pl.J.sd)):'')+'</small><b>'+esc((pl.t.from||'¿?')+' → '+(pl.t.to||'¿?'))+'</b> · salida '+esc(dtS(pl.t.sal))+'</span></p>':smL?'<p>'+ic('km')+'<span><small>Ruta de hoy</small><b>'+esc((smL.from||'¿?')+' → '+(smL.to||'¿?'))+'</b> · '+smL.n+' trayecto'+(smL.n>1?'s':'')+'</span></p>':'')+
-      '<div class="rowb">'+(pl?'<button type="button" class="pri" data-traypend="'+esc(pl.J.id+'|'+pl.t.id)+'">'+ic('ok')+' Anotar llegada</button>':'')+'<button type="button" data-addtrayh="1">'+ic('plus')+' '+(pl||smL?'Nuevo trayecto':'Añadir trayecto')+'</button></div></div>'+lb;
+      '<div class="rowb">'+(rq&&rq.L.length>1?'<button type="button" data-route="'+esc(rq.key)+'">'+ic('km')+' Ver ruta</button>':'')+'<button type="button" data-addtrayh="1">'+ic('plus')+' '+(pl||smL?'Nuevo trayecto':'Añadir trayecto')+'</button></div></div>'+lb;
     lb+='<div class="card qcard"><div class="ch"><h2>Registrar actividad</h2><span>Confirma la hora al cambiar</span></div>'+quickHTML(L)+'<p class="hint">Carga, descarga y repostaje se registran como «Otros trabajos» y abren su parte.</p></div>';
     lm+='<div class="card"><div class="ch"><h2>Jornada en curso</h2><span>Todos los datos</span></div><div class="hero hgw">'+liveGrid(L,L.r,now,gastHoy)+'</div></div>';
     var pState=L.pend?'na':L.acc>270?'over':270-L.acc<=15?'warn':270-L.acc<=30?'near':'ok';
@@ -1813,7 +1880,8 @@ function renderJornada(){
     '<div class="kmr'+(r.kmInc?' inc':'')+'"><small>Recorridos</small><b>'+(r.kmInc?ic('warn')+' Incoherente':r.km!=null?esc(kmF(r.km)):'Pendiente')+'</b></div></div>'+
     (r.kmInc?'<p class="hxl2 inc">'+ic('warn')+' <span>El km final es menor que el inicial: revísalo en «Editar jornada».</span></p>':(!k1&&k0?'<p class="hint" style="margin:4px 0 0">'+(r.active?'Los km recorridos se calculan al anotar el km final.':'Falta el km final: anótalo en «Editar jornada» para calcular los km recorridos.')+'</p>':''));
   var PP=pendPrev(Jd);if(PP.length)h+=PP.map(function(p){return'<div class="trpend">'+ic('clock')+'<span>Trayecto sin llegada de la jornada del '+esc(sd(p.J.sd))+': <b>'+esc((p.t.from||'¿?')+' → '+(p.t.to||'¿?'))+'</b>. Anota la llegada aquí; se guarda en su jornada.</span><button type="button" data-traypend="'+esc(p.J.id+'|'+p.t.id)+'">Anotar llegada</button></div>'}).join('');
-  h+=trayList(Jd,r)+'<div class="rowb" style="margin-top:8px"><button type="button" data-addtray="1">'+ic('plus')+' Añadir trayecto</button></div>';
+  var rJ=(Jd.tray||[]).length?routeFor(Jd,Jd.tray[Jd.tray.length-1].id):null;
+  h+=trayList(Jd,r)+'<div class="rowb" style="margin-top:8px">'+(rJ&&rJ.L.length>1?'<button type="button" data-route="'+esc(rJ.key)+'">'+ic('km')+' Ver ruta completa</button>':'')+'<button type="button" data-addtray="1">'+ic('plus')+' Añadir trayecto</button></div>';
   h+='<p class="line m">Máxima conducción seguida sin pausa válida: <b style="color:var(--ink)">'+esc(fmtD(r.max))+'</b> · Trabajo efectivo: <b style="color:var(--ink)">'+esc(fmtD(r.work))+'</b></p>';
   if(Jd.note)h+='<p class="line">'+esc(Jd.note)+'</p>';
   var q;
@@ -2274,29 +2342,66 @@ function kmSug(r,endMs){var J=r.J,pk=plateN(J.plate),b=null;
 function fcOpen(r){var J=r.J;FC={tid:null,arr:'sigo',prev:null,sug:null,r:r};
   var op=(J.tray||[]).filter(function(t){return!t.lle}),h='';
   if(op.length){var t=op[op.length-1];FC.tid=t.id;
-    h+='<div class="fci" id="fcTray"><b>Trayecto sin llegada</b><span class="fcr">'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</span><small>Salida '+esc(dtS(t.sal))+'</small>'+
-      '<div class="cats fcb" id="fArr"><button type="button" data-farr="sigo" aria-pressed="true">Sigo mañana</button><button type="button" data-farr="lle" aria-pressed="false">He llegado al cerrar</button></div>'+
+    h+='<div class="fpr warn" id="fcTray"><div class="fpt">'+ic('warn')+'<div><b>'+(op.length>1?op.length+' trayectos sin llegada':'1 trayecto sin llegada')+'</b><small>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</small><small>Salida '+esc(dtS(t.sal))+'</small></div></div>'+
+      '<div class="seg2" id="fArr"><button type="button" data-farr="sigo" aria-pressed="true">Sigo mañana</button><button type="button" data-farr="lle" aria-pressed="false">He llegado al cerrar</button></div>'+
       '<div id="fArrBox" hidden>'+(t.to?'':'<input id="fArrTo" placeholder="Destino" aria-label="Destino" maxlength="60">')+'<p class="hint">'+(t.km1==null?'La llegada se anota con la hora de cierre y los km finales, si los escribes.':'La llegada se anota con la hora de cierre.')+'</p></div>'+
       '<p class="hint" id="fArrSigo">El trayecto queda abierto: mañana podrás anotar la llegada desde la nueva jornada.</p>'+
-      (op.length>1?'<small>Hay '+op.length+' trayectos sin llegada en esta jornada; los demás no cambian.</small>':'')+'</div>'}
-  var pp=pendPrev(J);if(pp.length)h+='<div class="fci"><b>Trayectos sin llegada de jornadas anteriores</b><small>'+(pp.length>1?pp.length+' pendientes':'1 pendiente')+'. No cambian al cerrar esta jornada.</small></div>';
+      (op.length>1?'<small>Los demás trayectos sin llegada no cambian.</small>':'')+'</div>'}
+  var pp=pendPrev(J);if(pp.length)h+='<div class="fpr"><div class="fpt">'+ic('info')+'<div><b>Trayectos sin llegada de jornadas anteriores</b><small>'+(pp.length>1?pp.length+' pendientes':'1 pendiente')+'. No cambian al cerrar esta jornada.</small></div></div></div>';
   var unc=(r.uncR||[]).filter(function(p){return p.a<fcEnd()});
   if(unc.length){var m=0;unc.forEach(function(p){m+=(p.b-p.a)/MIN});
-    h+='<div class="fci"><b>Tiempo sin clasificar</b><span class="fcr">'+esc(fmtD(m))+' · '+esc(unc.map(function(p){return hm(p.a)+'–'+hm(p.b)}).join(', '))+'</span><small>No se supone descanso. Puedes cerrar y corregirlo después en Jornada.</small><div class="cats fcb"><button type="button" data-fgoj="1">Revisar en Jornada</button></div></div>'}
-  if(J.prev!=='si'&&J.prev!=='no')h+='<div class="fci"><b>Descanso antes de esta jornada sin confirmar</b>'+(r.prev&&!r.prev.open&&r.gap!=null&&r.gap>=0?'<small>Desde el fin de la jornada anterior: '+esc(fmtD(r.gap))+'</small>':'')+'<span class="fcr">¿Fue un descanso ininterrumpido?</span><div class="cats fcb" id="fPrev"><button type="button" data-fprev="si" aria-pressed="false">Sí</button><button type="button" data-fprev="no" aria-pressed="false">No</button><button type="button" data-fprev="" aria-pressed="true">Más tarde</button></div></div>';
-  $('fChk').innerHTML='<div class="fch"><b id="fcTit"></b><small>Puedes cerrar igualmente: lo que falte queda pendiente.</small></div><div class="fci" id="fcKm" hidden><b>Km final sin anotar</b><small id="fcKmT"></small><div class="ksug" id="fKmSug" hidden></div></div>'+h}
-function fcUpd(){var r=FC.r;if(!r||!$('fChk').firstChild)return;var end=fcEnd(),k1=parseKm($('eK1').value),sg=kmSug(r,end),sb=$('fKmSug');FC.sug=sg;
-  if(sg&&k1==null){sb.hidden=false;sb.innerHTML='<span><span>Última llegada de este camión:</span> <b>'+esc(sg.t.to||'¿?')+'</b> <span>'+esc(sw(sg.ms))+'</span> · <b>'+esc(odoF(sg.t.km1))+'</b></span><button type="button" data-fkm="1">Usar '+esc(odoF(sg.t.km1))+'</button>'+(sg.after?'<small class="w">Has conducido después de esa llegada: compruébalo en el cuentakilómetros.</small>':'')}
-  else{sb.hidden=true;sb.innerHTML=''}
-  $('fcKm').hidden=k1!=null;$('fcKmT').textContent=sg?'Confirma la última llegada si coincide con el cuentakilómetros, o escribe el km en «Km finales».':'Escríbelo en «Km finales» si lo tienes; si no, quedará pendiente.';
-  var n=$('fChk').querySelectorAll('.fci:not([hidden])').length;$('fcTit').textContent=n?'Antes de cerrar, revisa:':'Todo anotado. Puedes cerrar la jornada.';
-  $('fChk').classList.toggle('okc',!n);$('fChk').querySelector('.fch small').hidden=!n}
+    h+='<div class="fpr"><div class="fpt">'+ic('clock')+'<div><b>'+esc(fmtD(m))+' sin clasificar</b><small>'+esc(unc.map(function(p){return hm(p.a)+'–'+hm(p.b)}).join(', '))+'</small><small>No se supone descanso.</small></div><button type="button" class="fgo" data-fgoj="1">Revisar</button></div></div>'}
+  if(J.prev!=='si'&&J.prev!=='no')h+='<div class="fpr"><div class="fpt">'+ic('desc')+'<div><b>Descanso previo sin confirmar</b>'+(r.prev&&!r.prev.open&&r.gap!=null&&r.gap>=0?'<small>Desde el fin de la jornada anterior: '+esc(fmtD(r.gap))+'</small>':'')+'<small>¿Fue un descanso ininterrumpido?</small></div></div><div class="seg3b" id="fPrev"><button type="button" data-fprev="si" aria-pressed="false">Sí</button><button type="button" data-fprev="no" aria-pressed="false">No</button><button type="button" data-fprev="" aria-pressed="true">Más tarde</button></div></div>';
+  h+='<div class="fpr okr" id="fcOk" hidden><div class="fpt">'+ic('ok')+'<div><b>Todo anotado. Puedes cerrar la jornada.</b></div></div></div>';
+  $('fChk').innerHTML=h}
+function fcUpd(){var r=FC.r;if(!r||!$('fChk').firstChild)return;var end=fcEnd(),k1=parseKm($('eK1').value),sg=kmSug(r,end);FC.sug=sg;var miss=k1==null;
+  $('fKmCard').classList.toggle('miss',miss);
+  $('fcKmT').innerHTML=sg?'<span>Sugerido de la última llegada:</span> <b>'+esc(sg.t.to||'¿?')+'</b> · <span>'+esc(sw(sg.ms))+'</span>':(miss?'<span>Sin anotar. Escríbelo si lo tienes; si no, quedará pendiente.</span>':'');
+  $('eK1').placeholder=sg?'Sugerido: '+odoF(sg.t.km1):'Opcional';
+  $('fKmUse').hidden=!(sg&&miss);$('fKmUse').textContent='Usar';
+  $('fKmW').hidden=!(sg&&sg.after&&(miss||Math.abs(k1-sg.t.km1)<0.05));
+  var n=$('fChk').querySelectorAll('.fpr:not(.okr)').length+(miss?1:0);$('fcOk').hidden=!!n}
 function fcSet(box,attr,v){document.querySelectorAll('#'+box+' button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset[attr]===v)})}
 $('sF').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.farr){FC.arr=d.farr;fcSet('fArr','farr',d.farr);$('fArrBox').hidden=d.farr!=='lle';$('fArrSigo').hidden=d.farr==='lle';if(d.farr==='lle'&&$('fArrTo'))$('fArrTo').focus();return}
+  if(d.farr){FC.arr=d.farr;fcSet('fArr','farr',d.farr);$('fcTray').classList.toggle('warn',d.farr!=='lle');$('fArrBox').hidden=d.farr!=='lle';$('fArrSigo').hidden=d.farr==='lle';if(d.farr==='lle'&&$('fArrTo'))$('fArrTo').focus();return}
   if(d.fprev!=null){FC.prev=d.fprev||null;fcSet('fPrev','fprev',d.fprev);return}
   if(d.fkm&&FC.sug){$('eK1').value=odoF(FC.sug.t.km1);calcF();return}
   if(d.fgoj&&FC.r){var J=FC.r.J;closeS('sF');selJ=J.id;setDay(J.sd);go('jornada');return}});
+/* ---- 2027.3.5 · Botón «Actividad» de Inicio: las mismas actividades de «Registrar actividad» ---- */
+document.addEventListener('click',function(e){var b=e.target.closest('[data-qact]');if(!b)return;$('qList').innerHTML=quickHTML(live());openS('sQ')});
+$('sQ').addEventListener('click',function(e){if(e.target.closest('[data-q],[data-finish]'))closeS('sQ')});
+/* Trayecto sin llegada más reciente: el de esta jornada o, si no hay, el de una jornada anterior */
+function pendTrayQ(J){var T=J.tray||[];for(var i=T.length-1;i>=0;i--)if(!T[i].lle)return{J:J,t:T[i]};var pp=pendPrev(J);return pp.length?pp[pp.length-1]:null}
+
+/* ---- 2027.3.5 · Ruta completa ----
+   Una ruta une los trayectos del mismo camión en los que cada salida es la llegada anterior (mismo lugar)
+   y sale en menos de 30 h. Cada etapa sigue guardada en su jornada: no se copian datos, los km de cada trayecto
+   se cuentan una vez y la conducción se muestra por jornada, sin sumarla con la duración de los trayectos. */
+function plc(x){return norm(x).replace(/\s+/g,' ').trim()}
+function routeFor(J,tid){var pk=plateN(J.plate),A=[];
+  S.jor.forEach(function(x){if(plateN(x.plate)!==pk)return;(x.tray||[]).forEach(function(t){var a=t.sal?toUTC(t.sal.slice(0,10),t.sal.slice(11,16)):null;if(a)A.push({J:x,t:t,ms:a.ms})})});
+  A.sort(function(a,b){return a.ms-b.ms});
+  var nx={},pv={};A.forEach(function(a,i){if(!a.t.to)return;var e=lleMs(a.t)||a.ms;
+    for(var j=i+1;j<A.length;j++){var b=A[j];if(pv[j]!=null)continue;if(plc(b.t.from)===plc(a.t.to)&&b.ms-e<=30*H){nx[i]=j;pv[j]=i;break}}});
+  var k=-1;A.forEach(function(a,i){if(a.J===J&&a.t.id===tid)k=i});if(k<0)return null;
+  while(pv[k]!=null)k=pv[k];var L=[];while(k!=null){L.push(A[k]);k=nx[k]}
+  return{L:L,key:L[0].J.id+'|'+L[0].t.id}}
+function routeHTML(R){var L=R.L,f=L[0].t,l=L[L.length-1].t,km=0,kmp=0,pend=0,days=[],byJ={};
+  L.forEach(function(x){var k=trKm(x.t);if(k.st==='ok')km+=k.km;else kmp++;if(!x.t.lle)pend++;if(!byJ[x.J.id]){byJ[x.J.id]={J:x.J,L:[]};days.push(byJ[x.J.id])}byJ[x.J.id].L.push(x)});
+  var nd={};days.forEach(function(d){nd[d.J.sd]=1});var ndn=Object.keys(nd).length;
+  var h='<p class="rtt">'+esc((f.from||'¿?')+' → '+(l.to||'¿?'))+'</p><p class="rsub">'+L.length+' trayecto'+(L.length>1?'s':'')+' · '+ndn+' día'+(ndn>1?'s':'')+'</p>';
+  h+='<div class="two rsum"><div><small>Km de los trayectos</small><b>'+esc(kmF(Math.round(km*10)/10))+'</b>'+(kmp?'<small>+ '+kmp+' con km pendientes</small>':'')+'</div><div><small>Llegadas pendientes</small><b>'+pend+'</b>'+(pend?'<small>'+esc(L.filter(function(x){return!x.t.lle}).map(function(x){return x.t.to||'¿?'}).join(', '))+'</small>':'<small>Todas anotadas</small>')+'</div></div>';
+  var dn=0,lastD='';days.forEach(function(d){if(d.J.sd!==lastD){dn++;lastD=d.J.sd}var ra=M.A.filter(function(r){return r.J===d.J})[0];
+    h+='<section class="rday"><div class="rdh"><div><b>Día '+dn+'</b><small><span>'+esc(fmtDayS(d.J.sd))+'</span>'+(ra?' · <span>Conducción de la jornada:</span> <span>'+esc(fmtD(ra.tot.cond))+'</span>':'')+'</small></div><button type="button" data-openj="'+esc(d.J.id)+'">Abrir jornada</button></div>';
+    d.L.forEach(function(x){var t=x.t,ok=!!t.lle,kt=trKmTxt(t);
+      h+='<div class="rst '+(ok?'ok':'pend')+'"><i></i><button type="button" class="rsb" data-openj="'+esc(d.J.id)+'"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small class="rs">'+(ok?ic('ok')+' <span>Llegada anotada</span> · <span>'+esc(dtS(t.lle))+'</span>':ic('warn')+' <span>Llegada pendiente</span> · <span>salida '+esc(dtS(t.sal))+'</span>')+'</small>'+(kt?'<small>'+esc(kt)+'</small>':'')+'</button>'+
+        (ok?'':'<button type="button" class="rarr" data-traypend="'+esc(d.J.id+'|'+t.id)+'">Anotar llegada</button>')+'</div>'});
+    h+='</section>'});
+  h+='<p class="hint">Cada etapa está guardada en su jornada. Los km de los trayectos se cuentan una sola vez y la conducción es la de cada jornada: no se suma con la duración de los trayectos.</p>';
+  return h}
+function openRoute(key){var p=String(key).split('|'),J=findJ(p[0]);if(!J)return;var R=routeFor(J,p.slice(1).join('|'));if(!R)return;$('rBody').innerHTML=routeHTML(R);openS('sR')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-route]');if(b){openRoute(b.dataset.route)}});
+$('sR').addEventListener('click',function(e){if(e.target.closest('[data-openj],[data-traypend]'))closeS('sR')});
 /* Comprueba la llegada elegida antes de guardar nada */
 function fcArr(J,endMs){var o={t:null,open:false,to:''};if(!FC.tid)return o;var t=(J.tray||[]).filter(function(x){return x.id===FC.tid})[0];if(!t||t.lle)return o;
   if(FC.arr!=='lle'){o.open=true;return o}
@@ -3836,7 +3941,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.4',$=function(i){return document.getElementById(i)};
+var VER='2027.3.5',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

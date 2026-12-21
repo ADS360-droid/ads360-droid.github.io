@@ -42,7 +42,7 @@ const T=s=>s.replace(/\s+/g,' ');
  ok(/Kilómetros 100\.000 → en curso Recorridos Pendiente/.test(jv),'los km de la jornada no cambian ni suman los de los trayectos');
  ok(await tacho()===t0,'contadores de conducción y pausa idénticos tras añadir 3 trayectos');
  await pg.evaluate(()=>ADS360_core.go('inicio'));await pg.waitForTimeout(150);let ini=T(await pg.innerText('#liveBox .trhome'));
- ok(/En ruta Burgos → Girona · salida 14 dic 16:30/.test(ini)&&await pg.isVisible('#liveBox [data-traypend]'),'Inicio: «En ruta Burgos → Girona» con «Anotar llegada»');
+ ok(/En ruta Burgos → Girona · salida 14 dic 16:30/.test(ini)&&await pg.isVisible('#heroBox [data-traypend]'),'Inicio: «En ruta Burgos → Girona» y el botón «Llegada» bajo la pausa');
  console.log('4. Fin de la jornada con la ruta sin terminar');
  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));const j=R.jor.find(x=>x.id==='j1');j.active=false;delete j.live;j.seg.push({id:'s8',type:'cond',sd:'2026-12-14',st:'16:30',ed:'2026-12-14',et:'19:00'});j.ed='2026-12-14';j.et='19:00';j.km1=101290;c.setReal(R)});
  ok(await pg.evaluate(()=>!ADS360_core.activeJ()),'la jornada se cierra aunque el trayecto 3 no tenga llegada (no queda abierta por obligación)');

@@ -23,29 +23,30 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('ads360-tacografo-v
 const jA=d=>d.jor.find(x=>x.id==='jA');
 async function fin(pg){await pg.click('#v-inicio [data-finish]');await pg.waitForTimeout(250)}
 const chk=async pg=>T(await pg.innerText('#fChk'));
+const kmc=async pg=>T(await pg.innerText('#fKmCard'))+' '+(await pg.getAttribute('#eK1','placeholder'));
 const enviar=async pg=>{await pg.click('#fF button[type=submit]');await pg.waitForTimeout(400)};
 (async()=>{const b=await chromium.launch();let ctx,pg,d,t;
 
  console.log('1. Antes de cerrar: qué falta y km sugerido del mismo camión');
  ({ctx,pg}=await abrir(b,[OTRO,base()]));await fin(pg);let c=await chk(pg);
- ok(/Antes de cerrar, revisa:/.test(c),'el cierre muestra «Antes de cerrar, revisa:»');
- ok(/Km final sin anotar/.test(c),'avisa del km final sin anotar');
- ok(/Tiempo sin clasificar 55 min · 11:05–12:00/.test(c),'avisa de los 55 min sin clasificar (11:05–12:00)');
- ok(/Descanso antes de esta jornada sin confirmar/.test(c),'avisa del descanso previo sin confirmar');
- ok(!/Trayecto sin llegada/.test(c),'sin trayecto abierto no se habla de llegadas');
+ ok(/Revisa antes de cerrar/.test(await pg.innerText('#sF .fsub')),'el cierre dice «Revisa antes de cerrar»');
+ ok(await pg.$eval('#fKmCard',e=>e.classList.contains('miss')),'la tarjeta del km final marca que falta (km sin anotar)');
+ ok(/55 min sin clasificar 11:05–12:00/.test(c),'avisa de los 55 min sin clasificar (11:05–12:00)');
+ ok(/Descanso previo sin confirmar/.test(c),'avisa del descanso previo sin confirmar');
+ ok(!/sin llegada/.test(c),'sin trayecto abierto no se habla de llegadas');
  ok(await pg.inputValue('#eK1')==='','el km final NO se rellena solo');
- let sg=T(await pg.innerText('#fKmSug'));
- ok(/Burgos/.test(sg)&&/401\.?400/.test(sg),'sugiere 401.400, la llegada a Burgos del mismo camión');
+ let sg=await kmc(pg);
+ ok(/Burgos/.test(sg)&&/Sugerido: 401\.?400/.test(sg),'sugiere 401.400, la llegada a Burgos del mismo camión');
  ok(!/999/.test(sg),'no sugiere el km del otro camión (999.999)');
- ok(!(await pg.$('#fKmSug small.w')),'sin conducción posterior a la llegada, no hay aviso');
- ok(await pg.evaluate(()=>{const b=document.querySelector('[data-fkm]');const r=b.getBoundingClientRect();return r.height>=44&&r.bottom<=innerHeight}),'«Usar 401.400» se ve sin bajar la pantalla (360×740) y mide 44 px o más');
+ ok(await pg.isHidden('#fKmW'),'sin conducción posterior a la llegada, no hay aviso');
+ ok(await pg.evaluate(()=>{const b=document.querySelector('[data-fkm]');const r=b.getBoundingClientRect();return r.height>=44&&r.bottom<=innerHeight}),'«Usar» se ve sin bajar la pantalla (360×740) y mide 44 px o más');
  await pg.click('#fPrev [data-fprev="si"]');await pg.click('#sF [data-close]');await pg.waitForTimeout(250);
  d=await st(pg);ok(jA(d).active&&jA(d).prev==null,'«Cancelar» no cambia nada (ni el descanso elegido)');
  await fin(pg);await pg.click('[data-fkm]');await pg.waitForTimeout(150);
  ok(/401\.?400/.test(await pg.inputValue('#eK1')),'«Usar» pone 401.400 en el km final');
- ok(await pg.isHidden('#fcKm')&&await pg.isHidden('#fKmSug'),'con el km confirmado desaparece el aviso y la sugerencia');
+ ok(await pg.isHidden('#fKmUse')&&!(await pg.$eval('#fKmCard',e=>e.classList.contains('miss'))),'con el km confirmado desaparece «Usar» y el aviso de km');
  await pg.fill('#eK1','401.405');await pg.waitForTimeout(100);ok(await pg.inputValue('#eK1')==='401.405','se puede corregir: el número escrito se respeta');
- await pg.fill('#eK1','');await pg.waitForTimeout(100);ok(await pg.isVisible('#fKmSug'),'si se borra, la sugerencia vuelve a aparecer');
+ await pg.fill('#eK1','');await pg.waitForTimeout(100);ok(await pg.isVisible('#fKmUse'),'si se borra, «Usar» vuelve a aparecer');
  await pg.click('[data-fkm]');await pg.click('#fPrev [data-fprev="si"]');await enviar(pg);
  d=await st(pg);t=jA(d);
  ok(!t.active&&t.km1===401400,'cierra con km final 401.400');ok(t.prev==='si','guarda el descanso confirmado en el cierre');
@@ -58,9 +59,9 @@ const enviar=async pg=>{await pg.click('#fF button[type=submit]');await pg.waitF
  console.log('2. Trayecto abierto · «Sigo mañana» (por defecto)');
  const t3={id:'t3',from:'Burgos',to:'',sal:'2026-12-21T14:25',km0:401400};
  ({ctx,pg}=await abrir(b,[OTRO,base({t3:{...t3},prev:'si',full:true})]));await fin(pg);c=await chk(pg);
- ok(/Trayecto sin llegada Burgos → ¿\?/.test(c),'muestra el trayecto sin llegada Burgos → ¿?');
+ ok(/1 trayecto sin llegada Burgos → ¿\?/.test(c),'muestra «1 trayecto sin llegada · Burgos → ¿?»');
  ok(await pg.getAttribute('#fArr [data-farr="sigo"]','aria-pressed')==='true','«Sigo mañana» viene marcado');
- ok(!!(await pg.$('#fKmSug small.w')),'avisa: has conducido después de la última llegada');
+ ok(await pg.isVisible('#fKmW'),'avisa: has conducido después de la última llegada');
  await pg.fill('#eK1','401.450');await enviar(pg);d=await st(pg);t=jA(d);
  ok(!t.active&&t.km1===401450,'la jornada se cierra con 401.450');
  const y3=t.tray.find(x=>x.id==='t3');ok(!y3.lle&&y3.km1==null&&y3.to==='','el trayecto sigue abierto: sin llegada inventada, sin km de llegada, sin destino');
@@ -88,15 +89,16 @@ const enviar=async pg=>{await pg.click('#fF button[type=submit]');await pg.waitF
 
  console.log('5. Todo anotado');
  ({ctx,pg}=await abrir(b,[base({prev:'si',full:true,km1:401400})]));await fin(pg);
- ok(/Todo anotado\. Puedes cerrar la jornada\./.test(await chk(pg))&&await pg.$eval('#fChk',e=>e.classList.contains('okc')),'dice «Todo anotado» en verde');
+ ok(/Todo anotado\. Puedes cerrar la jornada\./.test(await chk(pg))&&await pg.isVisible('#fcOk'),'dice «Todo anotado» en verde');
  const sz=await pg.evaluate(()=>{const p=document.querySelector('#sF .pan');return{sw:p.scrollWidth,cw:p.clientWidth}});ok(sz.sw<=sz.cw+1,'nada se sale por la derecha a 360 px');
  await ctx.close();
 
  console.log('6. En francés');
- ({ctx,pg}=await abrir(b,[OTRO,base({t3:{...t3}})],'fr'));await fin(pg);await pg.waitForTimeout(300);c=await chk(pg);sg=T(await pg.innerText('#fKmSug'));
- ok(/Avant de terminer, vérifiez/.test(c)&&/Km final non noté/.test(c)&&/Trajet sans arrivée/.test(c)&&/Je continue demain/.test(c)&&/Repos avant cette journée non confirmé/.test(c)&&/Temps non classé/.test(c),'el resumen sale en francés');
- ok(/Dernière arrivée de ce camion/.test(sg)&&/Utiliser 401\.?400/.test(sg)&&/Vous avez conduit après cette arrivée/.test(sg),'la sugerencia de km sale en francés');
- ok(!/Antes de cerrar|Sigo mañana|Km final sin anotar|Última llegada/.test(c+sg),'sin restos en español');
+ ({ctx,pg}=await abrir(b,[OTRO,base({t3:{...t3}})],'fr'));await fin(pg);await pg.waitForTimeout(300);c=await chk(pg);sg=await kmc(pg);
+ ok(/Vérifiez avant de terminer/.test(await pg.innerText('#sF .fsub'))&&/1 trajet sans arrivée/.test(c)&&/Je continue demain/.test(c)&&/Repos précédent non confirmé/.test(c)&&/55 min non classés/.test(c),'el resumen sale en francés');
+ ok(/Proposé d’après la dernière arrivée/.test(sg)&&/Utiliser/.test(sg)&&/Proposé : 401\.?400/.test(sg)&&/Vous avez conduit après cette arrivée/.test(sg),'la sugerencia de km sale en francés');
+ ok(/Terminer la journée/.test(await pg.innerText('#sF .fbt'))&&/Retour/.test(await pg.innerText('#sF .fbt')),'botones «Terminer la journée» y «Retour»');
+ ok(!/Revisa antes|Sigo mañana|sin llegada|Sugerido|Cerrar jornada|sin clasificar/.test(c+sg),'sin restos en español');
  const ov=await pg.evaluate(()=>{const p=document.querySelector('#sF .pan');return p.scrollWidth-p.clientWidth});ok(ov<=1,'nada se sale por la derecha a 360 px (francés)');
  await pg.screenshot({path:(process.env.TMPDIR||'/tmp')+'/ads360-cierre-fr.png'});
  await pg.click('#fChk [data-fgoj]');await pg.waitForTimeout(300);d=await st(pg);
