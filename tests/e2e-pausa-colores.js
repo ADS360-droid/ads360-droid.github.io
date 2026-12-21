@@ -15,6 +15,8 @@ async function abrir(b,w,t,j){const ctx=await b.newContext({viewport:{width:w,he
     if(!localStorage.getItem('ads360-tacografo-v1'))localStorage.setItem('ads360-tacografo-v1',JSON.stringify({jor:j,free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}))},[j,FR]);
   /* El reloj se detiene en el segundo exacto: si siguiera corriendo mientras carga la página, 10:39:59 pasaría a 10:40 */
   const at=new Date('2026-12-21T'+t+'+01:00');await ctx.clock.install({time:new Date(at.getTime()-60000)});const pg=await ctx.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));
+  /* ANCHA=1: letras un 6 % más anchas, como con las fuentes de otros sistemas (margen para el móvil real) */
+  if(process.env.ANCHA)await pg.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='body *{letter-spacing:.06em!important}';document.head.appendChild(st)})});
   await pg.clock.pauseAt(at);await pg.goto(APP);await pg.waitForTimeout(800);
   const real=await pg.evaluate(()=>new Date().toISOString());if(real!==at.toISOString())console.log('  (reloj en '+real+')');return{ctx,pg}}
 const estado=pg=>pg.evaluate(()=>{const b=document.querySelector('#heroBox .pbx');const prg=b&&b.querySelector('.pring .prg');const L=ADS360_test.live();
@@ -45,7 +47,7 @@ const CASOS=FR?[
    ok(!/error|incumpl/i.test(tx),'no lo presenta como error');
    const q=await pg.$$eval('#heroBox .qx3 button',x=>x.map(y=>{const r=y.getBoundingClientRect();return{t:y.innerText.trim(),top:r.top,b:r.bottom,h:r.height}}));
    ok(q.length===3&&q.every(x=>Math.abs(x.top-q[0].top)<1&&x.h>=44)&&q.map(x=>x.t).join('·')===(FR?'Activité·Arrivée·Terminer':'Actividad·Llegada·Finalizar'),'los tres botones en una fila: '+q.map(x=>x.t).join(' · '));
-   const nav=await pg.evaluate(()=>{const n=document.querySelector('#tabs,nav');return n?n.getBoundingClientRect().top:innerHeight});ok(q.every(x=>x.b<=nav),'se ven sin bajar la pantalla ('+w+'×'+(w===360?740:844)+')');
+   const nav=await pg.evaluate(()=>{const n=document.querySelector('#tabs,nav');return n?n.getBoundingClientRect().top:innerHeight});ok(q.every(x=>x.b<=nav),'se ven sin bajar la pantalla ('+w+'×'+(w===360?740:844)+', sobran '+Math.round(nav-Math.max(...q.map(x=>x.b)))+' px)');
    const ov=await pg.evaluate(()=>document.documentElement.scrollWidth-innerWidth);ok(ov<=0,'nada se sale por la derecha');
    if(OUT){await pg.addStyleTag({content:'#splash{display:none!important}'});await pg.waitForTimeout(100)}if(OUT)await pg.screenshot({path:OUT+'/'+w+'-'+t.replace(/:/g,'')+(FR?'-fr':'')+'.png'});
    ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
@@ -56,9 +58,9 @@ const CASOS=FR?[
    ok((FR?/Calcul impossible/:/No se puede calcular/).test(tx)&&!!(await pg.$('#heroBox .pzst svg')),'texto e icono: «No se puede calcular»');
    ok((FR?/Ce qui manque/:/Qué falta:/).test(tx),'explica qué dato falta');
    if(FR)ok(/Il y a 30 min non classés/.test(tx)&&!/sin clasificar|desde la última/.test(tx),'la explicación también sale en francés');
-   ok(!/alcanzados a las|Faltan|atteints à|Encore/.test(tx),'no inventa ninguna hora ni cuenta atrás');
+   ok(!/alcanzados a las|Faltan|atteints à|Encore|Objetivo:|Objectif :/.test(tx),'no inventa ninguna hora ni cuenta atrás');
    ok(tx.includes('30 min'),'sigue mostrando el tiempo real de pausa (30 min)');
-   {const q=await pg.$$eval('#heroBox .qx3 button',x=>x.map(y=>y.getBoundingClientRect().bottom));const nav=await pg.evaluate(()=>{const n=document.querySelector('#tabs,nav');return n?n.getBoundingClientRect().top:innerHeight});ok(q.length===3&&q.every(v=>v<=nav),'los tres botones se ven sin bajar la pantalla también en gris')}
+   {const q=await pg.$$eval('#heroBox .qx3 button',x=>x.map(y=>y.getBoundingClientRect().bottom));const nav=await pg.evaluate(()=>{const n=document.querySelector('#tabs,nav');return n?n.getBoundingClientRect().top:innerHeight});ok(q.length===3&&q.every(v=>v<=nav),'los tres botones se ven sin bajar la pantalla también en gris (sobran '+Math.round(nav-Math.max(...q))+' px)')}
    if(OUT){await pg.addStyleTag({content:'#splash{display:none!important}'});await pg.waitForTimeout(100)}if(OUT)await pg.screenshot({path:OUT+'/'+w+'-sin-datos'+(FR?'-fr':'')+'.png'});
    ok(!pg.errs.length,'sin errores JS');await ctx.close()}}
 
