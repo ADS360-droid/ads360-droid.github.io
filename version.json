@@ -1,20 +1,18 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.3",
+  "version": "2027.3.4",
   "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
-      "Varios trayectos en una jornada, más a mano: «Añadir trayecto» y «Anotar llegada» desde Inicio, y resumen «Sevilla → Girona · 3 trayectos» con las etapas desplegables.",
-      "El origen se sugiere con la última llegada, también si la ruta sigue al día siguiente, y se puede cambiar.",
-      "Si cierras la jornada con un trayecto sin llegada, se conserva y puedes anotar la llegada desde la jornada siguiente.",
-      "Se distingue la duración de los trayectos (con paradas) de la conducción registrada. Los km de los trayectos no se suman a los de la jornada y los contadores de conducción y pausas no cambian."
+      "Cierre de jornada sin repetir datos: antes de cerrar se muestra qué falta (km final, trayecto sin llegada, minutos sin clasificar y descanso sin confirmar). Puedes cerrar igualmente.",
+      "Se sugiere el cuentakilómetros de la última llegada del mismo camión: tocas «Usar» para confirmarlo o escribes otro. Nunca se rellena solo.",
+      "Si sigues mañana, cierras el día y el trayecto queda abierto. La llegada solo se anota si eliges «He llegado al cerrar». No se sobrescribe ningún dato que ya exista."
     ],
     "fr": [
-      "Plusieurs trajets par journée, plus accessibles : « Ajouter un trajet » et « Noter l’arrivée » depuis l’Accueil, et résumé « Sevilla → Girona · 3 trajets » avec les étapes dépliables.",
-      "L’origine proposée est la dernière arrivée, même si l’itinéraire continue le lendemain, et elle reste modifiable.",
-      "Si vous terminez la journée avec un trajet sans arrivée, il est conservé et vous pouvez noter l’arrivée depuis la journée suivante.",
-      "La durée des trajets (arrêts compris) est distinguée de la conduite enregistrée. Les km des trajets ne s’ajoutent pas à ceux de la journée et les compteurs de conduite et de pause ne changent pas."
+      "Fin de journée sans ressaisie : avant de terminer, l’app montre ce qui manque (km final, trajet sans arrivée, minutes non classées et repos non confirmé). Vous pouvez terminer quand même.",
+      "Le compteur de la dernière arrivée du même camion est proposé : touchez « Utiliser » pour le confirmer ou saisissez-en un autre. Il n’est jamais rempli tout seul.",
+      "Si vous continuez demain, vous terminez la journée et le trajet reste ouvert. L’arrivée n’est notée que si vous choisissez « Je suis arrivé en terminant ». Aucune donnée existante n’est écrasée."
     ]
   }
 }

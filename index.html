@@ -666,6 +666,18 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .trhome p{display:flex;gap:10px;align-items:flex-start;margin:0 2px;font-size:14.5px}.trhome p svg{width:20px;height:20px;flex:none;color:var(--acc);margin-top:2px}
 .trhome small{display:block;color:var(--mute);font-size:12px;font-weight:650}
 .trhome .rowb{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.trhome .rowb button{white-space:nowrap;padding:0 8px;min-width:0}
+/* ===== 2027.3.4 · Antes de cerrar la jornada ===== */
+.fchk{margin:4px 0 6px;padding:10px 12px;border-radius:14px;background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+.fchk.okc{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.fchk .fch b{display:block;font-size:15px}.fchk .fch small{display:block;opacity:.85;margin-top:2px}
+.fchk .fci{border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);margin-top:9px;padding-top:9px}
+.fchk .fci[hidden]{display:none}
+.fchk .fci b{display:block;font-size:14.5px}.fchk .fci small,.fchk .fci .fcr{display:block;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.fchk .fci .fcr{font-weight:600}.fchk .fcb{margin-top:8px}.fchk .fci input{margin-top:8px}.fchk .fci .hint{margin:6px 0 0}
+.fchk .fcb button{min-height:44px}
+.fchk #fArr{grid-template-columns:1fr 1fr}.fchk #fPrev{grid-template-columns:repeat(3,minmax(0,1fr))}.fchk .fcb:not(#fArr):not(#fPrev){grid-template-columns:1fr}
+.ksug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}.ksug[hidden]{display:none}.ksug>span{flex:1 1 180px;overflow-wrap:anywhere}
+.fchk .ksug b{display:inline;font-size:inherit}.ksug button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:700}.ksug small.w{flex-basis:100%;color:var(--warn)}
 </style>
 </head>
 <body>
@@ -744,7 +756,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.3</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.4</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -940,6 +952,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
   <form class="pan" id="fF" novalidate>
     <h2 id="tF">Finalizar jornada</h2>
     <p class="hint" id="fInfo"></p>
+    <div class="fchk" id="fChk"></div>
     <span class="lb">Fecha y hora de finalización</span>
     <div class="dt"><input type="date" id="eSd" aria-label="Fecha de fin"><input type="time" id="eSt" aria-label="Hora de fin"></div>
     <label for="eK1">Km finales</label><input id="eK1" inputmode="decimal" placeholder="Opcional">
@@ -2224,11 +2237,11 @@ $('fA').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eA');if(!
 
 /* ---- Finalizar jornada ---- */
 function openF(){var r=activeR();if(!r)return;$('eF').textContent='';var n=wall(Date.now());$('eSd').value=n.d;$('eSt').value=n.t;$('eK1').value=r.J.km1!=null?odoF(r.J.km1):'';
-  $('fInfo').textContent='Jornada iniciada el '+sw(r.s)+(r.J.live?'. Se cerrará «'+TYPES[r.J.live.type]+'».':'.');calcF();proOpenF(r);openS('sF')}
+  $('fInfo').textContent='Jornada iniciada el '+sw(r.s)+(r.J.live?'. Se cerrará «'+TYPES[r.J.live.type]+'».':'.');proOpenF(r);fcOpen(r);calcF();openS('sF')}
 function calcF(){var r=activeR(),el=$('eCalc');if(!r){el.hidden=true;return}var e=toUTC($('eSd').value,$('eSt').value),k1=parseKm($('eK1').value),t=[];
   if(e)t.push(e.ms>r.s?'Duración total: '+fmtD((e.ms-r.s)/MIN):'El fin es anterior al inicio');
   if(k1!=null&&!Number.isNaN(k1)&&r.J.km0!=null)t.push(k1>=r.J.km0?'Km recorridos: '+kmF(Math.round((k1-r.J.km0)*10)/10):'Km final menor que el inicial');
-  el.textContent=t.join(' · ');el.hidden=!t.length}
+  el.textContent=t.join(' · ');el.hidden=!t.length;fcUpd()}
 ['eSd','eSt','eK1'].forEach(function(id){$(id).addEventListener('input',calcF)});
 $('fF').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eF');if(!r){closeS('sF');return}var J=r.J;
   var e=toUTC($('eSd').value,$('eSt').value);if(!e){E.textContent='Hora no válida o inexistente por el cambio de hora.';return}
@@ -2238,11 +2251,60 @@ $('fF').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eF');if(!
   var lastEnd=null;J.seg.forEach(function(g){var b=toUTC(g.ed,g.et);if(b&&(lastEnd==null||b.ms>lastEnd))lastEnd=b.ms});
   if(J.live){var L=toUTC(J.live.sd,J.live.st);if(L&&e.ms<=L.ms){E.textContent='Tiene que ser posterior al inicio de la actividad en curso ('+J.live.st+').';return}}
   else if(lastEnd!=null&&e.ms<lastEnd){E.textContent='Hay tramos que terminan después ('+hm(lastEnd)+').';return}
+  var fa=fcArr(J,e.ms);if(fa.err){E.textContent=fa.err;return}
   var old=snap(),w=wall(e.ms);
   if(J.live){J.seg.push({id:uid(),type:J.live.type,sd:J.live.sd,st:J.live.st,ed:w.d,et:w.t,note:J.live.note||''});J.live=null}
-  J.ed=w.d;J.et=w.t;J.active=false;if(k1!=null)J.km1=k1;proFinish(J,e.ms,k1);
+  J.ed=w.d;J.et=w.t;J.active=false;if(k1!=null)J.km1=k1;proFinish(J,e.ms,k1);fcApply(J,fa,w,k1);
   save();closeS('sF');selJ=J.id;setDay(J.sd);UI.tab='jornada';render();
-  toast('Jornada finalizada'+(k1!=null&&J.km0!=null&&k1<J.km0?'. Revisa el kilometraje.':''),function(){restore(old)})};
+  toast(k1!=null&&J.km0!=null&&k1<J.km0?'Jornada finalizada. Revisa el kilometraje.':fa.t?'Jornada finalizada con la llegada anotada.':fa.open?'Jornada finalizada. El trayecto sigue abierto.':'Jornada finalizada',function(){restore(old)})};
+
+/* ---- 2027.3.4 · Antes de cerrar: qué falta, km de la última llegada y trayecto abierto ----
+   Nada se guarda por su cuenta: la sugerencia de km solo rellena el campo si tocas «Usar»,
+   la llegada solo se anota si eliges «He llegado al cerrar» y nunca se sobrescribe un dato que ya exista. */
+var FC={tid:null,arr:'sigo',prev:null,sug:null,r:null};
+function lleMs(t){var b=t&&t.lle?toUTC(t.lle.slice(0,10),t.lle.slice(11,16)):null;return b?b.ms:null}
+function fcEnd(){var e=toUTC($('eSd').value,$('eSt').value);return e?e.ms:Date.now()}
+/* Última llegada con km del mismo camión (misma matrícula) dentro de esta jornada, hasta la hora de cierre */
+function kmSug(r,endMs){var J=r.J,pk=plateN(J.plate),b=null;
+  S.jor.forEach(function(x){if(plateN(x.plate)!==pk)return;(x.tray||[]).forEach(function(t){if(t.km1==null)return;var m=lleMs(t);if(m==null||m<r.s||m>endMs)return;if(J.km0!=null&&t.km1<J.km0)return;if(!b||m>b.ms)b={t:t,ms:m}})});
+  if(!b)return null;
+  var lastCond=null;J.seg.forEach(function(g){if(g.type!=='cond')return;var q=toUTC(g.ed,g.et);if(q&&(lastCond==null||q.ms>lastCond))lastCond=q.ms});
+  if(J.live&&J.live.type==='cond')lastCond=Math.max(lastCond||0,endMs);
+  b.after=lastCond!=null&&lastCond>b.ms+MIN;return b}
+function fcOpen(r){var J=r.J;FC={tid:null,arr:'sigo',prev:null,sug:null,r:r};
+  var op=(J.tray||[]).filter(function(t){return!t.lle}),h='';
+  if(op.length){var t=op[op.length-1];FC.tid=t.id;
+    h+='<div class="fci" id="fcTray"><b>Trayecto sin llegada</b><span class="fcr">'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</span><small>Salida '+esc(dtS(t.sal))+'</small>'+
+      '<div class="cats fcb" id="fArr"><button type="button" data-farr="sigo" aria-pressed="true">Sigo mañana</button><button type="button" data-farr="lle" aria-pressed="false">He llegado al cerrar</button></div>'+
+      '<div id="fArrBox" hidden>'+(t.to?'':'<input id="fArrTo" placeholder="Destino" aria-label="Destino" maxlength="60">')+'<p class="hint">'+(t.km1==null?'La llegada se anota con la hora de cierre y los km finales, si los escribes.':'La llegada se anota con la hora de cierre.')+'</p></div>'+
+      '<p class="hint" id="fArrSigo">El trayecto queda abierto: mañana podrás anotar la llegada desde la nueva jornada.</p>'+
+      (op.length>1?'<small>Hay '+op.length+' trayectos sin llegada en esta jornada; los demás no cambian.</small>':'')+'</div>'}
+  var pp=pendPrev(J);if(pp.length)h+='<div class="fci"><b>Trayectos sin llegada de jornadas anteriores</b><small>'+(pp.length>1?pp.length+' pendientes':'1 pendiente')+'. No cambian al cerrar esta jornada.</small></div>';
+  var unc=(r.uncR||[]).filter(function(p){return p.a<fcEnd()});
+  if(unc.length){var m=0;unc.forEach(function(p){m+=(p.b-p.a)/MIN});
+    h+='<div class="fci"><b>Tiempo sin clasificar</b><span class="fcr">'+esc(fmtD(m))+' · '+esc(unc.map(function(p){return hm(p.a)+'–'+hm(p.b)}).join(', '))+'</span><small>No se supone descanso. Puedes cerrar y corregirlo después en Jornada.</small><div class="cats fcb"><button type="button" data-fgoj="1">Revisar en Jornada</button></div></div>'}
+  if(J.prev!=='si'&&J.prev!=='no')h+='<div class="fci"><b>Descanso antes de esta jornada sin confirmar</b>'+(r.prev&&!r.prev.open&&r.gap!=null&&r.gap>=0?'<small>Desde el fin de la jornada anterior: '+esc(fmtD(r.gap))+'</small>':'')+'<span class="fcr">¿Fue un descanso ininterrumpido?</span><div class="cats fcb" id="fPrev"><button type="button" data-fprev="si" aria-pressed="false">Sí</button><button type="button" data-fprev="no" aria-pressed="false">No</button><button type="button" data-fprev="" aria-pressed="true">Más tarde</button></div></div>';
+  $('fChk').innerHTML='<div class="fch"><b id="fcTit"></b><small>Puedes cerrar igualmente: lo que falte queda pendiente.</small></div><div class="fci" id="fcKm" hidden><b>Km final sin anotar</b><small id="fcKmT"></small><div class="ksug" id="fKmSug" hidden></div></div>'+h}
+function fcUpd(){var r=FC.r;if(!r||!$('fChk').firstChild)return;var end=fcEnd(),k1=parseKm($('eK1').value),sg=kmSug(r,end),sb=$('fKmSug');FC.sug=sg;
+  if(sg&&k1==null){sb.hidden=false;sb.innerHTML='<span><span>Última llegada de este camión:</span> <b>'+esc(sg.t.to||'¿?')+'</b> <span>'+esc(sw(sg.ms))+'</span> · <b>'+esc(odoF(sg.t.km1))+'</b></span><button type="button" data-fkm="1">Usar '+esc(odoF(sg.t.km1))+'</button>'+(sg.after?'<small class="w">Has conducido después de esa llegada: compruébalo en el cuentakilómetros.</small>':'')}
+  else{sb.hidden=true;sb.innerHTML=''}
+  $('fcKm').hidden=k1!=null;$('fcKmT').textContent=sg?'Confirma la última llegada si coincide con el cuentakilómetros, o escribe el km en «Km finales».':'Escríbelo en «Km finales» si lo tienes; si no, quedará pendiente.';
+  var n=$('fChk').querySelectorAll('.fci:not([hidden])').length;$('fcTit').textContent=n?'Antes de cerrar, revisa:':'Todo anotado. Puedes cerrar la jornada.';
+  $('fChk').classList.toggle('okc',!n);$('fChk').querySelector('.fch small').hidden=!n}
+function fcSet(box,attr,v){document.querySelectorAll('#'+box+' button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset[attr]===v)})}
+$('sF').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.farr){FC.arr=d.farr;fcSet('fArr','farr',d.farr);$('fArrBox').hidden=d.farr!=='lle';$('fArrSigo').hidden=d.farr==='lle';if(d.farr==='lle'&&$('fArrTo'))$('fArrTo').focus();return}
+  if(d.fprev!=null){FC.prev=d.fprev||null;fcSet('fPrev','fprev',d.fprev);return}
+  if(d.fkm&&FC.sug){$('eK1').value=odoF(FC.sug.t.km1);calcF();return}
+  if(d.fgoj&&FC.r){var J=FC.r.J;closeS('sF');selJ=J.id;setDay(J.sd);go('jornada');return}});
+/* Comprueba la llegada elegida antes de guardar nada */
+function fcArr(J,endMs){var o={t:null,open:false,to:''};if(!FC.tid)return o;var t=(J.tray||[]).filter(function(x){return x.id===FC.tid})[0];if(!t||t.lle)return o;
+  if(FC.arr!=='lle'){o.open=true;return o}
+  o.to=t.to||($('fArrTo')?$('fArrTo').value.trim().slice(0,60):'');if(!o.to){o.err='Indica el destino del trayecto, o elige «Sigo mañana».';return o}
+  var a=t.sal?toUTC(t.sal.slice(0,10),t.sal.slice(11,16)):null;if(a&&endMs<a.ms){o.err='La llegada no puede ser anterior a la salida del trayecto.';return o}
+  o.t=t;return o}
+function fcApply(J,fa,w,k1){if(fa.t){var t=fa.t;if(!t.to)t.to=fa.to;if(!t.lle)t.lle=w.d+'T'+w.t;if(k1!=null&&t.km1==null&&(t.km0==null||k1>=t.km0))t.km1=k1}
+  if((FC.prev==='si'||FC.prev==='no')&&J.prev!=='si'&&J.prev!=='no')J.prev=FC.prev}
 
 /* ---- Tramo manual y edición de la actividad en curso ---- */
 var gJ=null,gEdit=null,gType='cond';
@@ -2846,7 +2908,7 @@ function proOpenJ(mode){var box=$('jNightsConf');if(!box)return;var p=prof();
 function proSubmitJ(){document.querySelectorAll('[data-nconf]').forEach(function(c){if(!c.checked)return;var n=S.nights.filter(function(x){return x.id===c.dataset.nconf})[0];if(n)n.status='conf'})}
 var fNk=null;
 function proOpenF(r){fNk=null;$('fNk').innerHTML=Object.keys(NKIND).map(function(k){return'<button type="button" data-fnk="'+k+'">'+NKIND[k]+'</button>'}).join('');setFNK(null);
-  $('fNtown').value=(r.J.to||'');$('fNprov').value='';$('fNspot').value='';$('fNconf').checked=false;
+  $('fNtown').value=(r.J.to||(function(){var a=(r.J.tray||[]).filter(function(t){return t.lle&&t.to});return a.length?a[a.length-1].to:''})());$('fNprov').value='';$('fNspot').value='';$('fNconf').checked=false;
   var t=openTripFind();$('fTripBox').hidden=!t;if(t){$('fTripTxt').textContent='Poner los km finales como llegada del viaje '+((t.from||'¿?')+' → '+(t.to||'¿?'))+'.';$('fTripChk').checked=true;$('fTripChk').dataset.id=t.id}}
 function setFNK(k){fNk=k;document.querySelectorAll('#fNk button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fnk===k)});$('fNplace').hidden=!k||k==='casa'||k==='pend'}
 function proFinish(J,endMs,k1){
@@ -3774,7 +3836,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.3',$=function(i){return document.getElementById(i)};
+var VER='2027.3.4',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
