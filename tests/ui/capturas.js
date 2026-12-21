@@ -20,7 +20,7 @@ for(const estado of ['sin','activa','finalizada','sinkm'])for(const w of [360,39
  const ctx=await b.newContext({viewport:{width:w,height:800},deviceScaleFactor:1,serviceWorkers:'block',locale:LANG==='fr'?'fr-FR':'es-ES'});await ctx.route(/supabase\.co/,r=>r.abort());
  await ctx.addInitScript(([j,L])=>{if(!localStorage.getItem('ads360-tacografo-v1')){localStorage.setItem('ads360-tacografo-v1',JSON.stringify({jor:j,free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}));localStorage.setItem('ads360-config-v3',JSON.stringify({name:'Prueba',nameSet:true,lang:L}))}localStorage.setItem('ads360-pwa-welcome','1')},[datos(estado),LANG]);
  await ctx.clock.install({time:new Date(NOW)});
- const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(APP);await pg.waitForTimeout(1500);
+ const pg=await ctx.newPage();const errs=[];/* Margen: con ANCHA=1 las letras se ensanchan un 6 %, como con fuentes de otros sistemas */if(process.env.ANCHA)await pg.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='body{letter-spacing:.06em}';document.head.appendChild(st)})});pg.on('pageerror',e=>errs.push(e.message));await pg.goto(APP);await pg.waitForTimeout(1500);
  for(const scr of ['inicio','jornada','inicio+detalles']){if(estado==='sinkm'&&scr!=='jornada'&&w!==390)continue;if(scr==='inicio+detalles'&&estado!=='activa')continue;
   await pg.evaluate(s=>ADS360_core.go(s.split('+')[0]),scr);if(scr==='inicio+detalles')await pg.evaluate(()=>{document.getElementById('iMore').open=true});await pg.waitForTimeout(300);
   // Cabecera y barra inferior: ¿tapan algo al llegar al final o al principio?

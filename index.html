@@ -595,8 +595,9 @@ input::placeholder{text-overflow:ellipsis}
 .card.flat{box-shadow:none}
 .dayc{gap:4px}
 .dayc>button{min-width:44px;min-height:44px}
-.dayc .mid{position:relative;min-height:44px;display:flex;align-items:center;justify-content:center;min-width:0}
-.dayc .mid b{font-size:clamp(14.5px,4.2vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
+.dayc .mid{position:relative;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.dayc .dtag{font-size:11px;font-weight:750;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}.dayc .dtag[hidden]{display:none}
+.dayc .mid b{max-width:100%;font-size:clamp(14.5px,4.2vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
 #iDayCard{padding-left:10px;padding-right:10px}#iDayCard>.ch,#iDayCard>.trio2,#iDayCard>#iActs,#iDayCard>.rowb{margin-left:6px;margin-right:6px}
 .dayc>button{min-width:40px}
 .dayc .mid b::after{content:" ▾";color:var(--mute);font-size:13px}
@@ -662,7 +663,7 @@ details.more>summary span::after{content:" ▾"}details.more[open]>summary span:
   <div id="heroBox"></div>
   <div id="liveBox"></div>
   <div class="card flat" id="iDayCard">
-    <div class="dayb dayc"><button id="dPrev" aria-label="Día anterior">‹</button><div class="mid"><b id="dName"></b><input type="date" id="dPick" aria-label="Elegir día"></div><button id="dNext" aria-label="Día siguiente">›</button><button id="dHoy" class="today" hidden>Hoy</button></div>
+    <div class="dayb dayc"><button id="dPrev" aria-label="Día anterior">‹</button><div class="mid"><small class="dtag" id="dTag" hidden>Hoy</small><b id="dName"></b><input type="date" id="dPick" aria-label="Elegir día"></div><button id="dNext" aria-label="Día siguiente">›</button><button id="dHoy" class="today" hidden>Hoy</button></div>
     <p class="line m" id="tzLine" hidden></p>
     <div class="ch" style="margin-top:6px"><h2 id="iTit">Jornada de hoy</h2><span id="iSub"></span></div>
     <div class="trio2" id="iTrio"><div><small>Inicio</small><b id="iIni">—</b></div><div><small>Fin</small><b id="iFin">—</b></div><div><small>Duración</small><b id="iDur">—</b></div></div>
@@ -695,7 +696,7 @@ details.more>summary span::after{content:" ▾"}details.more[open]>summary span:
 
 <!-- JORNADA -->
 <section class="view" id="v-jornada" aria-label="Jornada" hidden>
-  <div class="dayb dayc jday"><button id="jPrevD" aria-label="Día anterior">‹</button><div class="mid"><b id="jDName"></b><input type="date" id="jPick" aria-label="Elegir día"></div><button id="jNextD" aria-label="Día siguiente">›</button></div>
+  <div class="dayb dayc jday"><button id="jPrevD" aria-label="Día anterior">‹</button><div class="mid"><small class="dtag" id="jTag" hidden>Hoy</small><b id="jDName"></b><input type="date" id="jPick" aria-label="Elegir día"></div><button id="jNextD" aria-label="Día siguiente">›</button></div>
   <div id="jView"></div>
   <div class="rowb"><button class="pri" id="bNewJ"></button><button id="bManJ"></button></div>
 </section>
@@ -1704,7 +1705,7 @@ function renderInicio(){
   $('liveBox').innerHTML=lb;
   // Día seleccionado
   var tk=todayK(),isT=sel===tk,wd=wall(dayMs(sel)+12*H);
-  $('dName').textContent=(isT?'Hoy · ':'')+fmtDayS(sel);$('dPick').value=sel;$('dHoy').hidden=isT;
+  $('dName').textContent=fmtDayS(sel);$('dTag').hidden=!isT;$('dPick').value=sel;$('dHoy').hidden=isT;
   /* Con jornada en curso, el resumen del día va dentro de «Ver detalles»; sin ella, queda a la vista */
   var dc=$('iDayCard'),mo=$('iMore');if(L){if(dc.parentNode!==mo)mo.insertBefore(dc,$('iPrevCard'))}else if(dc.parentNode===mo)mo.parentNode.insertBefore(dc,mo);
   $('tzLine').textContent='Hora peninsular española · '+(wd.o===2?'horario de verano, UTC+2':'horario de invierno, UTC+1');
@@ -1751,7 +1752,7 @@ function renderInicio(){
 
 /* ---- Jornada ---- */
 function renderJornada(){
-  $('jDName').textContent=(sel===todayK()?'Hoy · ':'')+fmtDayS(sel);$('jPick').value=sel;
+  $('jDName').textContent=fmtDayS(sel);$('jTag').hidden=sel!==todayK();$('jPick').value=sel;
   var J=dayJ(sel);
   if(!J.some(function(r){return r.J.id===selJ}))selJ=J.length?J[J.length-1].J.id:null;
   $('bNewJ').hidden=!!activeR();
