@@ -1,14 +1,20 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.1",
+  "version": "2027.3.2",
   "date": "2026-12-21",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas: presupuesto mensual editable y Deudas y cuotas. Sin importes de ejemplo precargados. Los trayectos y kilómetros se conservan."
+      "Inicio y Jornada rediseñados para entender la jornada de un vistazo: un solo reloj, la actividad actual, la próxima pausa y la conducción del día arriba, y el resto en «Ver detalles».",
+      "Si la próxima pausa no se puede calcular, la app explica qué dato falta y dónde completarlo.",
+      "Jornada: selector de fecha compacto, origen → destino y estado arriba, un solo bloque de kilómetros y las actividades con tiempo a la vista.",
+      "Avisos con icono y texto, y textos que ya no se cortan en móviles estrechos. Los cálculos, las alertas y tus registros no cambian."
     ],
     "fr": [
-      "Finances : budget mensuel modifiable et Dettes et mensualités. Aucun montant prérempli. Les trajets et kilomètres sont conservés."
+      "Accueil et Journée repensés pour comprendre la journée d’un coup d’œil : une seule horloge, l’activité en cours, la prochaine pause et la conduite du jour en haut, le reste dans « Voir les détails ».",
+      "Si la prochaine pause ne peut pas être calculée, l’app explique quelle donnée manque et où la compléter.",
+      "Journée : sélecteur de date compact, origine → destination et état en haut, un seul bloc de kilomètres et les activités avec du temps bien visibles.",
+      "Alertes avec icône et texte, et textes qui ne sont plus coupés sur les écrans étroits. Les calculs, les alertes et vos enregistrements ne changent pas."
     ]
   }
 }

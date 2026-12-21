@@ -1,0 +1,45 @@
+/* Inicio y Jornada rediseñados · DATOS FICTICIOS. Comprueba que las pantallas muestran lo que la app ya calcula (sin cálculos nuevos). */
+const {chromium}=require('playwright');const APP=process.argv[2]||'http://localhost:8090/';let fails=0;
+function ok(c,m){console.log((c?'  ✔ ':'  ✘ ')+m);if(!c)fails++}
+const Y={id:'jY',sd:'2026-12-20',st:'06:30',ed:'2026-12-20',et:'16:00',km0:400000,km1:400612,prev:'si',seg:[{id:'y1',type:'cond',sd:'2026-12-20',st:'06:45',ed:'2026-12-20',et:'11:00'}]};
+async function abrir(b,jor){const ctx=await b.newContext({viewport:{width:360,height:800},serviceWorkers:'block'});await ctx.route(/supabase\.co/,r=>r.abort());
+ await ctx.addInitScript(([j])=>{localStorage.setItem('ads360-pwa-welcome','1');if(!localStorage.getItem('ads360-tacografo-v1'))localStorage.setItem('ads360-tacografo-v1',JSON.stringify({jor:j,free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}}))},[jor]);
+ await ctx.clock.install({time:new Date('2026-12-21T10:40:00+01:00')});const pg=await ctx.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));await pg.goto(APP);await pg.waitForTimeout(1200);return{ctx,pg}}
+const T=s=>s.replace(/\s+/g,' ');
+const fh=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+(async()=>{const b=await chromium.launch();
+ console.log('1. Jornada activa: actividad actual, próxima pausa y conducción del día');
+ let {ctx,pg}=await abrir(b,[Y,{id:'jA',sd:'2026-12-21',st:'06:00',ed:'',et:'',km0:400612,from:'Ciudad B',to:'Ciudad C',prev:'si',active:true,seg:[{id:'a1',type:'cond',sd:'2026-12-21',st:'06:00',ed:'2026-12-21',et:'08:30'},{id:'a2',type:'pausa',sd:'2026-12-21',st:'08:30',ed:'2026-12-21',et:'09:15'}],live:{type:'cond',sd:'2026-12-21',st:'09:15'}}]);
+ const L=await pg.evaluate(()=>{const l=ADS360_test.live();return{day:l.day,dayLeft:l.dayLeft,acc:l.acc,at:l.nextBreakAt,pend:l.pend}});
+ const hero=T(await pg.innerText('#heroBox'));
+ ok(/AHORA Conducción desde las 09:15/i.test(hero),'actividad actual: Conducción desde las 09:15');
+ ok(await pg.evaluate(at=>+document.querySelector('#heroBox .pbx [data-cd]').dataset.cd===at,L.at),'la cuenta atrás de la pausa usa la hora ya calculada por la app');
+ ok(hero.includes('llevas '+fh(L.acc)+' de 4:30 sin pausa válida'),'conducción seguida desde la última pausa válida: '+fh(L.acc));
+ ok(hero.includes('Conducción hoy '+fh(L.day))&&hero.includes('Conducción restante hoy '+fh(L.dayLeft)),'conducción hoy '+fh(L.day)+' y restante '+fh(L.dayLeft)+', separadas de la pausa');
+ ok((await pg.$$('#heroBox .clockbig, #heroClock')).length===0&&(await pg.$$('#clk')).length===1,'un solo reloj (el de la cabecera)');
+ ok(await pg.isVisible('[data-q="cond"]')&&await pg.isVisible('#liveBox [data-finish]'),'los botones de la jornada siguen a mano (actividades y Finalizar)');
+ ok(!(await pg.isVisible('#lvlList'))&&!(await pg.isVisible('.plan')),'Prevención y Planificador quedan en «Ver detalles»');
+ await pg.click('#iMore summary');await pg.waitForTimeout(150);ok(await pg.isVisible('#lvlList')&&await pg.isVisible('.plan')&&await pg.isVisible('#iDayCard'),'«Ver detalles» los muestra, con el resumen del día');
+ await pg.evaluate(()=>ADS360_core.go('jornada'));await pg.waitForTimeout(200);let jv=T(await pg.innerText('#jView'));
+ ok(/^Ciudad B → Ciudad C Jornada en curso Transcurrido/.test(jv),'Jornada: origen → destino, estado y tiempo transcurrido arriba');
+ ok(/Kilómetros 400\.612 → en curso Recorridos Pendiente/.test(jv)&&!/\b0 km/.test(jv),'km sin final: «Pendiente», sin total falso');
+ ok(/Actividades sin tiempo \(4\)/.test(jv)&&!(await pg.isVisible('#jView details.actz .leg')),'actividades con 0 min en el detalle (no eliminadas)');
+ ok(pg.errs.length===0,'sin errores JS '+pg.errs.join('|'));await ctx.close();
+ console.log('2. Próxima pausa no calculable: explica qué falta, sin inventar hora');
+ ({ctx,pg}=await abrir(b,[Y,{id:'jP',sd:'2026-12-21',st:'06:00',ed:'',et:'',km0:400612,prev:'pend',active:true,seg:[],live:{type:'cond',sd:'2026-12-21',st:'06:00'}}]));
+ const h2=T(await pg.innerText('#heroBox .pbx'));
+ ok(/No se puede calcular/.test(h2)&&/pendiente de confirmar/.test(h2)&&/Qué falta: Confirmar si antes de empezar hiciste un descanso ininterrumpido/.test(h2),'muestra el motivo y qué dato falta');
+ ok(!/\d\d:\d\d:\d\d|Pausa a las/.test(h2)&&!(await pg.$('#heroBox .pbx [data-cd]')),'no muestra hora ni cuenta atrás inventadas');
+ await pg.click('#heroBox [data-goj]');await pg.waitForTimeout(200);ok(await pg.isVisible('#v-jornada [data-gap]'),'«Revisar en Jornada» lleva a la pregunta del descanso previo');
+ ok(pg.errs.length===0,'sin errores JS');await ctx.close();
+ console.log('3. Jornada finalizada con tiempo sin clasificar');
+ ({ctx,pg}=await abrir(b,[Y,{id:'jF',sd:'2026-12-21',st:'05:30',ed:'2026-12-21',et:'10:10',km0:400612,km1:400881,from:'Ciudad B',to:'Ciudad C',prev:'si',seg:[{id:'f2',type:'cond',sd:'2026-12-21',st:'05:30',ed:'2026-12-21',et:'08:00'},{id:'f3',type:'pausa',sd:'2026-12-21',st:'08:00',ed:'2026-12-21',et:'08:45'},{id:'f4',type:'cond',sd:'2026-12-21',st:'08:45',ed:'2026-12-21',et:'09:50'}]}]));
+ const ini=T(await pg.innerText('#v-inicio'));ok(/INICIAR JORNADA/.test(ini)&&/Jornada de hoy Inicio 05:30 Fin 10:10 Duración 4 h 40 min/.test(ini),'Inicio sin jornada activa: botón para iniciar y resumen del día a la vista');
+ ok(/Sin clasificar 20 min/.test(ini),'«Sin clasificar» visible cuando lo hay');
+ await pg.evaluate(()=>ADS360_core.go('jornada'));await pg.waitForTimeout(200);jv=T(await pg.innerText('#jView'));
+ ok(/^Ciudad B → Ciudad C Finalizada Duración 4 h 40 min 05:30 → 10:10/.test(jv),'Jornada finalizada: estado y duración arriba');
+ ok(/Kilómetros 400\.612 → 400\.881 Recorridos 269 km/.test(jv),'un solo bloque de km: inicial, final y 269 km recorridos');
+ ok(/Conducción 3 h 35 min Pausas 45 min Sin clasificar 20 min/.test(jv),'actividades con tiempo y «Sin clasificar» a la vista');
+ await pg.fill('#jPick','2026-12-20');await pg.dispatchEvent('#jPick','change');await pg.waitForTimeout(200);ok(/Domingo, 20 dic/.test(await pg.innerText('#jDName')),'el selector de fecha compacto cambia de día');
+ ok(pg.errs.length===0,'sin errores JS');await ctx.close();
+ await b.close();console.log(fails?'FALLOS '+fails:'TODO CORRECTO');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});
