@@ -75,5 +75,10 @@ const T=s=>s.replace(/\s+/g,' ').trim();
  ok(/2 h 15 min Duración del trayecto/.test(T(await p2.innerText('#jView'))),'y al desplegarlas se ven en Jornada tras reabrir');
  const fin1=await p2.evaluate(()=>{ADS360_core.go('finanzas');return document.getElementById('v-finanzas').innerText});ok(fin1===fin0,'Finanzas idéntica antes y después');
  await p2.evaluate(()=>ADS360_core.go('descargas'));await p2.click('[data-dm=empresa]');await p2.click('[data-dp=mes]');await p2.click('#dlGo');await p2.waitForTimeout(500);
- ok(!/Ciudad B → Ciudad C|Duración del trayecto/.test(await p2.innerText('#pvPages')),'los trayectos no alteran los documentos de empresa');
+ {/* 2027.3.7: los trayectos entran SOLO en el parte semanal de km (petición del conductor). El resto de documentos de empresa no cambia
+    y la duración del trayecto (dato interno) no aparece en ningún documento. */
+  const pgs=await p2.$$eval('#pvPages > *',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')));const all=pgs.join(' ');
+  const kms=pgs.filter(t=>/PARTE SEMANAL DE KMS/.test(t)),otros=pgs.filter(t=>!/PARTE SEMANAL DE KMS/.test(t));ok(kms.length>=1&&otros.length>=1,'la vista previa tiene el parte semanal y otros documentos por separado ('+pgs.length+' páginas)');
+  ok(!/Duración del trayecto/.test(all),'la duración del trayecto no aparece en ningún documento de empresa');
+  ok(kms.some(t=>/Ciudad B/.test(t)&&/Ciudad C/.test(t))&&otros.every(t=>!/Ciudad B|Ciudad C/.test(t)),'los trayectos salen solo en el parte semanal de km (consumo y pernoctaciones no cambian)')}
  ok(!errs.length,'sin errores JS '+errs.join('|'));await ctx.setOffline(false);await b.close();console.log(fails?'FALLOS '+fails:'TODO CORRECTO');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});

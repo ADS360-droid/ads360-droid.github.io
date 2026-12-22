@@ -22,6 +22,26 @@ var FR={
 'Pendientes':'En attente',
 'La duración de un trayecto es el tiempo entre salida y llegada, con paradas: no es tiempo de conducción y no cambia los contadores de conducción ni de pausas. Los km de los trayectos son un desglose: no se suman a los km de la jornada.':'La durée d’un trajet est le temps entre le départ et l’arrivée, arrêts compris : ce n’est pas du temps de conduite et cela ne modifie pas les compteurs de conduite ni de pause. Les km des trajets sont un détail : ils ne s’ajoutent pas aux km de la journée.',
 'Anotar llegada':'Noter l’arrivée',
+/* --- 2027.3.7 · Parte semanal avec les trajets de Journée --- */
+'Tramos de la semana':'Trajets de la semaine',
+'Sin viajes ni trayectos esta semana.':'Aucun trajet cette semaine.',
+'Barra: porcentaje de kilómetros cargado.':'Barre : pourcentage de kilomètres en charge.',
+'Incluye los trayectos anotados en Jornada y los viajes añadidos aquí; un mismo tramo se cuenta una vez.':'Inclut les trajets notés dans Journée et ceux ajoutés ici ; un même trajet n’est compté qu’une fois.',
+'Sin indicar cargado o vacío':'Chargé ou vide non indiqué',
+'De Jornada':'Depuis Journée',
+'No se suma':'Non compté',
+'Km pendientes':'Km en attente',
+'Posible duplicado de un viaje manual:':'Doublon possible d’un trajet manuel :',
+'No se suma hasta que elijas.':'Non compté tant que vous n’avez pas choisi.',
+'Es el mismo':'C’est le même',
+'Son distintos':'Ils sont différents',
+'También en Jornada: se cuenta una vez':'Aussi dans Journée : compté une fois',
+'Posible duplicado de un trayecto de Jornada':'Doublon possible d’un trajet de Journée',
+'Es el mismo viaje: se cuenta una vez.':'C’est le même trajet : compté une fois.',
+'Son viajes distintos: se cuentan los dos.':'Trajets différents : les deux sont comptés.',
+'1 trayecto sin llegada: sus km se sumarán cuando anotes la llegada.':'1 trajet sans arrivée : ses km seront comptés quand vous noterez l’arrivée.',
+'1 trayecto con llegada pero sin kilómetros: no se suma hasta que los anotes.':'1 trajet arrivé sans kilomètres : non compté tant qu’ils ne sont pas notés.',
+'1 posible duplicado por revisar (abajo): no se suma hasta que elijas.':'1 doublon possible à vérifier (ci-dessous) : non compté tant que vous n’avez pas choisi.',
 /* --- 2027.3.6 · Anneau de la pause --- */
 'Casi lista':'Presque terminée',
 'Objetivo alcanzado':'Objectif atteint',
@@ -401,6 +421,10 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^(\d+) tramos?( · (\d+) sin llegada)?$/,function(m){return m[1]+' trajet'+(m[1]==='1'?'':'s')+(m[2]?' · '+m[3]+' sans arrivée':'')}],
+ [/^(\d+) trayectos sin llegada: sus km se sumarán cuando anotes la llegada\.$/,function(m){return m[1]+' trajets sans arrivée : leurs km seront comptés quand vous noterez l’arrivée.'}],
+ [/^(\d+) trayectos con llegada pero sin kilómetros: no se suman hasta que los anotes\.$/,function(m){return m[1]+' trajets arrivés sans kilomètres : non comptés tant qu’ils ne sont pas notés.'}],
+ [/^(\d+) posibles duplicados por revisar \(abajo\): no se suman hasta que elijas\.$/,function(m){return m[1]+' doublons possibles à vérifier (ci-dessous) : non comptés tant que vous n’avez pas choisi.'}],
  [/^Hay (.+) sin clasificar \((.+?)–(\d\d:\d\d)\) desde la última pausa válida\.$/,function(m){return'Il y a '+m[1]+' non classés ('+fecha(m[2])+'–'+m[3]+') depuis la dernière pause valable.'}],
  [/^Hay tramos superpuestos \((.+?)–(\d\d:\d\d)\) desde la última pausa válida\.$/,function(m){return'Il y a des périodes qui se chevauchent ('+fecha(m[1])+'–'+m[2]+') depuis la dernière pause valable.'}],
  [/^(\d+) min alcanzados$/,function(m){return m[1]+' min atteints'}],

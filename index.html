@@ -728,6 +728,8 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz .psm{font-size:13px!important;color:#c8d1de!important;margin-top:6px!important}
 .pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
 .pz .hxbtn{margin-top:8px}
+/* 2027.3.7 · Parte semanal con trayectos de Jornada */
+.ytr .sgl{width:100%}.ysrc{display:block;color:var(--mut,#9aa7b8)!important}.yrv{border:1px solid rgba(245,181,50,.55);border-radius:14px;margin:6px 0;padding:2px 4px 8px}.yrev p{display:flex;gap:8px;align-items:flex-start;margin:6px 6px 8px;font-size:13.5px}.yrev p svg{flex:none;width:18px;height:18px;margin-top:2px;color:#f5b532}.yrev .rowb button{min-height:44px}
 /* Gris: aro pequeño a la izquierda y la explicación al lado, para que los botones sigan a mano en 360 px */
 .pz-n .pzn{display:flex;align-items:center;gap:12px;text-align:left;margin-top:8px}.pz-n .pring{width:84px;flex:none;margin:0}
 .pz-n .pin{padding:0 4%}.pz-n .pin .big{font-size:19px!important;white-space:nowrap}.pz-n .pin .pfa,.pz-n .pin svg{display:none}
@@ -810,7 +812,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.6</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.7</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1315,7 +1317,7 @@ function cleanJ(j){
   var reDT=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,tr=[],tids={};
   (Array.isArray(j.tray)?j.tray:[]).forEach(function(t){if(!t||!reDT.test(t.sal||''))return;var id=str(t.id||uid(),40);if(tids[id])id=uid();tids[id]=1;
     var o={id:id,from:str(t.from,60),to:str(t.to,60),sal:t.sal,lle:reDT.test(t.lle||'')?t.lle:''},a0=km(t.km0),a1=km(t.km1),ds=km(t.dist);
-    if(a0!=null)o.km0=a0;if(a1!=null)o.km1=a1;if(ds!=null&&ds>0)o.dist=ds;tr.push(o)});
+    if(a0!=null)o.km0=a0;if(a1!=null)o.km1=a1;if(ds!=null&&ds>0)o.dist=ds;if(typeof t.rev==='string'&&/^(same|diff):[^\s|]{1,40}$/.test(t.rev))o.rev=t.rev;tr.push(o)});
   if(tr.length){tr.sort(function(a,b){return a.sal<b.sal?-1:a.sal>b.sal?1:0});J.tray=tr}
   return J;
 }
@@ -1556,7 +1558,7 @@ function periodAgg(dk0,dk1){ // [dk0, dk1)
   a.work=a.tot.cond+a.tot.otros;
   for(var d=dk0;d<dk1;d=addDays(d,1)){var s=dayStatus(d).s;a[s]++}
   S.fin.forEach(function(f){if(f.d>=dk0&&f.d<dk1){if(f.kind==='in')a.ing+=f.amt;else a.gas+=f.amt}});
-  a.lit=0;a.kmT=0;a.noct=0;(S.fuel||[]).forEach(function(f){if(f.d>=dk0&&f.d<dk1)a.lit+=f.gas||0});(S.trips||[]).forEach(function(t){if(t.d>=dk0&&t.d<dk1&&t.km0!=null&&t.km1!=null&&t.km1>=t.km0)a.kmT+=t.km1-t.km0});(S.nights||[]).forEach(function(n){if(n.d>=dk0&&n.d<dk1&&n.kind==='camion'&&n.status==='conf')a.noct++});
+  a.lit=0;a.kmT=0;a.noct=0;(S.fuel||[]).forEach(function(f){if(f.d>=dk0&&f.d<dk1)a.lit+=f.gas||0});a.kmT=tripAgg(dk0,dk1,'').km;(S.nights||[]).forEach(function(n){if(n.d>=dk0&&n.d<dk1&&n.kind==='camion'&&n.status==='conf')a.noct++});
   a.aho=a.ing-a.gas;a.kmDays=Object.keys(a.kmD).length;
   return a;
 }
@@ -2195,6 +2197,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(d.freeset){var old=snap();S.free[d.dk]=d.freeset;save();closeS('sC');render();toast(FREE[d.freeset]+' confirmado el '+sd(d.dk),function(){restore(old)});return}
   if(d.freepick){freePick(d.freepick);return}
+  if(d.yrev){var q=d.yrev.split('|'),Jq=findJ(q[1]),yq=Jq&&(Jq.tray||[]).filter(function(x){return x.id===q[2]})[0];if(!yq)return;var oldq=snap();yq.rev=q[0]+':'+q[3];save();render();toast(q[0]==='same'?'Es el mismo viaje: se cuenta una vez.':'Son viajes distintos: se cuentan los dos.',function(){restore(oldq)});return}
   if(d.start){openJ(null,todayK(),'start');return}
   if(d.act){openA(d.act);return}
   if(d.finish){openF();return}
@@ -2894,21 +2897,47 @@ function fuelAgg(a,b,veh){var I=fuelInfo(),o={n:0,gas:0,ad:0,km:0,lit:0,dist:0,i
   S.fuel.forEach(function(f){if(f.d<a||f.d>=b||!(vehMatch(f.plate,veh)||vehMatch(f.truckNo,veh)))return;var x=I[f.id]||{iss:[]};o.n++;o.gas+=f.gas||0;o.ad+=f.ad||0;if(x.kmDiff>0)o.km+=x.kmDiff;if(x.l100){o.lit+=x.l100lit;o.dist+=x.l100dist}o.iss+=x.iss.length;o.list.push(f)});
   o.l100=o.dist?o.lit/o.dist*100:null;o.list.sort(cmpDT);return o}
 /* ---------- Cálculos: viajes y kilómetros ---------- */
-function tripInfo(){var by={},info={};
-  S.trips.forEach(function(t){var k=plateN(t.tractor)||'—';(by[k]=by[k]||[]).push(t)});
-  Object.keys(by).forEach(function(k){var L=by[k].slice().sort(function(a,b){return(a.d+(a.ld||'')+String(a.km0||0).padStart(9,'0'))<(b.d+(b.ld||'')+String(b.km0||0).padStart(9,'0'))?-1:1});
+/* 2027.3.7 · El parte semanal se rellena con los trayectos ya anotados en Jornada (no hay que volver a escribirlos).
+   Los viajes añadidos a mano en Partes se conservan tal cual. Si un trayecto coincide con un viaje manual:
+   - coincidencia segura (misma ruta, misma fecha y mismos km) → se cuenta una sola vez (el viaje manual);
+   - coincidencia posible (misma ruta en fechas cercanas, km distintos o sin km) → «Posible duplicado», no se suma
+     hasta que el conductor elija «Es el mismo» o «Son distintos» (se guarda en el trayecto como rev).
+   No se inventan llegadas, horas ni kilómetros: un trayecto sin llegada queda «Pendiente de llegada» y sin km. */
+function trayTrips(){var o=[];S.jor.forEach(function(J){(J.tray||[]).forEach(function(t){if(!t||!t.sal)return;
+  o.push({id:'y:'+J.id+':'+t.id,src:'tray',jid:J.id,tid:t.id,d:t.sal.slice(0,10),sk:t.sal,tractor:J.plate||'',tr1:'',tr2:'',vc:'',goods:'',ld:'',ud:'',obs:'',
+    from:t.from||'',to:t.to||'',km0:t.km0!=null?t.km0:null,km1:t.km1!=null?t.km1:null,dist:t.dist!=null?t.dist:null,kmS:trKm(t),sal:t.sal,lle:t.lle||'',rev:t.rev||''})})});return o}
+function tripMatch(m,y){var pm=plateN(m.tractor),py=plateN(y.tractor);if(pm&&py&&pm!==py)return 0;
+  if(!plc(m.from)||!plc(m.to)||plc(m.from)!==plc(y.from)||plc(m.to)!==plc(y.to))return 0;
+  var dl=y.lle?y.lle.slice(0,10):y.d,same=m.d===y.d||m.d===dl,near=same||m.d===addDays(y.d,-1)||m.d===addDays(dl,1);if(!near)return 0;
+  var mk=m.km0!=null&&m.km1!=null&&m.km1>=m.km0?m.km1-m.km0:null,yk=y.kmS&&y.kmS.st==='ok'?y.kmS.km:null;
+  var odo=m.km0!=null&&m.km1!=null&&y.km0!=null&&y.km1!=null,odoEq=odo&&m.km0===y.km0&&m.km1===y.km1;
+  if(same&&(odoEq||(!odo&&mk!=null&&yk!=null&&mk===yk)))return 2;return 1}
+function allTrips(){var M=S.trips.slice(),Y=trayTrips(),used={},o={L:[],same:{},pos:{}};
+  Y.forEach(function(y){var best=null,bv=0;M.forEach(function(m){if(used[m.id])return;var v=tripMatch(m,y);if(v>bv){best=m;bv=v}});
+    if(!best)return;var rv=(y.rev||'').split(':'),rid=rv.slice(1).join(':');
+    if(rid===best.id&&rv[0]==='diff')return;
+    if(rid===best.id&&rv[0]==='same')bv=2;
+    used[best.id]=1;if(bv===2){y.hide=1;o.same[best.id]=y}else{y.pdup=best;o.pos[best.id]=y}});
+  o.L=M.concat(Y.filter(function(y){return!y.hide}));return o}
+function tripInfo(A){var by={},info={};A=A||allTrips();
+  A.L.forEach(function(t){if(t.pdup){info[t.id]={iss:[],diff:t.kmS.st==='ok'?t.kmS.km:null};return}var k=plateN(t.tractor)||'—';(by[k]=by[k]||[]).push(t)});
+  Object.keys(by).forEach(function(k){var L=by[k].slice().sort(function(a,b){return(a.d+(a.ld||a.sk||'')+String(a.km0||0).padStart(9,'0'))<(b.d+(b.ld||b.sk||'')+String(b.km0||0).padStart(9,'0'))?-1:1});
     L.forEach(function(t,i){var p=L[i-1],x=info[t.id]={iss:[]};
+      if(t.src==='tray'){if(t.kmS.st==='ok')x.diff=t.kmS.km;else if(t.kmS.st==='neg')x.iss.push('Km de llegada menores que los de salida.');if(p&&p.km1!=null&&t.km0!=null&&t.km0>p.km1)x.gap=t.km0-p.km1;return}
       if(t.km0!=null&&t.km1!=null){if(t.km1>=t.km0)x.diff=t.km1-t.km0;else x.iss.push('Km de llegada menores que los de salida.')}
       else x.iss.push(t.km0==null&&t.km1==null?'Faltan los km de salida y de llegada.':t.km1==null?'Falta el km de llegada.':'Falta el km de salida.');
       if(x.diff>2500)x.iss.push('Más de 2.500 km en un viaje: revisa las cifras.');
       if(p&&p.km1!=null&&t.km0!=null){var g=t.km0-p.km1;if(g<0)x.iss.push('El km de salida es '+numF(-g)+' km menor que la llegada del viaje anterior.');else if(g>0)x.gap=g}
       if(t.ld&&t.ud&&t.ud<t.ld)x.iss.push('La descarga es anterior a la carga.');
-      if(L.some(function(o){return o!==t&&o.d===t.d&&o.km0===t.km0&&o.km1===t.km1&&o.from===t.from}))x.iss.push('Posible viaje duplicado.')})});
+      if(L.some(function(o){return o!==t&&o.src!=='tray'&&o.d===t.d&&o.km0===t.km0&&o.km1===t.km1&&o.from===t.from}))x.iss.push('Posible viaje duplicado.')})});
   return info}
-function tripAgg(a,b,veh){var I=tripInfo(),o={n:0,km:0,kmV:0,kmC:0,gap:0,iss:0,list:[],k0:null,k1:null};
-  S.trips.forEach(function(t){if(t.d<a||t.d>=b||!vehMatch(t.tractor,veh))return;var x=I[t.id]||{iss:[]};o.n++;if(x.diff!=null){o.km+=x.diff;if(t.vc==='V')o.kmV+=x.diff;else if(t.vc==='C')o.kmC+=x.diff}if(x.gap)o.gap+=x.gap;o.iss+=x.iss.length;o.list.push(t);
+function tripAgg(a,b,veh,A){A=A||allTrips();var I=tripInfo(A),o={n:0,km:0,kmV:0,kmC:0,gap:0,iss:0,list:[],k0:null,k1:null,pend:0,kmPend:0,rev:0,A:A,I:I};
+  A.L.forEach(function(t){if(t.d<a||t.d>=b||!vehMatch(t.tractor,veh))return;var x=I[t.id]||{iss:[]};o.list.push(t);
+    if(t.pdup){o.rev++;return}
+    o.n++;if(t.src==='tray'){if(!t.lle)o.pend++;else if(x.diff==null)o.kmPend++}
+    if(x.diff!=null){o.km+=x.diff;if(t.vc==='V')o.kmV+=x.diff;else if(t.vc==='C')o.kmC+=x.diff}if(x.gap)o.gap+=x.gap;o.iss+=x.iss.length;
     if(t.km0!=null&&(o.k0==null||t.km0<o.k0))o.k0=t.km0;if(t.km1!=null&&(o.k1==null||t.km1>o.k1))o.k1=t.km1});
-  o.list.sort(function(x,y){return(x.d+(x.ld||''))<(y.d+(y.ld||''))?-1:1});return o}
+  o.list.sort(function(x,y){var p=x.d+(x.ld||x.sk||''),q=y.d+(y.ld||y.sk||'');return p<q?-1:p>q?1:0});return o}
 function jorKm(a,b,veh){var s=0;M.A.forEach(function(r){if(r.J.sd>=a&&r.J.sd<b&&r.km!=null&&vehMatch(r.J.plate,veh))s+=r.km});return s}
 /* ---------- Cálculos: pernoctaciones ---------- */
 function nightAgg(a,b,veh){var o={cam:0,prev:0,casa:0,hotel:0,otro:0,pend:0,list:[]};
@@ -2940,15 +2969,23 @@ function renderPartes(){
     var mx=Math.max.apply(null,ev.map(function(x){return x.l100||0}).concat([1]));
     h+='<div class="card"><div class="ch"><h2>Evolución del consumo '+y+'</h2><span>L/100 km</span></div><div class="hbars">'+ev.map(function(x,i){return'<div class="hb"><span>'+MES[i]+'</span><i style="width:'+((x.l100||0)/mx*100)+'%"></i><b>'+(x.l100?numF(x.l100,1):'—')+'</b></div>'}).join('')+'</div></div>';
     h+='<div class="card"><div class="ch"><h2>Repostajes</h2></div>'+(o.list.length?o.list.slice().reverse().map(function(f){var x=I[f.id]||{iss:[]};return'<button type="button" class="sgl" data-pedit="fuel:'+esc(f.id)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:var(--k-otros)">'+ic('fuel')+'</span><span class="tx"><b>'+esc(ddmm(f.d)+(f.t?' '+f.t:''))+' · '+esc(f.place||'Sin lugar')+'</b><small>'+esc([f.plate,f.km!=null?odoF(f.km)+' km':'',f.full?'lleno':'',x.l100?numF(x.l100,1)+' L/100 km':''].filter(Boolean).join(' · '))+(f.photo?' · 📎 ticket':'')+'</small>'+(x.iss.length?'<small style="color:var(--inc)">'+esc(x.iss.join(' '))+'</small>':'')+'</span><span class="d">'+esc(lit(f.gas))+'<br><small class="m">'+(f.ad?esc(lit(f.ad))+' AdBlue':'')+'</small></span></button>'}).join(''):'<div class="empty">Sin repostajes en '+esc(R[2])+'.</div>')+'</div>';
-  }else if(PS.tab==='kms'){var o2=tripAgg(a,b,PS.veh),I2=tripInfo(),d0=PS.day,y2=+d0.slice(0,4),m2=+d0.slice(5,7);
-    var kd=tripAgg(d0,addDays(d0,1),PS.veh).km,km=tripAgg(d0.slice(0,7)+'-01',m2===12?(y2+1)+'-01-01':y2+'-'+pad(m2+1)+'-01',PS.veh).km,ky=tripAgg(y2+'-01-01',(y2+1)+'-01-01',PS.veh).km;
-    var pc=o2.km?Math.round(o2.kmC/o2.km*100):0,jk=jorKm(a,b,PS.veh);
-    h+='<div class="card"><div class="ch"><h2>Parte semanal de kilómetros</h2><span>'+o2.n+' viaje'+(o2.n===1?'':'s')+'</span></div><div class="kpis">'+kpi('Km del día ('+sd(d0)+')',kmF(kd))+kpi('Km de la semana',kmF(o2.km))+kpi('Km del mes',kmF(km))+kpi('Km del año',kmF(ky))+kpi('Cargado',kmF(o2.kmC)+' · '+pc+' %')+kpi('Vacío',kmF(o2.kmV)+' · '+(o2.km?100-pc:0)+' %')+kpi('Km salida semana',o2.k0!=null?odoF(o2.k0):'—')+kpi('Km llegada semana',o2.k1!=null?odoF(o2.k1):'—')+'</div>'+
-      '<div class="bar" style="height:12px;margin-top:12px"><i style="width:'+pc+'%"></i></div><p class="hint">Barra: porcentaje de kilómetros cargado.</p>'+
+  }else if(PS.tab==='kms'){var TA=allTrips(),o2=tripAgg(a,b,PS.veh,TA),I2=o2.I,d0=PS.day,y2=+d0.slice(0,4),m2=+d0.slice(5,7);
+    var kd=tripAgg(d0,addDays(d0,1),PS.veh,TA).km,km=tripAgg(d0.slice(0,7)+'-01',m2===12?(y2+1)+'-01-01':y2+'-'+pad(m2+1)+'-01',PS.veh,TA).km,ky=tripAgg(y2+'-01-01',(y2+1)+'-01-01',PS.veh,TA).km;
+    var pc=o2.km?Math.round(o2.kmC/o2.km*100):0,pv=o2.km?Math.round(o2.kmV/o2.km*100):0,kmSin=o2.km-o2.kmC-o2.kmV,jk=jorKm(a,b,PS.veh);
+    h+='<div class="card" id="pKms"><div class="ch"><h2>Parte semanal de kilómetros</h2><span id="pKmsN">'+o2.n+' tramo'+(o2.n===1?'':'s')+(o2.pend?' · '+o2.pend+' sin llegada':'')+'</span></div><div class="kpis">'+kpi('Km del día ('+sd(d0)+')',kmF(kd))+kpi('Km de la semana',kmF(o2.km))+kpi('Km del mes',kmF(km))+kpi('Km del año',kmF(ky))+kpi('Cargado',kmF(o2.kmC)+' · '+pc+' %')+kpi('Vacío',kmF(o2.kmV)+' · '+pv+' %')+(kmSin>0?kpi('Sin indicar cargado o vacío',kmF(kmSin)):'')+kpi('Km salida semana',o2.k0!=null?odoF(o2.k0):'—')+kpi('Km llegada semana',o2.k1!=null?odoF(o2.k1):'—')+'</div>'+
+      '<div class="bar" style="height:12px;margin-top:12px"><i style="width:'+pc+'%"></i></div><p class="hint"><span>Barra: porcentaje de kilómetros cargado.</span> <span>Incluye los trayectos anotados en Jornada y los viajes añadidos aquí; un mismo tramo se cuenta una vez.</span></p>'+
+      (o2.pend?nt('pd',[o2.pend===1?'1 trayecto sin llegada: sus km se sumarán cuando anotes la llegada.':o2.pend+' trayectos sin llegada: sus km se sumarán cuando anotes la llegada.']):'')+
+      (o2.kmPend?nt('pd',[o2.kmPend===1?'1 trayecto con llegada pero sin kilómetros: no se suma hasta que los anotes.':o2.kmPend+' trayectos con llegada pero sin kilómetros: no se suman hasta que los anotes.']):'')+
+      (o2.rev?nt('pd',[o2.rev===1?'1 posible duplicado por revisar (abajo): no se suma hasta que elijas.':o2.rev+' posibles duplicados por revisar (abajo): no se suman hasta que elijas.']):'')+
       (o2.gap?nt('pd',['Hay '+esc(kmF(o2.gap))+' entre viajes sin registrar (el km de salida no coincide con la llegada anterior).']):'')+
       (jk&&o2.km&&Math.abs(jk-o2.km)>Math.max(20,jk*0.05)?nt('pd',['Las jornadas de esta semana suman '+esc(kmF(jk))+' y los viajes '+esc(kmF(o2.km))+'. Revisa si falta algún viaje o kilometraje.']):'')+
       '<div class="rowb"><button class="pri" data-padd="trip">'+ic('truck')+' Añadir viaje</button><button data-pdoc="kms">'+ic('eye')+' Ver documento</button></div></div>';
-    h+='<div class="card"><div class="ch"><h2>Viajes de la semana</h2></div>'+(o2.list.length?o2.list.map(function(t){var x=I2[t.id]||{iss:[]};return'<button type="button" class="sgl" data-pedit="trip:'+esc(t.id)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:'+(t.vc==='C'?'var(--acc)':'var(--k-unc)')+'">'+ic('truck')+'</span><span class="tx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>'+esc([ddmm(t.d),t.vc==='C'?'Cargado':t.vc==='V'?'Vacío':'',t.goods,[t.tractor,t.tr1,t.tr2].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))+'</small>'+(x.iss.length?'<small style="color:var(--inc)">'+esc(x.iss.join(' '))+'</small>':'')+'</span><span class="d">'+(x.diff!=null?esc(kmF(x.diff)):'Pendiente')+'</span></button>'}).join(''):'<div class="empty">Sin viajes esta semana.</div>')+'</div>';
+    h+='<div class="card" id="pKmsL"><div class="ch"><h2>Tramos de la semana</h2></div>'+(o2.list.length?o2.list.map(function(t){var x=I2[t.id]||{iss:[]};
+      if(t.src==='tray'){var ok=!!t.lle,dv=!ok?'Pendiente de llegada':x.diff!=null?kmF(x.diff):'Km pendientes',m=t.pdup;
+        return'<div class="ytr'+(m?' yrv':'')+'" data-ytr="'+esc(t.id)+'"><button type="button" class="sgl" data-traypend="'+esc(t.jid+'|'+t.tid)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:var(--k-unc)">'+ic('km')+'</span><span class="tx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>'+esc(['Salida '+dtS(t.sal),ok?'Llegada '+dtS(t.lle):''].filter(Boolean).join(' · '))+'</small><small class="ysrc">De Jornada</small>'+(x.iss.length?'<small style="color:var(--inc)">'+esc(x.iss.join(' '))+'</small>':'')+'</span><span class="d">'+esc(m?'No se suma':dv)+'</span></button>'+
+          (m?'<div class="yrev"><p>'+ic('info')+'<span><span>Posible duplicado de un viaje manual:</span> <b>'+esc(ddmm(m.d)+' · '+(m.from||'')+' → '+(m.to||'')+(m.km0!=null&&m.km1!=null?' · '+kmF(m.km1-m.km0):''))+'</b> <span>No se suma hasta que elijas.</span></span></p><div class="rowb"><button type="button" data-yrev="'+esc('same|'+t.jid+'|'+t.tid+'|'+m.id)+'">Es el mismo</button><button type="button" data-yrev="'+esc('diff|'+t.jid+'|'+t.tid+'|'+m.id)+'">Son distintos</button></div></div>':'')+'</div>'}
+      var sm=TA.same[t.id],ps=TA.pos[t.id];
+      return'<button type="button" class="sgl" data-pedit="trip:'+esc(t.id)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:'+(t.vc==='C'?'var(--acc)':'var(--k-unc)')+'">'+ic('truck')+'</span><span class="tx"><b>'+esc((t.from||'¿?')+' → '+(t.to||'¿?'))+'</b><small>'+esc([ddmm(t.d),t.vc==='C'?'Cargado':t.vc==='V'?'Vacío':'',t.goods,[t.tractor,t.tr1,t.tr2].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))+'</small>'+(sm?'<small class="ysrc">También en Jornada: se cuenta una vez</small>':ps?'<small class="ysrc">Posible duplicado de un trayecto de Jornada</small>':'')+(x.iss.length?'<small style="color:var(--inc)">'+esc(x.iss.join(' '))+'</small>':'')+'</span><span class="d">'+(x.diff!=null?esc(kmF(x.diff)):'Pendiente')+'</span></button>'}).join(''):'<div class="empty">Sin viajes ni trayectos esta semana.</div>')+'</div>';
   }else{var o3=nightAgg(a,b,PS.veh),y3=+a.slice(0,4),m3=+a.slice(5,7),cells='',by={};o3.list.forEach(function(n){by[n.d]=n});
     DIAS.forEach(function(x){cells+='<span class="h">'+x+'</span>'});for(var i=0;i<dow(a);i++)cells+='<span></span>';
     for(var d=1;d<=daysIn(y3,m3);d++){var k=a.slice(0,8)+pad(d),n=by[k],cl=n?(n.status==='prev'?'n-prev':'n-'+n.kind):'';cells+='<button type="button" class="'+cl+'" data-night="'+k+'" aria-label="'+esc(fmtDay(k)+(n?': '+NKIND[n.kind]+(n.status==='prev'?' (prevista)':''):''))+'">'+d+'</button>'}
@@ -3163,12 +3200,14 @@ function buildDocs(){var R=dlRange(),a=R[0],b=R[1],p=prof(),veh=DL.veh,docs=[],b
     docs.push({key:'cons',sheet:sheetName('Consumo '+M2[2]+'-'+pad(M2[3])),title:'CONTROL DE CONSUMO',big:true,orient:'p',meta:[['MES',blank?'':cap(MESL[M2[3]-1])+' '+M2[2]],['Nº CAMIÓN',blank?'':(no||veh||'')]],metaInline:true,
       cols:[['DÍA',10],['CONDUCTOR',13],['KMS',9],['LITROS GASOIL',9],['LITROS ADBLUE',9],['BASE',6],['TARJETA',8],['LUGAR',14],['OBSERVACIONES',20]],num:[2,3,4],rows:rows,minRows:24,notes:CONS_NOTES,
       extra:blank||!o.list.length?'':'Total gasoil: '+lit(o.gas)+' · Total AdBlue: '+lit(o.ad)+(o.l100?' · Consumo medio: '+numF(o.l100,1)+' L/100 km':''),photos:!blank&&DL.photos?o.list.filter(function(f){return f.photo}).map(function(f){return{id:f.id,label:'Ticket '+ddmm(f.d)+(f.t?' '+f.t:'')+' · '+(f.place||'')}}):[]})});
-  if(DL.docs.kms&&dlAllowed('kms')){var WK=weeksOf(a,b),WKu=blank?WK:WK.filter(function(mo){var wa=mo<a?a:mo,wb=addDays(mo,7)>b?b:addDays(mo,7);return tripAgg(wa,wb,veh).list.length});if(!WKu.length)WKu=WK.slice(0,1);WKu.forEach(function(mo){var wa=mo<a?a:mo,wb=addDays(mo,7)>b?b:addDays(mo,7),o=blank?{list:[]}:tripAgg(wa,wb,veh),I=tripInfo();
-    var tr=veh||p.tractor||(o.list[0]&&o.list[0].tractor)||'';
-    var rows=o.list.map(function(t){var x=I[t.id]||{};return[[t.tr1,t.tr2].filter(Boolean).join(' / '),t.vc,t.km0!=null?t.km0:'',t.km1!=null?t.km1:'',x.diff!=null?x.diff:'',dtF(t.ld),dtF(t.ud),t.from,t.to,t.goods]});
+  if(DL.docs.kms&&dlAllowed('kms')){var TAk=allTrips(),WK=weeksOf(a,b),WKu=blank?WK:WK.filter(function(mo){var wa=mo<a?a:mo,wb=addDays(mo,7)>b?b:addDays(mo,7);return tripAgg(wa,wb,veh,TAk).list.length});if(!WKu.length)WKu=WK.slice(0,1);WKu.forEach(function(mo){var wa=mo<a?a:mo,wb=addDays(mo,7)>b?b:addDays(mo,7),o=blank?{list:[],I:{}}:tripAgg(wa,wb,veh,TAk),I=o.I,LK=o.list.filter(function(t){return!t.pdup});
+    var tr=veh||p.tractor||(LK[0]&&LK[0].tractor)||'';
+    /* Trayectos de Jornada: sin horas de carga/descarga (no se inventan); la salida y la llegada van en observaciones */
+    var rows=LK.map(function(t){var x=I[t.id]||{};return[[t.tr1,t.tr2].filter(Boolean).join(' / '),t.vc,t.km0!=null?t.km0:'',t.km1!=null?t.km1:'',x.diff!=null?x.diff:'',dtF(t.ld),dtF(t.ud),t.from,t.to+(t.src==='tray'&&!t.lle?' (pendiente de llegada)':''),t.goods]});
     docs.push({key:'kms',sheet:sheetName('Km semana '+ddmm(mo).slice(0,5).replace('/','-')+' '+mo.slice(0,4)),title:'PARTE SEMANAL DE KMS FLOTA PROPIA'+co,orient:'l',meta:[['CHÓFER',blank?'':p.driver],['MATRÍCULA',blank?'':tr],['KM SALIDA SEMANA',blank||o.k0==null?'':odoF(o.k0)],['KM LLEGADA SEMANA',blank||o.k1==null?'':odoF(o.k1)]],
       cols:[['REMOLQUE',11],['V-C',4],['KM SALIDA',8],['KM LLEGADA',8],['DIFERENCIA',7],['FECHA Y HORA DE CARGA',11],['FECHA Y HORA DE DESCARGA',11],['ORIGEN',12],['DESTINO',13],['MERCANCÍA',15]],num:[2,3,4],rows:rows,minRows:22,
-      extra:blank?'':'Semana del '+ddmm(mo)+' al '+ddmm(addDays(mo,6))+(o.km?' · Km: '+numF(o.km)+' (cargado '+numF(o.kmC)+', vacío '+numF(o.kmV)+') · Viajes: '+o.n:''),obs:blank?'':o.list.filter(function(t){return t.obs}).map(function(t){return ddmm(t.d).slice(0,5)+': '+t.obs}).join(' · ')})});}
+      extra:blank?'':'Semana del '+ddmm(mo)+' al '+ddmm(addDays(mo,6))+(o.n?' · Km: '+numF(o.km)+' (cargado '+numF(o.kmC)+', vacío '+numF(o.kmV)+(o.km-o.kmC-o.kmV>0?', sin indicar '+numF(o.km-o.kmC-o.kmV):'')+') · Tramos: '+o.n+(o.pend?' ('+o.pend+' sin llegada)':''):'')+(o.rev?' · '+o.rev+' posible'+(o.rev>1?'s duplicados':' duplicado')+' sin revisar, no incluido'+(o.rev>1?'s':''):''),
+      obs:blank?'':LK.filter(function(t){return t.obs||t.src==='tray'}).map(function(t){return ddmm(t.d).slice(0,5)+': '+(t.src==='tray'?t.from+' → '+t.to+', salida '+dtF(t.sal)+(t.lle?', llegada '+dtF(t.lle):', llegada pendiente'):t.obs)}).join(' · ')})});}
   if(DL.docs.noct&&dlAllowed('noct'))monthsOf(a,b).forEach(function(M2){var L=blank?[]:S.nights.filter(function(n){return n.d>=M2[0]&&n.d<M2[1]&&n.kind==='camion'&&(n.status==='conf'||DL.prev)&&vehMatch(n.plate,veh)}).sort(cmpDT);
     var pl=veh||p.tractor||(L[0]&&L[0].plate)||'';
     docs.push({key:'noct',sheet:sheetName('Pernoctaciones '+M2[2]+'-'+pad(M2[3])),title:'PARTE MENSUAL DE PERNOCTACIONES EN EL CAMIÓN',orient:'p',meta:[['CHÓFER',blank?'':p.driver],['MATRÍCULA',blank?'':pl]],blocks:3,cols:[['FECHA',45],['LUGAR',55]],rows:L.map(function(n){return[ddmm(n.d),nightPlace(n)+(n.status==='prev'?' (prevista)':'')]}),minRows:22,
@@ -3178,9 +3217,9 @@ function buildDocs(){var R=dlRange(),a=R[0],b=R[1],p=prof(),veh=DL.veh,docs=[],b
     docs.push({key:'jor',sheet:sheetName('Jornadas'),title:'RESUMEN DE JORNADAS',orient:'l',meta:[['CONDUCTOR',blank?'':p.driver],['PERIODO',blank?'':R[2]]],cols:cols,num:[10],
       rows:JL.map(function(r){var J=r.J;return[ddmm(J.sd),J.st,r.active?'En curso':r.open?'Pendiente':hmD(r.e,r.s),r.open&&!r.active?'':fmtHM(r.elapsed),fmtHM(r.tot.cond),fmtHM(r.tot.otros),fmtHM(r.tot.disp),fmtHM(r.tot.pausa),fmtHM(r.tot.desc),fmtHM(r.tot.unc),r.km!=null?r.km:'',J.plate,[J.from,J.to].filter(Boolean).join(' → ')]}),minRows:blank?20:0,
       extra:blank?'':'Jornadas: '+JL.length+' · Conducción: '+fmtHM(JL.reduce(function(s,r){return s+r.tot.cond},0))+' · Km: '+numF(JL.reduce(function(s,r){return s+(r.km||0)},0))})}
-  if(DL.docs.viajes&&dlAllowed('viajes')){var TL=blank?[]:tripAgg(a,b,veh).list,I3=tripInfo();
+  if(DL.docs.viajes&&dlAllowed('viajes')){var TG=blank?null:tripAgg(a,b,veh),TL=blank?[]:TG.list.filter(function(t){return!t.pdup}),I3=blank?{}:TG.I;
     docs.push({key:'viajes',sheet:sheetName('Viajes'),title:'HISTORIAL DE VIAJES',orient:'l',meta:[['CONDUCTOR',blank?'':p.driver],['PERIODO',blank?'':R[2]]],cols:[['FECHA',7],['TRACTORA',8],['REMOLQUES',12],['V-C',4],['KM SALIDA',8],['KM LLEGADA',8],['KM',6],['CARGA',10],['DESCARGA',10],['ORIGEN',10],['DESTINO',10],['MERCANCÍA',12]],num:[4,5,6],
-      rows:TL.map(function(t){var x=I3[t.id]||{};return[ddmm(t.d),t.tractor,[t.tr1,t.tr2].filter(Boolean).join(' / '),t.vc,t.km0!=null?t.km0:'',t.km1!=null?t.km1:'',x.diff!=null?x.diff:'',dtF(t.ld),dtF(t.ud),t.from,t.to,t.goods]}),minRows:blank?20:0})}
+      rows:TL.map(function(t){var x=I3[t.id]||{};return[ddmm(t.d),t.tractor,[t.tr1,t.tr2].filter(Boolean).join(' / '),t.vc,t.km0!=null?t.km0:'',t.km1!=null?t.km1:'',x.diff!=null?x.diff:'',dtF(t.ld),dtF(t.ud),t.from,t.to+(t.src==='tray'&&!t.lle?' (pendiente de llegada)':''),t.goods]}),minRows:blank?20:0})}
   if(!emp){
     if(DL.docs.fin){var FL=blank?[]:S.fin.filter(function(f){return f.d>=a&&f.d<b}).sort(cmpDT),ing=0,gas=0;FL.forEach(function(f){if(f.kind==='in')ing+=f.amt;else gas+=f.amt});
       docs.push({key:'fin',sheet:'Finanzas',title:'FINANZAS PERSONALES (PRIVADO)',orient:'p',meta:[['PERIODO',R[2]]],cols:[['FECHA',14],['TIPO',12],['CATEGORÍA',24],['IMPORTE (€)',14],['NOTA',36]],num:[3],rows:FL.map(function(f){return[ddmm(f.d),f.kind==='in'?'Ingreso':'Gasto',(f.kind==='in'?FIN_IN:FIN_OUT)[f.cat],(f.kind==='in'?1:-1)*f.amt/100,f.note]}),minRows:0,extra:'Ingresos: '+eur(ing)+' · Gastos: '+eur(gas)+' · Ahorro: '+eur(ing-gas)})}
@@ -3978,7 +4017,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.6',$=function(i){return document.getElementById(i)};
+var VER='2027.3.7',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

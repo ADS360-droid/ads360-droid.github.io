@@ -25,6 +25,7 @@ echo "== Presupuesto mensual, deudas y copia de seguridad (cifras inventadas)" &
 echo "== Varios trayectos en una jornada (Sevilla → Madrid → Burgos → Girona, ficticio)" && node tests/e2e-varios-trayectos.js || rc=1
 echo "== Cierre de jornada sin repetir datos (ficticio)" && node tests/e2e-cierre.js || rc=1
 echo "== Pausa en curso, botones rápidos y Ruta completa (ficticio)" && node tests/e2e-ruta-pausa.js || rc=1
+echo "== Parte semanal con los trayectos de Jornada: Sevilla → Madrid → Burgos → Girona, viaje antiguo, duplicados y exportación (ficticio)" && node tests/e2e-parte-semanal.js || rc=1
 echo "== Colores del aro de la pausa: 39:59, 40:00, 44:59, 45:00, 52:00 y sin datos (360 y 390 px)" && node tests/e2e-pausa-colores.js && IDIOMA=fr ANCHA=1 node tests/e2e-pausa-colores.js || rc=1
 echo "== Inicio y Jornada: datos mostrados = datos calculados (ficticios)" && node tests/e2e-inicio-jornada.js || rc=1
 echo "== Inicio y Jornada a 360, 390 y 412 px (sin jornada, activa, finalizada): nada tapado ni cortado" && node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas" && IDIOMA=fr ANCHA=1 node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas-fr" || rc=1

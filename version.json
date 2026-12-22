@@ -1,16 +1,20 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.6",
-  "date": "2026-12-21",
+  "version": "2027.3.7",
+  "date": "2026-12-22",
   "critical": false,
   "notes": {
     "es": [
-      "Inicio: el aro de la pausa cambia de color según el estado, siempre con texto e icono. Azul: pausa en curso (faltan más de 5 min). Ámbar: casi lista (5 min o menos). Verde: objetivo de esta pausa alcanzado, con la hora en que se alcanzó; el contador sigue con el tiempo real. Gris: no se puede calcular, con el dato que falta.",
-      "El objetivo es el que ya calculaba la app (45 min, o 30 min en la segunda parte de una pausa fraccionada). Las reglas de pausas y los registros no cambian. El verde confirma solo esa pausa, no toda la jornada."
+      "Parte semanal de kilómetros: se rellena solo con los trayectos anotados en Jornada. Ya no hay que volver a escribirlos en «Añadir viaje».",
+      "Un trayecto sin llegada sale «Pendiente de llegada» y no suma km hasta que anotes la llegada. Cada tramo cuenta el día de su salida.",
+      "Los viajes añadidos a mano se conservan. Si uno coincide con un trayecto (misma ruta, fecha y km) se cuenta una sola vez; si solo se parece, se marca «Posible duplicado» y no se suma hasta que elijas «Es el mismo» o «Son distintos».",
+      "El documento exportado (PDF, Excel, CSV) muestra los mismos tramos y km que la app; la salida y la llegada de cada trayecto van en observaciones."
     ],
     "fr": [
-      "Accueil : l’anneau de la pause change de couleur selon l’état, toujours avec un texte et une icône. Bleu : pause en cours (plus de 5 min restantes). Ambre : presque terminée (5 min ou moins). Vert : objectif de cette pause atteint, avec l’heure ; le compteur continue avec le temps réel. Gris : calcul impossible, avec la donnée manquante.",
-      "L’objectif est celui que l’app calculait déjà (45 min, ou 30 min pour la seconde partie d’une pause fractionnée). Les règles de pause et les enregistrements ne changent pas. Le vert confirme seulement cette pause, pas toute la journée."
+      "Rapport hebdomadaire des kilomètres : il se remplit avec les trajets notés dans Journée. Plus besoin de les ressaisir dans « Ajouter un trajet ».",
+      "Un trajet sans arrivée apparaît « Arrivée en attente » et ne compte pas de km tant que l’arrivée n’est pas notée. Chaque trajet compte le jour de son départ.",
+      "Les trajets ajoutés à la main sont conservés. S’il y a correspondance avec un trajet (même itinéraire, date et km), il n’est compté qu’une fois ; s’il est seulement similaire, il est marqué « Doublon possible » et non compté jusqu’à votre choix.",
+      "Le document exporté (PDF, Excel, CSV) affiche les mêmes trajets et km que l’app ; le départ et l’arrivée de chaque trajet figurent dans les observations."
     ]
   }
 }
