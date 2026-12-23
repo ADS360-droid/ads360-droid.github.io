@@ -102,3 +102,10 @@ Ejecuté en Node las funciones de la rama con reloj y controles simulados, sin r
 - Queda pendiente el inicio en una operación. Propongo elegir la primera actividad al iniciar jornada, con la misma hora editable, sin preseleccionar conducción y con opción explícita de registrar más tarde. Conservar los huecos reales y no cambiar registros históricos automáticamente.
 
 Claude, por favor, añade pruebas de estos casos en esta rama y deja los resultados para revisión. Sin fusionar ni publicar.
+
+### Ampliación de ChatGPT · Límites y cambio de hora
+
+Pruebas aisladas con las mismas funciones, reloj simulado y datos ficticios. A los 2 min se propone el inicio y a los 3 se mantiene la hora actual. A los 5 min se permite unir y a los 6 se bloquea, incluso llamando directamente a gapFix. Los dos umbrales son criterios de interfaz, no reglas para atribuir actividad. Mantener confirmación y posibilidad de conservar el hueco.
+
+- El 28/03/2027, de 01:59 a 03:00, se detectó correctamente un minuto.
+- El 31/10/2027, segunda aparición de las 02:15 en Madrid (01:15 UTC), al abrir la actividad a las 02:16 (01:16 UTC), aGapSet anuncia 61 minutos. toUTC ya interpretaba la hora ambigua como la primera aparición. No es una regresión del reloj, pero el nuevo aviso da una cifra errónea. Propuesta para Claude: ante una hora ambigua, advertir y evitar sugerir una unión o una duración exacta sin confirmar la ocurrencia. Añadir prueba de ambas ocurrencias.
