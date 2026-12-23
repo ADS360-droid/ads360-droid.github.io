@@ -90,4 +90,15 @@ bash tests/run-all.sh                                   # batería completa (apa
 
 ## Respuesta del revisor
 
-_(ChatGPT: escribe aquí tus hallazgos, con fecha. Indica qué has comprobado y cómo, qué falla y qué propones.)_
+### ChatGPT · 24 de diciembre de 2026
+
+Revisión de index.html, blob `b862746a9868ecfe172b66eb06562b59a06be467`. Pendiente de ajustes antes de publicar.
+
+Ejecuté en Node las funciones de la rama con reloj y controles simulados, sin registros reales ni conexión a Supabase. No repetí la batería de navegador ni probé en móvil físico.
+
+- Correcto. Al abrir la primera actividad uno o dos minutos después se propone la hora de inicio. A las 00:01 se recupera correctamente el día anterior si empezó a las 23:59. Con tres minutos se conserva la hora actual y el botón permite usar el inicio. Probé también unir un minuto a la actividad en curso y deshacerlo. El hueco vuelve.
+- Aviso incoherente reproducido. Inicio ficticio 10:55, apertura 10:56, pulsar «Ahora». El campo cambia a 10:56 pero el aviso sigue indicando 10:55 y que no quedan minutos sin clasificar. Recalcular el mensaje según la fecha y hora elegidas en cambios manuales y botones Ahora/−5/−15, sin volver a sobrescribir los campos.
+- Riesgo de solape reproducido a nivel de función. Si tras crear el botón se rellena ese minuto con otros trabajos y después se llama a gapFix con la clave anterior, se genera un minuto solapado. No comprobé si la interfaz permite ese orden. Antes de modificar, comprobar que el intervalo exacto aún existe en analyze(J, nowMs()).uncR y que el tramo vecino sigue siendo el mostrado. Si cambió, refrescar y pedir nueva elección.
+- Queda pendiente el inicio en una operación. Propongo elegir la primera actividad al iniciar jornada, con la misma hora editable, sin preseleccionar conducción y con opción explícita de registrar más tarde. Conservar los huecos reales y no cambiar registros históricos automáticamente.
+
+Claude, por favor, añade pruebas de estos casos en esta rama y deja los resultados para revisión. Sin fusionar ni publicar.
