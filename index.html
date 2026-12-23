@@ -728,6 +728,9 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz .psm{font-size:13px!important;color:#c8d1de!important;margin-top:6px!important}
 .pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
 .pz .hxbtn{margin-top:8px}
+/* 2027.3.10 · Huecos sin clasificar */
+.agap{display:flex;gap:8px;align-items:flex-start}.agap svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc)}.agw{display:block;border:1px solid rgba(245,181,50,.5);border-radius:12px;padding:8px 10px;margin:6px 0}.agw .hint{display:flex;gap:8px;margin:0 0 8px}.agw svg{flex:none;width:18px;height:18px;color:#f5b532}.agw button{min-height:44px;width:100%}
+.gfixc{border:1px solid rgba(245,181,50,.5);border-radius:14px;padding:10px 12px;margin:10px 0}.gfixc h3{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:15px}.gfixc h3 svg{width:18px;height:18px;color:#f5b532}.gfix p{display:flex;gap:8px;align-items:center;margin:8px 0 6px}.gfix p svg{width:16px;height:16px;flex:none}.gfix .rowb button{min-height:44px}
 /* 2027.3.7 · Parte semanal con trayectos de Jornada */
 .ytr .sgl{width:100%}.ysrc{display:block;color:var(--mut,#9aa7b8)!important}.yrv{border:1px solid rgba(245,181,50,.55);border-radius:14px;margin:6px 0;padding:2px 4px 8px}.yrev p{display:flex;gap:8px;align-items:flex-start;margin:6px 6px 8px;font-size:13.5px}.yrev p svg{flex:none;width:18px;height:18px;margin-top:2px;color:#f5b532}.yrev .rowb button{min-height:44px}
 /* Gris: aro pequeño a la izquierda y la explicación al lado, para que los botones sigan a mano en 360 px */
@@ -906,7 +909,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.9</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.10</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1087,6 +1090,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
   <form class="pan" id="fA" novalidate>
     <h2 id="tA">Cambiar actividad</h2>
     <p class="hint" id="aInfo"></p>
+    <div id="aGap"></div>
     <span class="lb">Hora confirmada</span>
     <div class="dt"><input type="date" id="aSd" aria-label="Fecha"><input type="time" id="aSt" aria-label="Hora"></div>
     <div class="rowb" style="margin-top:8px"><button type="button" id="aNow">Ahora</button><button type="button" data-amin="-5">−5 min</button><button type="button" data-amin="-15">−15 min</button></div>
@@ -2021,7 +2025,7 @@ function renderJornada(){
   if(r.prev){q=r.prev.open?'La jornada anterior no tiene hora de finalización: no se puede calcular el intervalo.':(r.gap<0?'Esta jornada se superpone con la anterior.':'Desde el fin de la jornada anterior ('+sw(r.prev.end)+') hasta este inicio: <b>'+fmtD(r.gap)+'</b> ('+Math.round(r.gap)+' min).')}
   else q='No hay jornada anterior registrada.';
   h+='<div class="gapq"><p>'+q+'<br>¿Fue un descanso ininterrumpido?</p><div class="seg3" data-gap="'+esc(Jd.id)+'"><button type="button" data-v="si" aria-pressed="'+(Jd.prev==='si')+'">Sí</button><button type="button" data-v="no" aria-pressed="'+(Jd.prev==='no')+'">No</button><button type="button" data-v="pend" aria-pressed="'+(Jd.prev==='pend')+'">Pendiente</button></div></div>';
-  h+=notes(r.n);
+  h+=notes(r.n);h+=gapFixHTML(r);
   h+='<div class="rowb jbtn">'+(r.active?'<button type="button" class="pri" data-finish="1">'+ic('stop')+' Finalizar jornada</button>':'')+'<button type="button" data-addseg="1">'+ic('plus')+' Añadir tramo</button><button type="button" data-editj="1">'+ic('edit')+' Editar jornada</button></div>';
   var segs=r.segs.slice(),inval=Jd.seg.filter(function(g){return!segs.some(function(x){return x.g===g})});
   h+='<h3 style="font-size:17px;margin:18px 0 0">Tramos ('+(Jd.seg.length+(Jd.live?1:0))+')</h3>';
@@ -2032,6 +2036,22 @@ function renderJornada(){
   $('jView').innerHTML=h;
 }
 
+/* 2027.3.10 · Huecos cortos ya guardados (5 min o menos): el conductor puede unirlos al tramo anterior o al siguiente
+   con un toque y «Deshacer». Nunca se hace automáticamente; los huecos largos se corrigen como siempre (editando el tramo). */
+var GAPMAX=5;
+function gapNb(J,a,b){var pv=null,nx=null;
+  (J.seg||[]).forEach(function(g){var x=toUTC(g.sd,g.st),y=toUTC(g.ed,g.et);if(y&&y.ms===a)pv=g;if(x&&x.ms===b)nx=g});
+  if(J.live){var l=toUTC(J.live.sd,J.live.st);if(l&&l.ms===b)nx=J.live}
+  return{pv:pv,nx:nx}}
+function gapFixHTML(r){var J=r.J,h='';
+  (r.uncR||[]).forEach(function(p){if(p.b-p.a>GAPMAX*MIN)return;var nb=gapNb(J,p.a,p.b);if(!nb.pv&&!nb.nx)return;var k=J.id+'|'+p.a+'|'+p.b;
+    h+='<div class="gfix"><p>'+ic('clock')+'<span><b>'+esc(fmtD((p.b-p.a)/MIN))+' sin clasificar</b> · '+esc(hm(p.a)+'–'+hm(p.b))+'</span></p><div class="rowb">'+
+      (nb.pv?'<button type="button" data-gfix="'+esc(k+'|pv')+'"><span>Unir a</span> <b>'+esc(TYPES[nb.pv.type])+'</b> <span>(antes)</span></button>':'')+
+      (nb.nx?'<button type="button" data-gfix="'+esc(k+'|nx')+'"><span>Unir a</span> <b>'+esc(TYPES[nb.nx.type])+'</b> <span>(después)</span></button>':'')+'</div></div>'});
+  return h?'<div class="gfixc"><h3>'+ic('clock')+' <span>Huecos cortos sin clasificar</span></h3><p class="hint">Suelen salir al cambiar de minuto mientras eliges la actividad. Únelos al tramo que corresponda; no cambia nada si no lo pulsas.</p>'+h+'</div>':''}
+function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2];if(!J||!(b>a)||b-a>GAPMAX*MIN)return;var nb=gapNb(J,a,b),g=q[3]==='pv'?nb.pv:nb.nx;if(!g)return;
+  var old=snap(),w;if(q[3]==='pv'){w=wall(b);g.ed=w.d;g.et=w.t}else{w=wall(a);g.sd=w.d;g.st=w.t}
+  save();render();toast('Hueco de '+fmtD((b-a)/MIN)+' unido a '+TYPES[g.type]+'.',function(){restore(old)})}
 /* ---- Calendario e historial ---- */
 function jRow(r){var J=r.J;return'<button type="button" class="jl" data-openj="'+esc(J.id)+'"><span class="sw k-cond" style="width:38px;height:38px;border-radius:12px">'+ic('jor')+'</span><span class="tx"><b>'+esc(fmtDay(J.sd))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'en curso':r.open?'pendiente':esc(sw(r.e)))+' · '+esc(fmtD(r.elapsed))+'</small><small>'+esc([J.plate,J.veh,(J.from||J.to)?(J.from||'¿?')+' → '+(J.to||'¿?'):''].filter(Boolean).join(' · '))+'</small></span><span class="d"><b>'+esc(fmtD(r.tot.cond))+'</b><small>'+esc(kmF(r.km))+'</small></span></button>'}
 function renderHist(){
@@ -2292,6 +2312,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(d.freeset){var old=snap();S.free[d.dk]=d.freeset;save();closeS('sC');render();toast(FREE[d.freeset]+' confirmado el '+sd(d.dk),function(){restore(old)});return}
   if(d.freepick){freePick(d.freepick);return}
+  if(d.gfix){gapFix(d.gfix);return}
   if(d.yrev){var q=d.yrev.split('|'),Jq=findJ(q[1]),yq=Jq&&(Jq.tray||[]).filter(function(x){return x.id===q[2]})[0];if(!yq)return;var oldq=snap();yq.rev=q[0]+':'+q[3];save();render();toast(q[0]==='same'?'Es el mismo viaje: se cuenta una vez.':'Son viajes distintos: se cuentan los dos.',function(){restore(oldq)});return}
   if(d.start){openJ(null,todayK(),'start');return}
   if(d.act){openA(d.act);return}
@@ -2421,7 +2442,20 @@ var aOpts={};
 function openA(k,o){var r=activeR();if(!r)return;aType=k;aOpts=o||{};$('eA').textContent='';
   $('tA').textContent=aOpts.title?'Empezar: '+aOpts.title:(r.J.live&&r.J.live.type===k?'Seguir en ':'Empezar ')+TYPES[k];
   $('aInfo').textContent=r.J.live?'Se cerrará «'+TYPES[r.J.live.type]+'» (desde las '+r.J.live.st+') a la hora que confirmes.':'Primera actividad de la jornada (inicio '+r.J.st+').';
-  var n=wall(Date.now());$('aSd').value=n.d;$('aSt').value=n.t;$('aNote').value=aOpts.note||'';openS('sA')}
+  var n=wall(Date.now());$('aSd').value=n.d;$('aSt').value=n.t;$('aNote').value=aOpts.note||'';aGapSet(r);openS('sA')}
+/* 2027.3.10 · «1 min sin clasificar»: al empezar una actividad sin ninguna en curso (sobre todo la primera de la jornada),
+   la hora propuesta era la de abrir la hoja. Si entre el inicio de la jornada (o el final del último tramo) y ese momento
+   había cambiado el minuto, quedaba 1 min sin clasificar y se bloqueaban los cálculos de pausas.
+   Ahora: si el hueco es de 2 min o menos, se propone empezar justo donde terminó lo anterior y se dice en pantalla;
+   si es mayor, se avisa de cuántos minutos quedarán sin clasificar y se ofrece un botón. El conductor siempre confirma. */
+var AGAP=null,AGAPMAX=2;
+function aGapBase(r){var le=lastEnd(r.J);return le!=null?Math.max(le,r.s):r.s}
+function aGapSet(r){var el=$('aGap');AGAP=null;el.innerHTML='';if(!r||r.J.live)return;
+  var base=aGapBase(r),gm=Math.round((nowMs()-base)/MIN),w=wall(base),de=lastEnd(r.J)!=null&&base>r.s?'al terminar el último tramo':'al iniciar la jornada';
+  if(gm<=0)return;
+  if(gm<=AGAPMAX){$('aSd').value=w.d;$('aSt').value=w.t;el.innerHTML='<p class="hint agap">'+ic('ok')+'<span><span>Empieza a las '+w.t+', '+de+'.</span> <span>Así no quedan minutos sin clasificar. Puedes cambiar la hora.</span></span></p>';return}
+  AGAP=base;el.innerHTML='<div class="agap agw"><p class="hint">'+ic('clock')+'<span><span>Desde las '+w.t+' ('+de+') no hay actividad: quedarán '+fmtD(gm)+' sin clasificar.</span></span></p><button type="button" id="aGapUse">Empezar a las '+w.t+'</button></div>';
+  $('aGapUse').onclick=function(){var x=wall(AGAP);$('aSd').value=x.d;$('aSt').value=x.t;$('aGap').innerHTML='<p class="hint agap">'+ic('ok')+'<span><span>Empieza a las '+x.t+', '+de+'.</span> <span>Así no quedan minutos sin clasificar. Puedes cambiar la hora.</span></span></p>'}}
 $('aNow').onclick=function(){var n=wall(Date.now());$('aSd').value=n.d;$('aSt').value=n.t};
 document.querySelectorAll('[data-amin]').forEach(function(b){b.onclick=function(){var t=toUTC($('aSd').value,$('aSt').value);if(!t)return;var w=wall(t.ms+(+b.dataset.amin)*MIN);$('aSd').value=w.d;$('aSt').value=w.t}});
 $('fA').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eA');if(!r){closeS('sA');return}var J=r.J;
@@ -4219,7 +4253,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.9',$=function(i){return document.getElementById(i)};
+var VER='2027.3.10',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

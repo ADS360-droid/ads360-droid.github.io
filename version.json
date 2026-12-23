@@ -1,16 +1,18 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.9",
+  "version": "2027.3.10",
   "date": "2026-12-23",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Nuevo diseño premium oscuro: un círculo muestra tu dinero disponible del año, mes, semana o día.",
-      "Presupuesto diario y semanal automático, con movimientos, deudas y detalles en apartados desplegables. Tus datos y cálculos no cambian."
+      "Se acabó el «1 min sin clasificar» al empezar la jornada: si eliges la primera actividad poco después de iniciar (2 min o menos), la app propone empezar a la hora de inicio y te lo dice. Puedes cambiarla.",
+      "Si han pasado más de 2 minutos, avisa de cuántos quedarán sin clasificar y ofrece «Empezar a las …». Si no lo pulsas, se guarda la hora que elijas.",
+      "Jornada: los huecos cortos ya guardados (5 min o menos) se pueden unir al tramo anterior o al siguiente con un toque, con «Deshacer». Nada se cambia sin que lo pulses."
     ],
     "fr": [
-      "Finances · Nouveau design premium sombre : un cercle affiche l’argent disponible de l’année, du mois, de la semaine ou du jour.",
-      "Budget quotidien et hebdomadaire automatique, avec opérations, dettes et détails dans des sections dépliables. Vos données et calculs ne changent pas."
+      "Fini le « 1 min non classée » au début de la journée : si vous choisissez la première activité peu après le début (2 min ou moins), l’app propose de commencer à l’heure de début et vous l’indique. Vous pouvez la modifier.",
+      "S’il s’est écoulé plus de 2 minutes, l’app indique combien de minutes resteront non classées et propose « Commencer à … ». Sinon, l’heure choisie est enregistrée.",
+      "Journée : les courts intervalles déjà enregistrés (5 min ou moins) peuvent être rattachés à la période précédente ou suivante d’un seul geste, avec « Annuler ». Rien ne change sans votre action."
     ]
   }
 }

@@ -28,6 +28,13 @@ var FR={
 'Pendientes':'En attente',
 'La duración de un trayecto es el tiempo entre salida y llegada, con paradas: no es tiempo de conducción y no cambia los contadores de conducción ni de pausas. Los km de los trayectos son un desglose: no se suman a los km de la jornada.':'La durée d’un trajet est le temps entre le départ et l’arrivée, arrêts compris : ce n’est pas du temps de conduite et cela ne modifie pas les compteurs de conduite ni de pause. Les km des trajets sont un détail : ils ne s’ajoutent pas aux km de la journée.',
 'Anotar llegada':'Noter l’arrivée',
+/* --- 2027.3.10 · Minutes non classés --- */
+'Así no quedan minutos sin clasificar. Puedes cambiar la hora.':'Ainsi, aucune minute ne reste non classée. Vous pouvez changer l’heure.',
+'Huecos cortos sin clasificar':'Courts intervalles non classés',
+'Suelen salir al cambiar de minuto mientras eliges la actividad. Únelos al tramo que corresponda; no cambia nada si no lo pulsas.':'Ils apparaissent souvent quand la minute change pendant que vous choisissez l’activité. Rattachez-les à la bonne période ; rien ne change si vous n’appuyez pas.',
+'Unir a':'Rattacher à',
+'(antes)':'(avant)',
+'(después)':'(après)',
 /* --- 2027.3.7 · Parte semanal avec les trajets de Journée --- */
 'Tramos de la semana':'Trajets de la semaine',
 'Sin viajes ni trayectos esta semana.':'Aucun trajet cette semaine.',
@@ -427,6 +434,10 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^Empieza a las (\d\d:\d\d), al (iniciar la jornada|terminar el último tramo)\.$/,function(m){return'Commence à '+m[1]+(m[2]==='iniciar la jornada'?', au début de la journée.':', à la fin de la dernière période.')}],
+ [/^Desde las (\d\d:\d\d) \(al (iniciar la jornada|terminar el último tramo)\) no hay actividad: quedarán (.+) sin clasificar\.$/,function(m){return'Depuis '+m[1]+' ('+(m[2]==='iniciar la jornada'?'début de la journée':'fin de la dernière période')+') il n’y a pas d’activité : '+m[3]+' resteront non classés.'}],
+ [/^Empezar a las (\d\d:\d\d)$/,function(m){return'Commencer à '+m[1]}],
+ [/^Hueco de (.+) unido a (.+)\.$/,function(m){return'Intervalle de '+m[1]+' rattaché à '+(FR[m[2]]||m[2])+'.'}],
  [/^Disponible en (\d{4})$/,function(m){return'Disponible en '+m[1]}],
  [/^Disponible en (.+)$/,function(m){return'Disponible en '+fecha(m[1]).toLowerCase()}],
  [/^de (-?[\d.]+,\d\d €)$/,function(m){return'sur '+m[1]}],
