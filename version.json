@@ -5,11 +5,13 @@
   "critical": false,
   "notes": {
     "es": [
+      "Iniciar jornada y primera actividad en un solo paso: al iniciar eliges Conducción, Otros trabajos, Disponibilidad o «Más tarde». Empieza a la misma hora que la jornada, sin minutos sin clasificar.",
       "Se acabó el «1 min sin clasificar» al empezar la jornada: si eliges la primera actividad poco después de iniciar (2 min o menos), la app propone empezar a la hora de inicio y te lo dice. Puedes cambiarla.",
       "Si han pasado más de 2 minutos, avisa de cuántos quedarán sin clasificar y ofrece «Empezar a las …». Si no lo pulsas, se guarda la hora que elijas.",
       "Jornada: los huecos cortos ya guardados (5 min o menos) se pueden unir al tramo anterior o al siguiente con un toque, con «Deshacer». Nada se cambia sin que lo pulses."
     ],
     "fr": [
+      "Démarrer la journée et la première activité en une seule étape : choisissez Conduite, Autres tâches, Disponibilité ou « Plus tard ». Elle commence à la même heure que la journée, sans minute non classée.",
       "Fini le « 1 min non classée » au début de la journée : si vous choisissez la première activité peu après le début (2 min ou moins), l’app propose de commencer à l’heure de début et vous l’indique. Vous pouvez la modifier.",
       "S’il s’est écoulé plus de 2 minutes, l’app indique combien de minutes resteront non classées et propose « Commencer à … ». Sinon, l’heure choisie est enregistrée.",
       "Journée : les courts intervalles déjà enregistrés (5 min ou moins) peuvent être rattachés à la période précédente ou suivante d’un seul geste, avec « Annuler ». Rien ne change sans votre action."

@@ -28,6 +28,14 @@ var FR={
 'Pendientes':'En attente',
 'La duración de un trayecto es el tiempo entre salida y llegada, con paradas: no es tiempo de conducción y no cambia los contadores de conducción ni de pausas. Los km de los trayectos son un desglose: no se suman a los km de la jornada.':'La durée d’un trajet est le temps entre le départ et l’arrivée, arrêts compris : ce n’est pas du temps de conduite et cela ne modifie pas les compteurs de conduite ni de pause. Les km des trajets sont un détail : ils ne s’ajoutent pas aux km de la journée.',
 'Anotar llegada':'Noter l’arrivée',
+/* --- 2027.3.10 · Révision ChatGPT et démarrage en une seule étape --- */
+'Primera actividad':'Première activité',
+'Jornada iniciada. Elige la actividad.':'Journée commencée. Choisissez l’activité.',
+'Empieza a la misma hora que la jornada, así no queda ningún minuto sin clasificar. Elige «Más tarde» si aún no lo sabes.':'Elle commence à la même heure que la journée : aucune minute ne reste non classée. Choisissez « Plus tard » si vous ne savez pas encore.',
+'Elige la primera actividad o «Más tarde».':'Choisissez la première activité ou « Plus tard ».',
+'Hora repetida por el cambio de hora (de 2:00 a 3:00): no puedo calcular con seguridad si queda un hueco.':'Heure répétée par le changement d’heure (de 2:00 à 3:00) : impossible de calculer avec certitude s’il reste un intervalle.',
+'Revisa la hora antes de confirmar.':'Vérifiez l’heure avant de confirmer.',
+'La jornada ha cambiado desde que se mostró el hueco. Revísalo de nuevo; no se ha modificado nada.':'La journée a changé depuis l’affichage de l’intervalle. Vérifiez-le à nouveau ; rien n’a été modifié.',
 /* --- 2027.3.10 · Minutes non classés --- */
 'Así no quedan minutos sin clasificar. Puedes cambiar la hora.':'Ainsi, aucune minute ne reste non classée. Vous pouvez changer l’heure.',
 'Huecos cortos sin clasificar':'Courts intervalles non classés',
@@ -434,6 +442,7 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^Jornada iniciada con (.+) desde las (\d\d:\d\d)\.$/,function(m){return'Journée commencée avec '+(FR[m[1]]||m[1])+' depuis '+m[2]+'.'}],
  [/^Empieza a las (\d\d:\d\d), al (iniciar la jornada|terminar el último tramo)\.$/,function(m){return'Commence à '+m[1]+(m[2]==='iniciar la jornada'?', au début de la journée.':', à la fin de la dernière période.')}],
  [/^Desde las (\d\d:\d\d) \(al (iniciar la jornada|terminar el último tramo)\) no hay actividad: quedarán (.+) sin clasificar\.$/,function(m){return'Depuis '+m[1]+' ('+(m[2]==='iniciar la jornada'?'début de la journée':'fin de la dernière période')+') il n’y a pas d’activité : '+m[3]+' resteront non classés.'}],
  [/^Empezar a las (\d\d:\d\d)$/,function(m){return'Commencer à '+m[1]}],

@@ -729,6 +729,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
 .pz .hxbtn{margin-top:8px}
 /* 2027.3.10 · Huecos sin clasificar */
+.jact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}.jact button{min-height:48px;border-radius:12px}#jAct button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);border:2px solid var(--acc);font-weight:800}
 .agap{display:flex;gap:8px;align-items:flex-start}.agap svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc)}.agw{display:block;border:1px solid rgba(245,181,50,.5);border-radius:12px;padding:8px 10px;margin:6px 0}.agw .hint{display:flex;gap:8px;margin:0 0 8px}.agw svg{flex:none;width:18px;height:18px;color:#f5b532}.agw button{min-height:44px;width:100%}
 .gfixc{border:1px solid rgba(245,181,50,.5);border-radius:14px;padding:10px 12px;margin:10px 0}.gfixc h3{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:15px}.gfixc h3 svg{width:18px;height:18px;color:#f5b532}.gfix p{display:flex;gap:8px;align-items:center;margin:8px 0 6px}.gfix p svg{width:16px;height:16px;flex:none}.gfix .rowb button{min-height:44px}
 /* 2027.3.7 · Parte semanal con trayectos de Jornada */
@@ -1068,6 +1069,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
     <p class="hint">Hora peninsular española (Europe/Madrid).</p>
     <span class="lb">Fecha y hora de inicio</span>
     <div class="dt"><input type="date" id="jSd" aria-label="Fecha de inicio"><input type="time" id="jSt" aria-label="Hora de inicio"></div>
+    <div id="wJAct" hidden><span class="lb" id="jActL">Primera actividad</span><div class="jact" id="jAct" role="group" aria-labelledby="jActL"><button type="button" data-jact="cond" aria-pressed="false">Conducción</button><button type="button" data-jact="otros" aria-pressed="false">Otros trabajos</button><button type="button" data-jact="disp" aria-pressed="false">Disponibilidad</button><button type="button" data-jact="later" aria-pressed="false">Más tarde</button></div><p class="hint" id="jActH">Empieza a la misma hora que la jornada, así no queda ningún minuto sin clasificar. Elige «Más tarde» si aún no lo sabes.</p></div>
     <div id="wEnd"><span class="lb">Fecha y hora de finalización (vacío si sigue abierta)</span>
     <div class="dt"><input type="date" id="jEd" aria-label="Fecha de fin"><input type="time" id="jEt" aria-label="Hora de fin"></div>
     <p class="hint" id="jEhint"></p></div>
@@ -2043,14 +2045,21 @@ function gapNb(J,a,b){var pv=null,nx=null;
   (J.seg||[]).forEach(function(g){var x=toUTC(g.sd,g.st),y=toUTC(g.ed,g.et);if(y&&y.ms===a)pv=g;if(x&&x.ms===b)nx=g});
   if(J.live){var l=toUTC(J.live.sd,J.live.st);if(l&&l.ms===b)nx=J.live}
   return{pv:pv,nx:nx}}
+function gapId(J,g){return g===J.live?'live':g.id}
 function gapFixHTML(r){var J=r.J,h='';
-  (r.uncR||[]).forEach(function(p){if(p.b-p.a>GAPMAX*MIN)return;var nb=gapNb(J,p.a,p.b);if(!nb.pv&&!nb.nx)return;var k=J.id+'|'+p.a+'|'+p.b;
+  (r.uncR||[]).forEach(function(p){if(p.b-p.a>GAPMAX*MIN||ambAt(p.a)||ambAt(p.b))return;var nb=gapNb(J,p.a,p.b);if(!nb.pv&&!nb.nx)return;var k=J.id+'|'+p.a+'|'+p.b;
     h+='<div class="gfix"><p>'+ic('clock')+'<span><b>'+esc(fmtD((p.b-p.a)/MIN))+' sin clasificar</b> · '+esc(hm(p.a)+'–'+hm(p.b))+'</span></p><div class="rowb">'+
-      (nb.pv?'<button type="button" data-gfix="'+esc(k+'|pv')+'"><span>Unir a</span> <b>'+esc(TYPES[nb.pv.type])+'</b> <span>(antes)</span></button>':'')+
-      (nb.nx?'<button type="button" data-gfix="'+esc(k+'|nx')+'"><span>Unir a</span> <b>'+esc(TYPES[nb.nx.type])+'</b> <span>(después)</span></button>':'')+'</div></div>'});
+      (nb.pv?'<button type="button" data-gfix="'+esc(k+'|pv|'+gapId(J,nb.pv))+'"><span>Unir a</span> <b>'+esc(TYPES[nb.pv.type])+'</b> <span>(antes)</span></button>':'')+
+      (nb.nx?'<button type="button" data-gfix="'+esc(k+'|nx|'+gapId(J,nb.nx))+'"><span>Unir a</span> <b>'+esc(TYPES[nb.nx.type])+'</b> <span>(después)</span></button>':'')+'</div></div>'});
   return h?'<div class="gfixc"><h3>'+ic('clock')+' <span>Huecos cortos sin clasificar</span></h3><p class="hint">Suelen salir al cambiar de minuto mientras eliges la actividad. Únelos al tramo que corresponda; no cambia nada si no lo pulsas.</p>'+h+'</div>':''}
-function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2];if(!J||!(b>a)||b-a>GAPMAX*MIN)return;var nb=gapNb(J,a,b),g=q[3]==='pv'?nb.pv:nb.nx;if(!g)return;
-  var old=snap(),w;if(q[3]==='pv'){w=wall(b);g.ed=w.d;g.et=w.t}else{w=wall(a);g.sd=w.d;g.st=w.t}
+/* Revisión de ChatGPT (24 dic): antes de modificar se comprueba que ese hueco EXACTO sigue existiendo en el cálculo actual
+   y que el tramo vecino es el mismo que se mostró. Si algo cambió (p. ej. se rellenó el minuto), no se toca nada. */
+function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2],side=q[3],gid=q[4];
+  var stale=function(){render();toast('La jornada ha cambiado desde que se mostró el hueco. Revísalo de nuevo; no se ha modificado nada.')};
+  if(!J||!(b>a)||b-a>GAPMAX*MIN||(side!=='pv'&&side!=='nx')||ambAt(a)||ambAt(b))return stale();
+  var r=analyze(J,nowMs());if(!(r.uncR||[]).some(function(p){return p.a===a&&p.b===b}))return stale();
+  var nb=gapNb(J,a,b),g=side==='pv'?nb.pv:nb.nx;if(!g||gapId(J,g)!==gid)return stale();
+  var old=snap(),w;if(side==='pv'){w=wall(b);g.ed=w.d;g.et=w.t}else{w=wall(a);g.sd=w.d;g.st=w.t}
   save();render();toast('Hueco de '+fmtD((b-a)/MIN)+' unido a '+TYPES[g.type]+'.',function(){restore(old)})}
 /* ---- Calendario e historial ---- */
 function jRow(r){var J=r.J;return'<button type="button" class="jl" data-openj="'+esc(J.id)+'"><span class="sw k-cond" style="width:38px;height:38px;border-radius:12px">'+ic('jor')+'</span><span class="tx"><b>'+esc(fmtDay(J.sd))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'en curso':r.open?'pendiente':esc(sw(r.e)))+' · '+esc(fmtD(r.elapsed))+'</small><small>'+esc([J.plate,J.veh,(J.from||J.to)?(J.from||'¿?')+' → '+(J.to||'¿?'):''].filter(Boolean).join(' · '))+'</small></span><span class="d"><b>'+esc(fmtD(r.tot.cond))+'</b><small>'+esc(kmF(r.km))+'</small></span></button>'}
@@ -2409,8 +2418,14 @@ function openJ(J,dk,mode){
   if(!J){var lo=null;M.A.forEach(function(r){if(r.J.km1!=null||r.J.plate)lo=r.J});if(lo){if(lo.km1!=null)$('jK0').value=odoF(lo.km1);$('jPlate').value=lo.plate;$('jVeh').value=lo.veh;$('jType').value=lo.ttype}else{$('jPlate').value='';$('jVeh').value='';$('jType').value=''}}
   else{$('jPlate').value=J.plate;$('jVeh').value=J.veh;$('jType').value=J.ttype}
   $('jFrom').value=J?J.from:'';$('jTo').value=J?J.to:'';$('jNote').value=J?J.note:'';
-  $('wJDel').hidden=!J;endHint('j');proOpenJ(mode);openS('sJ');
+  $('wJDel').hidden=!J;endHint('j');JACT=null;jActUpd();$('wJAct').hidden=mode!=='start';proOpenJ(mode);openS('sJ');
 }
+/* 2027.3.10 · Iniciar jornada y primera actividad en una sola operación (propuesta de ChatGPT).
+   Sin preselección: hay que elegir una actividad o «Más tarde» (el flujo anterior). La actividad empieza a la misma hora
+   que la jornada (la hora editable de arriba), así no queda ningún minuto sin clasificar. */
+var JACT=null;
+function jActUpd(){document.querySelectorAll('#jAct [data-jact]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.jact===JACT))})}
+$('jAct').addEventListener('click',function(e){var b=e.target.closest('[data-jact]');if(!b)return;JACT=b.dataset.jact;jActUpd();if($('eJ').dataset.jact){$('eJ').textContent='';delete $('eJ').dataset.jact}});
 $('fJ').onsubmit=function(ev){ev.preventDefault();var E=$('eJ');
   var s=toUTC($('jSd').value,$('jSt').value);if(!s){E.textContent=$('jSt').value?'Esa hora de inicio no existe (cambio de hora) o no es válida.':'Indica la fecha y la hora de inicio.';return}
   var ed=JMODE==='start'?'':$('jEd').value,et=JMODE==='start'?'':$('jEt').value;
@@ -2418,6 +2433,7 @@ $('fJ').onsubmit=function(ev){ev.preventDefault();var E=$('eJ');
   if(et&&!ed){E.textContent='Indica la fecha de finalización.';return}
   if(ed){var e=toUTC(ed,et);if(!e){E.textContent='Esa hora de finalización no existe (cambio de hora) o no es válida.';return}if(e.ms<=s.ms){E.textContent='La finalización tiene que ser posterior al inicio.';return}if(e.ms-s.ms>48*H){E.textContent='La jornada dura más de 48 h. Revisa las fechas.';return}}
   if(JMODE==='start'&&s.ms>Date.now()+5*MIN){E.textContent='La hora de inicio está en el futuro.';return}
+  if(JMODE==='start'&&!JACT){E.textContent='Elige la primera actividad o «Más tarde».';E.dataset.jact='1';return}
   var k0=parseKm($('jK0').value),k1=JMODE==='start'?null:parseKm($('jK1').value);
   if(Number.isNaN(k0)||Number.isNaN(k1)){E.textContent='Revisa el kilometraje: solo números (por ejemplo 340.855).';return}
   var old=snap(),rec={sd:$('jSd').value,st:$('jSt').value,ed:ed,et:et,km0:k0,km1:k1,plate:$('jPlate').value.trim().toUpperCase().slice(0,20),veh:$('jVeh').value.trim().slice(0,40),ttype:$('jType').value.trim().slice(0,40),from:$('jFrom').value.trim().slice(0,60),to:$('jTo').value.trim().slice(0,60),note:$('jNote').value.trim().slice(0,300)};
@@ -2426,11 +2442,12 @@ $('fJ').onsubmit=function(ev){ev.preventDefault();var E=$('eJ');
     if(JMODE==='edit'&&editJ.active&&!ed){rec.km1=null}
     Object.assign(editJ,rec)}
   else{rec.id=uid();rec.prev='pend';rec.seg=[];rec.live=null;rec.active=JMODE==='start';
+    if(JMODE==='start'&&JACT&&JACT!=='later'&&TYPES[JACT])rec.live={type:JACT,sd:rec.sd,st:rec.st,note:'',plan:null};
     var prevR=null;M.A.forEach(function(r){if(r.s<s.ms)prevR=r});
     if(prevR&&!prevR.open&&(s.ms-prevR.end)>=9*H&&JMODE==='start')rec.prev='pend';
     S.jor.push(rec);editJ=rec;proSubmitJ()}
   selJ=editJ.id;setDay(rec.sd);save();closeS('sJ');UI.tab=JMODE==='start'?'inicio':'jornada';render();
-  toast(JMODE==='start'?'Jornada iniciada. Elige la actividad.':wasEdit?'Jornada actualizada':'Jornada guardada. Añade sus tramos.',function(){restore(old)});
+  toast(JMODE==='start'?(rec.live?'Jornada iniciada con '+TYPES[rec.live.type]+' desde las '+rec.st+'.':'Jornada iniciada. Elige la actividad.'):wasEdit?'Jornada actualizada':'Jornada guardada. Añade sus tramos.',function(){restore(old)});
   if(JMODE==='start'&&rec.prev==='pend'){setTimeout(function(){var r=M.A.filter(function(x){return x.J===rec})[0];if(r&&(r.prev?!r.prev.open:true))toast('Confirma en la pestaña Jornada si antes descansaste: así calculo las horas límite.')},3400)}
 };
 $('bJDel').onclick=function(){var J=editJ;confirmDlg('¿Eliminar esta jornada?','Se eliminará la jornada del '+sd(J.sd)+' '+J.st+' y sus '+J.seg.length+' tramos.','Eliminar',function(){
@@ -2448,16 +2465,30 @@ function openA(k,o){var r=activeR();if(!r)return;aType=k;aOpts=o||{};$('eA').tex
    había cambiado el minuto, quedaba 1 min sin clasificar y se bloqueaban los cálculos de pausas.
    Ahora: si el hueco es de 2 min o menos, se propone empezar justo donde terminó lo anterior y se dice en pantalla;
    si es mayor, se avisa de cuántos minutos quedarán sin clasificar y se ofrece un botón. El conductor siempre confirma. */
-var AGAP=null,AGAPMAX=2;
-function aGapBase(r){var le=lastEnd(r.J);return le!=null?Math.max(le,r.s):r.s}
-function aGapSet(r){var el=$('aGap');AGAP=null;el.innerHTML='';if(!r||r.J.live)return;
-  var base=aGapBase(r),gm=Math.round((nowMs()-base)/MIN),w=wall(base),de=lastEnd(r.J)!=null&&base>r.s?'al terminar el último tramo':'al iniciar la jornada';
-  if(gm<=0)return;
-  if(gm<=AGAPMAX){$('aSd').value=w.d;$('aSt').value=w.t;el.innerHTML='<p class="hint agap">'+ic('ok')+'<span><span>Empieza a las '+w.t+', '+de+'.</span> <span>Así no quedan minutos sin clasificar. Puedes cambiar la hora.</span></span></p>';return}
-  AGAP=base;el.innerHTML='<div class="agap agw"><p class="hint">'+ic('clock')+'<span><span>Desde las '+w.t+' ('+de+') no hay actividad: quedarán '+fmtD(gm)+' sin clasificar.</span></span></p><button type="button" id="aGapUse">Empezar a las '+w.t+'</button></div>';
-  $('aGapUse').onclick=function(){var x=wall(AGAP);$('aSd').value=x.d;$('aSt').value=x.t;$('aGap').innerHTML='<p class="hint agap">'+ic('ok')+'<span><span>Empieza a las '+x.t+', '+de+'.</span> <span>Así no quedan minutos sin clasificar. Puedes cambiar la hora.</span></span></p>'}}
-$('aNow').onclick=function(){var n=wall(Date.now());$('aSd').value=n.d;$('aSt').value=n.t};
-document.querySelectorAll('[data-amin]').forEach(function(b){b.onclick=function(){var t=toUTC($('aSd').value,$('aSt').value);if(!t)return;var w=wall(t.ms+(+b.dataset.amin)*MIN);$('aSd').value=w.d;$('aSt').value=w.t}});
+var AGAP=null,AGAPMAX=2,AGR=null;
+/* Revisión de ChatGPT (24 dic): el aviso se recalcula con la fecha y hora ELEGIDAS (cambio manual, «Ahora», −5, −15),
+   sin volver a sobrescribir los campos; y ante una hora repetida por el cambio de hora de octubre no se da una duración
+   ni se sugiere hora (toUTC toma la primera aparición y la cifra podría salir de 1 h de más). */
+function ambAt(ms){var w=wall(ms),t=toUTC(w.d,w.t);return!!(t&&t.amb)}
+function aGapBase(r){var J=r.J,le=null,src=null;J.seg.forEach(function(g){var b=toUTC(g.ed,g.et);if(b&&(le==null||b.ms>le)){le=b.ms;src=b}});
+  var s0=toUTC(J.sd,J.st);if(le==null||le<=r.s)return{ms:r.s,amb:!!(s0&&s0.amb),de:'al iniciar la jornada'};
+  return{ms:le,amb:!!(src&&src.amb),de:'al terminar el último tramo'}}
+function aGapOk(w,de){return'<p class="hint agap">'+ic('ok')+'<span><span>Empieza a las '+w.t+', '+de+'.</span> <span>Así no quedan minutos sin clasificar. Puedes cambiar la hora.</span></span></p>'}
+function aGapMsg(){var el=$('aGap');AGAP=null;el.innerHTML='';var r=AGR;if(!r||r.J.live||!$('sA').classList.contains('on'))return;
+  var B=aGapBase(r),w=wall(B.ms),t=toUTC($('aSd').value,$('aSt').value);
+  if(B.amb||ambAt(nowMs())||(t&&t.amb)){el.innerHTML='<div class="agap agw"><p class="hint">'+ic('clock')+'<span><span>Hora repetida por el cambio de hora (de 2:00 a 3:00): no puedo calcular con seguridad si queda un hueco.</span> <span>Revisa la hora antes de confirmar.</span></span></p></div>';return}
+  if(!t)return;var gm=Math.round((t.ms-B.ms)/MIN);
+  if(gm===0){el.innerHTML=aGapOk(w,B.de);return}
+  if(gm<0)return;
+  AGAP=B.ms;el.innerHTML='<div class="agap agw"><p class="hint">'+ic('clock')+'<span><span>Desde las '+w.t+' ('+B.de+') no hay actividad: quedarán '+fmtD(gm)+' sin clasificar.</span></span></p><button type="button" id="aGapUse">Empezar a las '+w.t+'</button></div>';
+  $('aGapUse').onclick=function(){var x=wall(AGAP);$('aSd').value=x.d;$('aSt').value=x.t;aGapMsg()}}
+function aGapSet(r){AGR=r||null;$('aGap').innerHTML='';AGAP=null;if(!r||r.J.live)return;
+  var B=aGapBase(r),gm=Math.round((nowMs()-B.ms)/MIN);
+  if(!B.amb&&!ambAt(nowMs())&&gm>0&&gm<=AGAPMAX){var w=wall(B.ms);$('aSd').value=w.d;$('aSt').value=w.t}
+  setTimeout(aGapMsg,0)}
+['aSd','aSt'].forEach(function(id){$(id).addEventListener('input',aGapMsg);$(id).addEventListener('change',aGapMsg)});
+$('aNow').onclick=function(){var n=wall(Date.now());$('aSd').value=n.d;$('aSt').value=n.t;aGapMsg()};
+document.querySelectorAll('[data-amin]').forEach(function(b){b.onclick=function(){var t=toUTC($('aSd').value,$('aSt').value);if(!t)return;var w=wall(t.ms+(+b.dataset.amin)*MIN);$('aSd').value=w.d;$('aSt').value=w.t;aGapMsg()}});
 $('fA').onsubmit=function(ev){ev.preventDefault();var r=activeR(),E=$('eA');if(!r){closeS('sA');return}var J=r.J;
   var t=toUTC($('aSd').value,$('aSt').value);if(!t){E.textContent='Hora no válida o inexistente por el cambio de hora.';return}
   if(t.ms>Date.now()+MIN){E.textContent='La hora está en el futuro.';return}

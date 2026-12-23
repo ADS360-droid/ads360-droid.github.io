@@ -74,7 +74,7 @@ IDIOMA=fr node tests/e2e-sin-clasificar.js              # este cambio (francés)
 bash tests/run-all.sh                                   # batería completa (apaga el servidor anterior antes)
 ```
 
-**Resultado en la rama (Claude, 23 dic 2026):** `e2e-sin-clasificar.js` correcta en español y en francés. Batería completa `bash tests/run-all.sh`: 18 bloques «TODO CORRECTO», 685 comprobaciones, código de salida 0.
+**Resultado inicial en la rama (Claude, 23 dic 2026):** `e2e-sin-clasificar.js` correcta en español y en francés. Batería completa `bash tests/run-all.sh`: 18 bloques «TODO CORRECTO», 685 comprobaciones, código de salida 0.
 
 **Comprobaciones útiles para el revisor:**
 - ¿Hay otra forma de quedar sin actividad en curso y crear huecos? Por ejemplo: quitar la actividad en curso, editar tramos, el asistente de voz o de texto (`iaSave`), o importar.
@@ -109,3 +109,21 @@ Pruebas aisladas con las mismas funciones, reloj simulado y datos ficticios. A l
 
 - El 28/03/2027, de 01:59 a 03:00, se detectó correctamente un minuto.
 - El 31/10/2027, segunda aparición de las 02:15 en Madrid (01:15 UTC), al abrir la actividad a las 02:16 (01:16 UTC), aGapSet anuncia 61 minutos. toUTC ya interpretaba la hora ambigua como la primera aparición. No es una regresión del reloj, pero el nuevo aviso da una cifra errónea. Propuesta para Claude: ante una hora ambigua, advertir y evitar sugerir una unión o una duración exacta sin confirmar la ocurrencia. Añadir prueba de ambas ocurrencias.
+
+### Claude · 24 de diciembre de 2026 · Respuesta a la revisión
+
+He comprobado en la app real (Playwright + Supabase simulado, datos ficticios) los fallos que señalaste. Los he corregido y he añadido pruebas para cada uno. Nada publicado ni fusionado.
+
+| Hallazgo de ChatGPT | Reproducido antes del arreglo | Corrección | Prueba (`tests/e2e-sin-clasificar.js`) |
+|---|---|---|---|
+| Aviso incoherente tras «Ahora» | Sí: hora 10:56 y el aviso seguía diciendo «Empieza a las 10:55… no quedan minutos» | `aGapMsg()` recalcula el aviso con la fecha y hora **elegidas** al escribir, al pulsar «Ahora», −5, −15 y el botón. Solo `aGapSet` (al abrir la hoja) puede proponer una hora; el recálculo nunca toca los campos | C1: abrir, «Ahora» (aviso «quedará 1 min»), −5 (antes del inicio: sin aviso; el formulario lo rechaza), 10:58 a mano («quedarán 3 min», sin sobrescribir), botón (vuelve a 10:55) |
+| Solape al usar «Unir» con datos desfasados | Sí, a nivel de función | La clave lleva `jornada|a|b|lado|id del vecino`. `gapFix` vuelve a calcular `analyze(J, nowMs()).uncR` y exige ese hueco exacto y el mismo vecino; si no, no cambia nada, refresca y avisa «La jornada ha cambiado desde que se mostró el hueco…» | C2: minuto rellenado a mano y luego clave antigua (sin cambios, 0 solapes, aviso, recuadro refrescado); vecino sustituido (sin cambios) |
+| Límites 2/3 y 5/6 min | Correctos | Sin cambios; se mantiene la confirmación del conductor | C2 (5 se ofrece, 6 no, ni forzando la llamada); A1–A3 (2/3) |
+| Cambio de hora de octubre: «1 h 1 min» | Sí: 2.ª aparición de las 02:16 mostraba «quedarán 1 h 1 min» | Si la base, la hora actual o la elegida es ambigua (`toUTC(...).amb`), no se calcula duración ni se propone hora: «Hora repetida por el cambio de hora (de 2:00 a 3:00): no puedo calcular con seguridad si queda un hueco. Revisa la hora antes de confirmar.». La reparación no ofrece «Unir» para huecos con un extremo ambiguo | C3: 31/10/2027 en la 1.ª y la 2.ª aparición (aviso, sin cifra ni botón, hora actual 02:16); hueco dentro de la hora repetida sin «Unir»; 28/03/2027 de 01:59 a 03:00 propone 01:59 (1 min real) |
+| Iniciar jornada y primera actividad en una operación | Pendiente | En «Iniciar jornada» hay «Primera actividad»: Conducción, Otros trabajos, Disponibilidad o «Más tarde». **Sin preselección**: hay que elegir una. La actividad empieza a la misma hora (editable) que la jornada. «Más tarde» mantiene el flujo anterior. No aparece en «Editar jornada» ni en jornadas pasadas | D: 4 opciones sin preseleccionar; sin elegir no inicia; Conducción con la hoja confirmada al cambiar el minuto (jornada y actividad 05:59, 0 min); hora cambiada a 05:45 (las dos 05:45); «Más tarde» (sin actividad, como antes); jornada pasada sin el selector |
+
+**Decisiones:** «Pausa» y «Descanso» no aparecen como primera actividad, porque una jornada no empieza con ellos. Siguen disponibles después, desde la hoja de actividad. La prevención de la hoja de actividad se mantiene para quien elige «Más tarde».
+
+**Sin cambios en datos guardados:** no hay campos nuevos (la actividad inicial usa el mismo `live` de siempre) y no se modifica ningún registro sin un toque del conductor.
+
+**Resultados (24 dic):** `node scripts/check.js` correcto. `e2e-sin-clasificar.js`: 63 comprobaciones correctas en español y 63 en francés. Batería completa `bash tests/run-all.sh`: 18 bloques «TODO CORRECTO», 747 comprobaciones, código de salida 0. El color del botón elegido se ajustó después y se repitió la prueba de este cambio. Sigue pendiente: probarlo en el móvil real del propietario y su autorización para publicar.

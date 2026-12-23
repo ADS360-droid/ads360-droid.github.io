@@ -3,6 +3,8 @@
       ya no deja 1 min sin clasificar; con más de 2 min la app avisa y ofrece un botón, pero respeta la hora elegida.
    B) Reparación (390 px): los huecos cortos ya guardados (≤ 5 min) se pueden unir al tramo anterior o al siguiente
       con un toque y «Deshacer». Los huecos largos y el resto de registros no cambian.
+   C) Revisión de ChatGPT (24 dic): aviso coherente con la hora elegida, «Unir» con datos desfasados, cambio de hora.
+   D) Iniciar jornada y primera actividad en una sola operación.
    Uso: node tests/e2e-sin-clasificar.js [url] [carpeta-capturas]   ·   IDIOMA=fr para comprobar el francés */
 const {chromium}=require('playwright');const APP=process.argv[2]||'http://localhost:8090/',SH=process.argv[3]||'',FR=process.env.IDIOMA==='fr';let fails=0;
 function ok(c,m){console.log((c?'  ✔ ':'  ✘ ')+m);if(!c)fails++}
@@ -13,7 +15,8 @@ async function nuevo(b,w,at,data){const ctx=await b.newContext({viewport:{width:
   pg.al=async()=>{for(let i=0;i<3;i++){const x=await pg.$('#alertBox.on button');if(!x)break;await x.click().catch(()=>{});await pg.waitForTimeout(100)}};
   return{ctx,pg}}
 async function iniciar(pg){await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150)}
-async function confirmarInicio(pg){await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);await pg.al()}
+/* Desde la revisión de ChatGPT hay que elegir la primera actividad o «Más tarde»: estos casos prueban el flujo «Más tarde» */
+async function confirmarInicio(pg,act){await pg.click('#jAct [data-jact="'+(act||'later')+'"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);await pg.al()}
 async function abrirActividad(pg,q){await pg.al();await pg.evaluate(()=>{const b=document.querySelector('#heroBox [data-qact],[data-qact]');b&&b.click()});await pg.waitForTimeout(200);await pg.click('#qList [data-q="'+q+'"]');await pg.waitForTimeout(200)}
 const st=pg=>pg.evaluate(()=>{const L=ADS360_test.live(),r=L.r,J=ADS360_core.getReal().jor.slice(-1)[0];return{unc:r.tot.unc||0,pend:!!L.pend,why:L.why||'',Jst:J.st,live:J.live&&J.live.st,seg:J.seg.map(s=>s.type+' '+s.st+'–'+s.et)}});
 const T=s=>s.replace(/\s+/g,' ').trim();
@@ -86,4 +89,80 @@ const T=s=>s.replace(/\s+/g,' ').trim();
  await pg.reload();await pg.waitForTimeout(1200);J=await pg.evaluate(()=>ADS360_core.getReal().jor.find(j=>j.id==='jB'));ok(J.seg.find(s=>s.id==='c1').st==='06:00'&&J.seg.find(s=>s.id==='c1').et==='09:01','los cambios se conservan al recargar');
  const ov=await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);ok(!ov,'nada se sale de la pantalla');
  ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close();
+
+ console.log('\nC) Revisión de ChatGPT (390 px)'+(FR?' · francés':''));
+ const J1=(sd,st,seg,live)=>({jor:[{id:'jC',sd,st,ed:'',et:'',km0:1000,plate:'1234ABC',prev:'si',active:true,seg:seg||[],live:live||null}],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}});
+ const gap=pg=>pg.evaluate(()=>document.getElementById('aGap').innerText.replace(/\s+/g,' ').trim());
+ /* C1: inicio 10:55, hoja abierta 10:56; luego «Ahora», −5, cambio manual y botón */
+ {const {ctx,pg}=await nuevo(b,390,'10:56:10',J1('2026-12-21','10:55'));await abrirActividad(pg,'cond');
+  ok((await pg.inputValue('#aSt'))==='10:55'&&(FR?/Commence à 10:55/:/Empieza a las 10:55/).test(await gap(pg)),'al abrir: 10:55 y «Empieza a las 10:55»');
+  await pg.click('#aNow');await pg.waitForTimeout(80);let g=await gap(pg);
+  ok((await pg.inputValue('#aSt'))==='10:56'&&(FR?/1 min resteront non classés/:/quedarán 1 min sin clasificar/).test(g)&&!/no quedan|aucune minute/.test(g),'tras «Ahora» (10:56): el aviso pasa a «quedará 1 min sin clasificar» (antes seguía diciendo 10:55)');
+  await pg.click('[data-amin="-5"]');await pg.waitForTimeout(80);g=await gap(pg);ok((await pg.inputValue('#aSt'))==='10:51'&&g==='','tras −5 (10:51, antes del inicio): sin aviso engañoso (el formulario lo rechazará)');
+  await pg.fill('#aSt','10:58');await pg.waitForTimeout(80);g=await gap(pg);ok((FR?/3 min resteront/:/quedarán 3 min sin clasificar/).test(g),'cambio manual a 10:58: «quedarán 3 min»');
+  ok((await pg.inputValue('#aSt'))==='10:58','el aviso no sobrescribe la hora que escribe el conductor');
+  await pg.click('#aGapUse');await pg.waitForTimeout(80);ok((await pg.inputValue('#aSt'))==='10:55'&&(FR?/Commence à 10:55/:/Empieza a las 10:55/).test(await gap(pg)),'el botón vuelve a 10:55 y el aviso se actualiza');
+  if(SH)await pg.screenshot({path:SH+'/C1-aviso-coherente-390'+(FR?'-fr':'')+'.png'});
+  ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
+ /* C2: el botón «Unir» se pulsa después de que el minuto se haya rellenado por otro camino (clave desfasada) */
+ {const d=J1('2026-12-21','06:00',[{id:'c1',type:'cond',sd:'2026-12-21',st:'06:01',ed:'2026-12-21',et:'09:00'}],{type:'pausa',sd:'2026-12-21',st:'09:00'});d.jor[0].active=true;
+  const {ctx,pg}=await nuevo(b,390,'09:20:00',d);await pg.evaluate(()=>ADS360_core.go('jornada'));await pg.waitForTimeout(250);
+  const key=await pg.getAttribute('[data-gfix*="|nx|"]','data-gfix');ok(!!key&&/\|nx\|c1$/.test(key),'el botón identifica el tramo vecino ('+(key||'').split('|').slice(3).join('|')+')');
+  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor[0].seg.push({id:'o1',type:'otros',sd:'2026-12-21',st:'06:00',ed:'2026-12-21',et:'06:01',note:'Rellenado a mano'});c.setReal(R)});await pg.waitForTimeout(200);
+  const before=await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]));
+  await pg.evaluate(k=>{const x=document.createElement('button');x.type='button';x.dataset.gfix=k;document.body.appendChild(x);x.click();x.remove()},key);await pg.waitForTimeout(250);
+  const after=await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]));const sol=await pg.evaluate(()=>{const J=ADS360_core.getReal().jor[0];return ADS360_core.analyze?ADS360_core.analyze(J).tot.sol:0});
+  ok(after===before&&!sol,'con la clave antigua no se modifica nada y no aparece ningún solape');
+  ok((FR?/La journée a changé/:/La jornada ha cambiado desde que se mostró el hueco/).test(await pg.innerText('#toast')),'y avisa: «La jornada ha cambiado… no se ha modificado nada»');
+  ok(!(await pg.$('[data-gfix]')),'el recuadro se refresca (ese hueco ya no existe)');
+  /* vecino distinto del mostrado: misma franja pero el tramo siguiente se ha sustituido */
+  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor[0].seg=R.jor[0].seg.filter(x=>x.id!=='o1');c.setReal(R)});await pg.waitForTimeout(200);
+  const key2=await pg.getAttribute('[data-gfix*="|nx|"]','data-gfix');
+  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));const g=R.jor[0].seg.find(x=>x.id==='c1');g.id='c1b';g.type='otros';c.setReal(R)});await pg.waitForTimeout(200);
+  const b2=await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]));await pg.evaluate(k=>{const x=document.createElement('button');x.type='button';x.dataset.gfix=k;document.body.appendChild(x);x.click();x.remove()},key2);await pg.waitForTimeout(200);
+  ok(await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]))===b2,'si el tramo vecino ya no es el mostrado, tampoco se modifica nada');
+  /* límites: 5 min se puede unir; 6 min no, ni llamando directamente */
+  await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor[0].seg=[{id:'c5',type:'cond',sd:'2026-12-21',st:'06:05',ed:'2026-12-21',et:'07:00'},{id:'c6',type:'cond',sd:'2026-12-21',st:'07:06',ed:'2026-12-21',et:'09:00'}];c.setReal(R)});await pg.waitForTimeout(200);
+  const ks=await pg.$$eval('[data-gfix]',x=>x.map(e=>e.dataset.gfix));ok(ks.some(k=>/\|nx\|c5$/.test(k))&&!ks.some(k=>/\|nx\|c6$/.test(k)),'5 min: se ofrece unir · 6 min: no se ofrece');
+  const b3=await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]));const a6=Date.parse('2026-12-21T07:00:00+01:00'),b6=a6+6*60000;
+  await pg.evaluate(k=>{const x=document.createElement('button');x.type='button';x.dataset.gfix=k;document.body.appendChild(x);x.click();x.remove()},'jC|'+a6+'|'+b6+'|nx|c6');await pg.waitForTimeout(200);
+  ok(await pg.evaluate(()=>JSON.stringify(ADS360_core.getReal().jor[0]))===b3,'un hueco de 6 min no se une ni forzando la llamada');
+  ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
+ /* C3: cambio de hora. Octubre (hora repetida): sin cifra ni sugerencia en las dos apariciones. Marzo: 1 min correcto. */
+ async function dst(iso,sd,st){const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await ctx.route(/supabase\.co/,r=>r.abort());
+  await ctx.addInitScript(([d,fr])=>{localStorage.setItem('ads360-pwa-welcome','1');localStorage.setItem('ads360-config-v3',JSON.stringify(fr?{theme:'dark',lang:'fr'}:{theme:'dark'}));localStorage.setItem('ads360-tacografo-v1',JSON.stringify(d))},[J1(sd,st),FR]);
+  await ctx.clock.install({time:new Date(iso)});const pg=await ctx.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));await pg.goto(APP);await pg.waitForTimeout(1300);
+  pg.al=async()=>{for(let i=0;i<3;i++){const x=await pg.$('#alertBox.on button');if(!x)break;await x.click().catch(()=>{})}};await abrirActividad(pg,'cond');
+  const o={st:await pg.inputValue('#aSt'),g:await gap(pg),btn:!!(await pg.$('#aGapUse'))};await ctx.close();return o}
+ for(const [lab,iso] of [['1.ª aparición (02:16, UTC 00:16)','2027-10-31T00:16:10Z'],['2.ª aparición (02:16, UTC 01:16)','2027-10-31T01:16:10Z']]){
+  const o=await dst(iso,'2027-10-31','02:15');
+  ok((FR?/Heure répétée/:/Hora repetida por el cambio de hora/).test(o.g)&&!/\d+ h \d+ min|1 h|61/.test(o.g)&&!o.btn&&o.st==='02:16','31 oct 2027, jornada 02:15, actividad '+lab+': avisa de la hora repetida, sin cifra (antes «1 h 1 min») ni sugerencia; hora actual 02:16')}
+ {const o=await dst('2027-03-28T01:00:30Z','2027-03-28','01:59');ok(o.st==='01:59'&&(FR?/Commence à 01:59/:/Empieza a las 01:59/).test(o.g),'28 mar 2027, jornada 01:59 y actividad a las 03:00 (1 min real): propone 01:59')}
+ {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await ctx.route(/supabase\.co/,r=>r.abort());
+  const d={jor:[{id:'jD',sd:'2027-10-31',st:'01:50',ed:'2027-10-31',et:'04:00',km0:1,km1:2,plate:'1234ABC',prev:'si',seg:[{id:'d1',type:'cond',sd:'2027-10-31',st:'01:50',ed:'2027-10-31',et:'02:10'},{id:'d2',type:'cond',sd:'2027-10-31',st:'02:11',ed:'2027-10-31',et:'04:00'}]}],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{}};
+  await ctx.addInitScript(dd=>{localStorage.setItem('ads360-pwa-welcome','1');localStorage.setItem('ads360-config-v3',JSON.stringify({theme:'dark'}));localStorage.setItem('ads360-tacografo-v1',JSON.stringify(dd))},d);
+  await ctx.clock.install({time:new Date('2027-10-31T08:00:00Z')});const pg=await ctx.newPage();await pg.goto(APP);await pg.waitForTimeout(1300);await pg.evaluate(()=>{ADS360_core.go('jornada')});await pg.evaluate(()=>{const i=document.getElementById('jPick');i.value='2027-10-31';i.dispatchEvent(new Event('change',{bubbles:true}))});await pg.waitForTimeout(250);
+  ok(!(await pg.$('[data-gfix]')),'hueco dentro de la hora repetida de octubre: no se ofrece «Unir» (se corrige a mano)');await ctx.close()}
+
+ console.log('\nD) Iniciar jornada y primera actividad en una sola operación (360 px)'+(FR?' · francés':''));
+ {const {ctx,pg}=await nuevo(b,360,'05:59:40');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);
+  ok(await pg.isVisible('#wJAct'),'«Iniciar jornada» muestra «Primera actividad»');
+  const pr=await pg.$$eval('#jAct [data-jact]',x=>x.map(e=>e.innerText.trim()+':'+e.getAttribute('aria-pressed')));
+  ok(pr.length===4&&pr.every(t=>/:false$/.test(t))&&(FR?/Plus tard/:/Más tarde/).test(pr.join()),'4 opciones, ninguna preseleccionada (tampoco Conducción): '+pr.map(t=>t.split(':')[0]).join(' · '));
+  await pg.click('#fJ [type=submit]');await pg.waitForTimeout(150);
+  ok((FR?/Choisissez la première activité/:/Elige la primera actividad o «Más tarde»/).test(await pg.innerText('#eJ'))&&await pg.isVisible('#sJ'),'sin elegir no inicia: «Elige la primera actividad o «Más tarde»»');
+  await pg.click('#jAct [data-jact="cond"]');ok(await pg.getAttribute('#jAct [data-jact="cond"]','aria-pressed')==='true'&&!(await pg.innerText('#eJ')).trim(),'al elegir Conducción se marca y desaparece el error');
+  if(SH)await pg.screenshot({path:SH+'/D-inicio-una-operacion-360'+(FR?'-fr':'')+'.png'});
+  await pg.at('06:00:10');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
+  ok((FR?/Journée commencée avec Conduite depuis 05:59/:/Jornada iniciada con Conducción desde las 05:59/).test(await pg.innerText('#toast')),'aviso: «Jornada iniciada con Conducción desde las 05:59»');
+  await pg.at('06:30:00');const s=await st(pg);ok(s.Jst==='05:59'&&s.live==='05:59'&&s.unc===0&&!s.seg.length,'una sola operación: jornada y Conducción desde 05:59, 0 min sin clasificar');
+  ok(!(await pg.isVisible('#sA')),'no hace falta abrir la hoja de actividad');ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
+ {const {ctx,pg}=await nuevo(b,360,'06:00:00');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);await pg.fill('#jSt','05:45');await pg.click('#jAct [data-jact="otros"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
+  const s=await st(pg);ok(s.Jst==='05:45'&&s.live==='05:45','con la hora de inicio cambiada a 05:45, «Otros trabajos» empieza también a las 05:45');await ctx.close()}
+ {const {ctx,pg}=await nuevo(b,360,'06:00:00');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);await pg.click('#jAct [data-jact="later"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
+  const s=await pg.evaluate(()=>ADS360_core.getReal().jor.slice(-1)[0]);ok(s.active&&!s.live&&!s.seg.length,'«Más tarde»: jornada iniciada sin actividad (como antes), sin inventar nada');
+  ok((FR?/Journée commencée\. Choisissez l’activité\./:/Jornada iniciada\. Elige la actividad\./).test(await pg.innerText('#toast')),'y pide elegir la actividad después');await ctx.close()}
+ {const {ctx,pg}=await nuevo(b,360,'12:00:00');await pg.evaluate(()=>{ADS360_core.go('jornada')});await pg.waitForTimeout(200);
+  await pg.evaluate(()=>{const x=document.createElement('button');x.type='button';x.dataset.newjd='2026-12-20';document.body.appendChild(x);x.click();x.remove()});await pg.waitForTimeout(250);
+  ok(await pg.isVisible('#sJ')&&!(await pg.isVisible('#wJAct')),'«Añadir jornada pasada» no muestra «Primera actividad» (solo al iniciar)');await ctx.close()}
  await b.close();console.log(fails?'\n✘ '+fails+' fallo(s)':'\nTODO CORRECTO');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});
