@@ -11,6 +11,10 @@ function detect(){var c=cfg();if(c.lang==='es'||c.lang==='fr')return c.lang;retu
 var LANG=detect();
 
 var FR={
+'Previsión mensual':'Prévision mensuelle','Pagadas aparte':'Payées séparément','Pendientes aparte':'À payer séparément','Incluidas en nómina':'Retenues sur salaire','Día de vencimiento':'Jour d’échéance','Solo mes':'Mois uniquement','Próximo vencimiento':'Prochaine échéance','Vencida':'Échue','Adelantar':'Payer en avance','Confirmar pago':'Confirmer le paiement','Cuotas pagadas':'Mensualités payées','Sin cuotas pendientes':'Tout est payé',
+'El presupuesto cuenta cada cuota aparte una vez. No la añadas también a Movimientos.':'Le budget compte chaque mensualité séparée une seule fois. Ne l’ajoutez pas aux opérations.',
+'Hay cuotas sin día definido. Edita la deuda para incluirlas en este periodo.':'Certaines mensualités n’ont pas de jour défini. Modifiez la dette pour les inclure dans cette période.',
+'Si falta ese día, se usa el último del mes. La forma de pago se aplica a toda la deuda.':'Si ce jour n’existe pas, le dernier jour du mois est retenu. Le mode de paiement vaut pour toute la dette.',
 /* --- Marca y navegación --- */
 'Cada kilómetro cuenta':'Chaque kilomètre compte','Cada kilómetro cuenta.':'Chaque kilomètre compte.','ADS 360 PRO · Cada kilómetro cuenta.':'ADS 360 PRO · Chaque kilomètre compte.',
 'MODO SIMULADOR · Practicas sin modificar tu historial real':'MODE SIMULATEUR · Entraînez-vous sans modifier votre historique réel',

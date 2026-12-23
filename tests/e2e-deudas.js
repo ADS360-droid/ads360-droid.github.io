@@ -31,7 +31,7 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  await pg.fill('#fMonth','2027-04');await pg.dispatchEvent('#fMonth','change');ok((await t('#mpBox')).includes('Abril 2027 no tiene desglose propio'),'abril no copia el presupuesto de marzo');
  await pg.fill('#fMonth','2027-03');await pg.dispatchEvent('#fMonth','change');
  console.log('2. Deudas y cuotas');
- await pg.click('[data-dbnew]');ok((await pg.inputValue('#dbTot'))===''&&(await pg.inputValue('#dbN'))==='','formulario de deuda vacío');
+ await pg.click('#debtCard > summary');await pg.click('[data-dbnew]');ok((await pg.inputValue('#dbTot'))===''&&(await pg.inputValue('#dbN'))==='','formulario de deuda vacío');
  await pg.fill('#dbName','Deuda inventada');await pg.fill('#dbTot','1.000');await pg.fill('#dbN','6');await pg.fill('#dbStart','2027-03');
  ok((await t('#dbPrev')).includes('5 cuotas de 166,67 € y una última de 166,65 €'),'última cuota ajustada: suma exacta 1.000 €');
  await pg.click('#dbSave');await pg.waitForTimeout(150);
@@ -44,6 +44,10 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  const n0=await pg.evaluate(()=>ADS360_core.getReal().fin.length),k0=await t('#fKpis');await pg.click('[data-dbpay$="|0"]');await pg.waitForTimeout(150);
  ok(await pg.evaluate(()=>ADS360_core.getReal().fin.length)===n0&&(await t('#fKpis'))===k0&&/Faltante −46,67 €/.test(await t('#dbPlan')),'PAGO SIN DUPLICADOS: ni movimiento nuevo ni doble resta');
  let l=await t('#dbList');ok(/Pagado 166,67 € · 1\/6/.test(l)&&/Saldo restante 833,33 €/.test(l)&&/Cuotas pendientes 5/.test(l),'pagadas 1 · pendientes 5 · saldo 833,33 €');
+ await pg.click('[data-dbpay$="|1"]');await pg.click('#cOk');await pg.waitForTimeout(200);
+ ok((await pg.evaluate(()=>ADS360_core.getReal().fin.length))===n0&&/Faltante −213,34 €/.test(await t('#dbPlan')),'adelanto en marzo sin movimiento duplicado');
+ await pg.click('[data-dbpay$="|1"]');await pg.click('#cOk');await pg.waitForTimeout(200);
+ ok(/Faltante −46,67 €/.test(await t('#dbPlan')),'deshacer adelanto restaura la previsión');
  await pg.click('[data-dbedit]');await pg.click('[data-dbm=desc]');await pg.click('#dbSave');await pg.waitForTimeout(150);plan=await t('#dbPlan');console.log('    [descontada] '+plan);
  ok(/Gastos previstos 1\.030,00 €/.test(plan)&&/Sobrante 120,00 €/.test(plan),'CUOTA YA DESCONTADA: no se resta otra vez · quedan 120 €');
  console.log('3. Partes de empresa');
@@ -60,6 +64,6 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  const P2=await perfil(b),q=P2.pg;await q.evaluate(()=>ADS360_core.go('copias'));await q.setInputFiles('#fImp',file);await q.waitForTimeout(300);await q.click('#cOk');await q.waitForTimeout(300);
  const st2=await q.evaluate(()=>({debts:ADS360_core.getReal().debts,mplan:ADS360_core.getCfg().mplan,fin:ADS360_core.getReal().fin.length,jor:ADS360_core.getReal().jor.length}));
  ok(JSON.stringify(st2.debts)===JSON.stringify(st.debts)&&JSON.stringify(st2.mplan)===JSON.stringify(st.mplan)&&st2.jor===1,'perfil nuevo restaurado: deuda, cuota pagada, presupuesto y registros idénticos');
- await q.evaluate(()=>ADS360_core.go('finanzas'));const p2=(await q.innerText('#dbPlan')).replace(/\s+/g,' ');ok(/Sobrante 120,00 €/.test(p2),'tras restaurar, la previsión coincide');
+ await q.evaluate(()=>ADS360_core.go('finanzas'));await q.click('#debtCard > summary');const p2=(await q.innerText('#dbPlan')).replace(/\s+/g,' ');ok(/Sobrante 120,00 €/.test(p2),'tras restaurar, la previsión coincide');
  for(const x of [pg,q])ok(!x.errs.length,'sin errores JS '+x.errs.join('|'));
  await b.close();console.log(fails?'FALLOS '+fails:'TODO CORRECTO');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});

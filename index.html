@@ -735,6 +735,20 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz-n .pin{padding:0 4%}.pz-n .pin .big{font-size:19px!important;white-space:nowrap}.pz-n .pin .pfa,.pz-n .pin svg{display:none}
 .pz-n .pzn .psm{margin:0!important;text-align:left}.pz-n .hxbtn{min-height:44px;padding:0 14px}
 </style>
+<style>
+#debtCard{background:#101615;color:#fff;border:1px solid #283731;color-scheme:dark}
+#debtCard summary{display:list-item;cursor:pointer;padding:7px 0;font-weight:750;font-size:17px}
+#debtCard summary::marker{color:#47e1a4}
+#dbBrief{display:block;color:#86ecc3;font-size:14px;font-weight:550;margin-top:6px;overflow-wrap:anywhere}
+#debtCard .dbbox{background:#191f1e;overflow-wrap:anywhere}
+#debtCard .dbbox .dbbox{padding:9px}
+#debtCard .dbline{flex-wrap:wrap}
+#debtCard .dbline span{min-width:95px}
+#debtCard button[aria-pressed=true]{background:#40df9e;color:#09241b}
+#debtCard .dbrow button{min-height:44px}
+#debtCard .kpi small,#debtCard .hint{color:#c3d0cc}
+#debtCard select option{background:#171f1e;color:white}
+</style>
 </head>
 <body>
 <div id="simBar">MODO SIMULADOR · Practicas sin modificar tu historial real</div>
@@ -803,7 +817,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
   <div class="pnav"><button id="fPrev" aria-label="Anterior">‹</button><b id="fLab"></b><button id="fNext" aria-label="Siguiente">›</button></div>
   <div class="card"><div class="ch"><h2>Balance privado</h2><span>Nunca se incluye en los documentos de empresa</span></div><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div></div>
   <div class="card"><div class="ch"><h2>Presupuesto y objetivo</h2></div><label for="fMonth" style="margin-top:0">Mes y año del presupuesto</label><input type="month" id="fMonth" min="2000-01" max="2100-12"><div class="two"><div><label for="fBud">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><p class="hint" id="fBudHint">Presupuesto general: se usa en los meses que no tienen desglose propio.</p><div id="mpBox"></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></div>
-  <div class="card debtc" id="debtCard"><div class="ch"><h2>Deudas y cuotas</h2><span>Solo en este dispositivo y en tu copia personal. No se sincroniza ni sale en los partes de empresa.</span></div><div id="dbPlan"></div><div id="dbList"></div><div id="dbForm"></div></div>
+  <details class="card debtc" id="debtCard"><summary>Deudas y cuotas<span id="dbBrief"></span></summary><p class="hint">Solo en este dispositivo y en tu copia personal. No se sincroniza ni sale en los partes de empresa.</p><div id="dbPeriod"></div><div id="dbList"></div><div id="dbForm"></div><details open><summary>Previsión mensual</summary><div id="dbPlan"></div></details></details>
   <div class="rowb"><button class="pri" data-addfin="out"></button><button data-addfin="in"></button></div>
   <div class="card"><div class="ch"><h2>Por categorías</h2></div><div id="fCats"></div></div>
   <div class="card"><div class="ch"><h2>Movimientos</h2><span id="fCount"></span></div><div id="fList"></div></div>
@@ -812,7 +826,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.7</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.8</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1985,8 +1999,9 @@ function renderFin(){
   var hours=a.work/60,mo=F0.day.slice(0,7),ma=monthAgg(+mo.slice(0,4),+mo.slice(5,7));
   var k=[['Gastos',eur(a.gas)],['Ingresos',eur(a.ing)],['Ahorro registrado',eur(a.aho),a.aho<0],['Coste medio por jornada',a.jn?eur(Math.round(a.gas/a.jn)):'Sin jornadas'],['Ingreso por hora trabajada',hours>0&&a.ing?eur(Math.round(a.ing/hours))+'/h':'—'],['Ingreso por km',a.km>0&&a.ing?(a.ing/100/a.km).toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' €/km':'—']];
   $('fKpis').innerHTML=k.map(function(x){return'<div class="kpi"><small>'+x[0]+'</small><b'+(x[2]?' class="neg"':'')+'>'+esc(x[1])+'</b></div>'}).join('');
-  var BUD=budFor(mo),bh='';if(BUD!=null){var left=BUD-ma.gas,p=Math.min(100,ma.gas/BUD*100||0);bh='<p class="line" style="margin-top:12px">Presupuesto de '+esc(cap(MESL[+mo.slice(5,7)-1]))+': <b>'+esc(eur(BUD))+'</b> · Restante: <b style="color:'+(left<0?'var(--bad)':'var(--acc)')+'">'+esc(eur(left))+'</b></p><div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+p+'%"></i></div>'}
+  var BUD=budFor(mo),bh='';if(BUD!=null){var forecast=monthPlan(mo),left=BUD-ma.gas,p=Math.min(100,ma.gas/BUD*100||0);bh='<p class="line" style="margin-top:12px">Presupuesto de '+esc(cap(MESL[+mo.slice(5,7)-1]))+': <b>'+esc(eur(BUD))+'</b> · Restante: <b style="color:'+(left<0?'var(--bad)':'var(--acc)')+'">'+esc(eur(left))+'</b></p><div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+p+'%"></i></div>'}
   else bh='<p class="hint">Define un presupuesto mensual más abajo para ver el restante.</p>';
+  if(forecast&&forecast.ap)bh+='<p class="hint">Cuotas aparte · '+esc(eur(forecast.ap))+'</p><p class="line"><b>'+(forecast.res==null?'Restante tras reservar cuotas · '+esc(eur(left-forecast.ap)):'Margen previsto con cuotas · '+esc(eur(forecast.res)))+'</b></p>';
   $('fBudget').innerHTML=bh+'<p class="hint">Las horas trabajadas y los km salen de tus jornadas del periodo. Las multas solo cuentan si las registras como «Multas confirmadas».</p>';
   var L=S.fin.filter(function(f){return f.d>=R[0]&&f.d<R[1]}).sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});
   var byC={};L.forEach(function(f){var k2=f.kind+'|'+f.cat;byC[k2]=(byC[k2]||0)+f.amt});
@@ -2826,12 +2841,38 @@ function cleanPro(o,out){
 /* ---------- Deudas y cuotas (privado: nunca entra en partes ni documentos de empresa) ---------- */
 function cleanDebt(d){if(!d||typeof d!=='object')return null;var t=Math.round(+d.total),n=Math.round(+d.n);if(!(t>0&&t<1e10&&n>=1&&n<=360)||!reYM.test(d.start||''))return null;
   var paid={};if(d.paid&&typeof d.paid==='object')Object.keys(d.paid).forEach(function(k){var i=+k;if(i>=0&&i<n&&reD.test(d.paid[k]||''))paid[i]=d.paid[k]});
-  return{id:String(d.id||uid()).slice(0,40),name:String(d.name||'Deuda').slice(0,60),total:t,n:n,start:d.start,prov:!!d.prov,mode:d.mode==='desc'?'desc':'aparte',paid:paid,note:String(d.note||'').slice(0,200)}}
+  return{id:String(d.id||uid()).slice(0,40),name:String(d.name||'Deuda').slice(0,60),total:t,n:n,start:d.start,day:Number.isInteger(d.day)&&d.day>=1&&d.day<=31?d.day:0,prov:!!d.prov,mode:d.mode==='desc'?'desc':'aparte',paid:paid,note:String(d.note||'').slice(0,200)}}
 function ymAdd(ym,k){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1)}
 function ymName(ym){return cap(MESL[+ym.slice(5,7)-1])+' '+ym.slice(0,4)}
 /* Cuotas iguales redondeadas al céntimo; la última ajusta la diferencia para que la suma sea exacta (p. ej. 100,00 € en 3 → 33,33 + 33,33 + 33,34). */
 function quotas(d){var q=Math.round(d.total/d.n),out=[];for(var i=0;i<d.n;i++){var a=i<d.n-1?q:d.total-q*(d.n-1);out.push({i:i,ym:ymAdd(d.start,i),amt:a,paid:d.paid[i]||''})}
   if(out.length>1&&out[out.length-1].amt<=0){var base=Math.floor(d.total/d.n);out.forEach(function(x,i){x.amt=i<d.n-1?base:d.total-base*(d.n-1)})}return out}
+function dueDate(d,ym){
+  if(!d.day)return '';
+  return ym+'-'+pad(Math.min(d.day,daysIn(+ym.slice(0,4),+ym.slice(5))));
+}
+function dueText(d,q){return d.day?ddmm(dueDate(d,q.ym)):ymName(q.ym)}
+function debtPeriod(range){
+  var left=0,next='',paid=0,pending=0,net=0,unknown=0;
+  (S.debts||[]).forEach(function(d){
+    quotas(d).forEach(function(q){
+      var when=q.paid||dueDate(d,q.ym);
+      if(!q.paid){
+        left+=q.amt;
+        var key=when||q.ym;
+        if(!next||key<next)next=key;
+      }
+      if(!when){
+        if(q.ym+'-01'>=range[1]||ymEnd(q.ym)<=range[0])return;
+        if(q.ym+'-01'<range[0]||ymEnd(q.ym)>range[1]){unknown++;return}
+      }else if(when<range[0]||when>=range[1])return;
+      if(d.mode==='desc')net+=q.amt;
+      else if(q.paid)paid+=q.amt;
+      else pending+=q.amt;
+    });
+  });
+  return {left:left,next:next,paid:paid,pending:pending,net:net,unknown:unknown};
+}
 function debtSum(d){var qs=quotas(d),p=0,np=0;qs.forEach(function(x){if(x.paid){p+=x.amt;np++}});return{qs:qs,paid:p,np:np,left:d.total-p,nl:d.n-np}}
 /* ---------- Plan mensual: ingreso neto y gastos base por categoría, SOLO del mes en que se define (nunca se copia a otros meses) ---------- */
 var MPC=[['alquiler','Alquiler',['alquiler','vivienda']],['comida','Comida',['alimentacion','cafe']],['moto','Moto y transporte',['moto','transporte','combpers']],['luz','Luz',['luz']],['agua','Agua',['agua']],['telefono','Teléfono y WiFi',['telefono']],['otros','Otros gastos',['otrosout','aparcamiento','alojamiento']]];
@@ -2846,7 +2887,7 @@ function mpCalc(ym){var p=mpGet(ym);if(!p)return null;var d0=ym+'-01',d1=ymEnd(y
 function budFor(ym){var c=mpCalc(ym);return c?c.prev:CFG.budget}
 /* Previsión del mes. Las cuotas «aparte» se suman a los gastos; las «descontadas» ya están fuera del ingreso y NO se restan otra vez.
    Marcar una cuota pagada no crea ningún movimiento en Gastos: así no se cuenta dos veces. */
-function monthPlan(ym){var mp=mpCalc(ym),bud=mp?mp.prev:CFG.budget,ap=0,de=0,items=[];(S.debts||[]).forEach(function(d){quotas(d).forEach(function(q){if(q.ym===ym){items.push({d:d,q:q});if(d.mode==='desc')de+=q.amt;else ap+=q.amt}})});
+function monthPlan(ym){var mp=mpCalc(ym),bud=mp?mp.prev:CFG.budget,ap=0,de=0,items=[];(S.debts||[]).forEach(function(d){quotas(d).forEach(function(q){if((q.paid?q.paid.slice(0,7):q.ym)===ym){items.push({d:d,q:q});if(d.mode==='desc')de+=q.amt;else ap+=q.amt}})});
   var base=mp?mp.proj:bud,gas=base==null?null:base+ap,inc=mp?mp.inc:null;return{ym:ym,inc:inc,mp:mp,bud:bud,base:base,ap:ap,de:de,items:items,gas:gas,res:inc!=null&&gas!=null?inc-gas:null}}
 function ensurePro(d){['fuel','trips','nights','veh','debts'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});if(!d.comp||typeof d.comp!=='object')d.comp={};return d}
 ensurePro(REAL);ensurePro(SIM);
@@ -3460,7 +3501,7 @@ document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('bac
 
 /* ---------- Finanzas protegidas ---------- */
 function renderFinPro(){var v=$('v-finanzas'),locked=!finVisible();Array.prototype.forEach.call(v.children,function(c){if(c.id==='finLock')c.hidden=!locked;else c.hidden=locked});
-  if(locked)return;renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
+  if(locked){$('debtCard').open=false;return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
   $('fBud').value=CFG.budget!=null?(CFG.budget/100).toFixed(2).replace('.',','):'';$('fGoal').value=CFG.saveGoal!=null?(CFG.saveGoal/100).toFixed(2).replace('.',','):'';$('fLockB').hidden=!CFG.pinHash;
   $('fMonth').value=F0.day.slice(0,7);renderMPlan();renderDebts()}
 $('fMonth').onchange=function(){var v=this.value;if(!reYM.test(v))return;F0.day=v+'-01';F0.mode='mes';MPE=false;DBF=null;render()};
@@ -3501,6 +3542,13 @@ function eurIn(c){return(c/100).toFixed(2).replace('.',',')}
 var DBF=null;/* formulario abierto: null | {id:'' (nueva) o id} */
 function renderDebts(){var ym=F0.day.slice(0,7),P=monthPlan(ym),h='';
   function line(a,b,c){return'<div class="dbline'+(c||'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+  var range=finRange(),z=debtPeriod(range);
+  $('dbBrief').textContent=(S.debts||[]).length?eur(z.left)+' · '+(z.next?(z.next.length===7?ymName(z.next):ddmm(z.next)):'Sin cuotas pendientes'):'';
+  $('dbPeriod').innerHTML='<div class="dbbox"><b>'+esc(range[2])+'</b>'+
+    line('Pagadas aparte',esc(eur(z.paid)))+line('Pendientes aparte',esc(eur(z.pending)))+
+    line('Incluidas en nómina',esc(eur(z.net)))+
+    (z.unknown?'<p class="hint">Hay cuotas sin día definido. Edita la deuda para incluirlas en este periodo.</p>':'')+
+    '<p class="hint">El presupuesto cuenta cada cuota aparte una vez. No la añadas también a Movimientos.</p></div>';
   h+='<div class="dbbox" style="margin-top:4px"><div class="ch" style="margin:0 0 4px"><h2 style="font-size:16px">Previsión de '+esc(ymName(ym))+'</h2><span>Cambia de mes con ‹ ›</span></div>';
   h+=line('Ingreso neto previsto',P.inc==null?'Sin definir':esc(eur(P.inc)));
   h+=line('Gastos base del mes',P.base==null?'Sin definir':esc(eur(P.base))+(P.mp&&P.mp.proj!==P.mp.prev?' <small>(previsto '+esc(eur(P.mp.prev))+'; lo gastado de más ya cuenta)</small>':''));
@@ -3510,11 +3558,11 @@ function renderDebts(){var ym=F0.day.slice(0,7),P=monthPlan(ym),h='';
   if(P.res!=null)h+=line(P.res<0?'Faltante':'Sobrante','<span style="color:'+(P.res<0?'#ff8a7e':'#2ed39a')+'">'+(P.res<0?'−':'')+esc(eur(Math.abs(P.res)))+'</span>',' tot');
   else h+='<p class="hint">Crea el desglose del mes en «Presupuesto y objetivo», con el ingreso neto previsto, para ver el resultado.</p>';
   h+='</div>';$('dbPlan').innerHTML=h;
-  var L=S.debts||[];$('dbList').innerHTML=(L.length?L.map(function(d){var s=debtSum(d),pct=Math.round(s.paid/d.total*100);
+  var L=S.debts||[];$('dbList').innerHTML=(L.length?L.map(function(d){var s=debtSum(d),next=s.qs.find(function(q){return !q.paid}),pct=Math.round(s.paid/d.total*100);
     return'<div class="dbbox"><div class="ch" style="margin:0 0 6px"><h2 data-noi18n style="font-size:16px">'+esc(d.name)+'</h2><span>'+esc(eur(d.total))+' · '+d.n+' meses · sin intereses</span></div>'+
-     '<div class="kpis">'+kpi('Pagado',eur(s.paid)+' · '+s.np+'/'+d.n,'pos')+kpi('Saldo restante',eur(s.left),s.left>0?'':'pos')+kpi('Cuotas pendientes',String(s.nl))+kpi(d.prov?'Inicio provisional':'Inicio',ymName(d.start))+'</div>'+
+     '<div class="kpis">'+kpi('Pagado',eur(s.paid)+' · '+s.np+'/'+d.n,'pos')+kpi('Saldo restante',eur(s.left),s.left>0?'':'pos')+kpi('Cuotas pendientes',String(s.nl))+kpi(d.prov?'Inicio provisional':'Inicio',dueText(d,s.qs[0]))+kpi('Cuotas pagadas',String(s.np))+kpi(next&&d.day&&dueDate(d,next.ym)<todayK()?'Vencida':'Próximo vencimiento',next?dueText(d,next):'—')+'</div>'+
      '<div class="bar"><i style="width:'+pct+'%"></i></div><p class="hint" style="margin:2px 0 6px">'+(d.mode==='desc'?'La cuota ya viene descontada de tu ingreso neto.':'La cuota se paga aparte: se suma a los gastos previstos del mes.')+' Marcar una cuota como pagada no crea un gasto nuevo: no la registres también en Movimientos.</p>'+
-     s.qs.map(function(q){return'<div class="dbrow"><div class="tx"><b>Cuota '+(q.i+1)+' · '+esc(ymName(q.ym))+(q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>')+'</b><small>'+(q.paid?'Pagada el '+esc(ddmm(q.paid)):'Sin pagar')+'</small></div><span class="am">'+esc(eur(q.amt))+'</span><button type="button" data-dbpay="'+esc(d.id)+'|'+q.i+'">'+(q.paid?'Desmarcar':'Marcar pagada')+'</button></div>'}).join('')+
+     s.qs.map(function(q){return'<div class="dbrow"><div class="tx"><b>Cuota '+(q.i+1)+' · '+esc(dueText(d,q))+(q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>')+'</b><small>'+(q.paid?'Pagada el '+esc(ddmm(q.paid)):'Sin pagar')+'</small></div><span class="am">'+esc(eur(q.amt))+'</span><button type="button" data-dbpay="'+esc(d.id)+'|'+q.i+'">'+(q.paid?'Desmarcar':todayK()<(dueDate(d,q.ym)||q.ym)?'Adelantar':'Marcar pagada')+'</button></div>'}).join('')+
      '<div class="rowb"><button type="button" data-dbedit="'+esc(d.id)+'">Editar</button><button type="button" class="del" data-dbdel="'+esc(d.id)+'">Eliminar deuda</button></div></div>'}).join(''):'<p class="hint">No tienes deudas registradas.</p>')+(DBF?'':'<div class="rowb"><button type="button" class="pri" data-dbnew="1">Añadir deuda</button></div>');
   renderDebtForm()}
 function renderDebtForm(){var box=$('dbForm');if(!DBF){box.innerHTML='';return}var d=DBF.id?(S.debts||[]).filter(function(x){return x.id===DBF.id})[0]:null,locked=d&&debtSum(d).np>0;
@@ -3524,28 +3572,40 @@ function renderDebtForm(){var box=$('dbForm');if(!DBF){box.innerHTML='';return}v
    '<div class="two"><div><label for="dbTot">Importe total (€)</label><input id="dbTot" inputmode="decimal" placeholder="0,00" value="'+(d?eurIn(v.total):'')+'"'+(locked?' disabled':'')+'></div><div><label for="dbN">Número de meses</label><input id="dbN" inputmode="numeric" placeholder="Ej.: 6" value="'+(d?v.n:'')+'"'+(locked?' disabled':'')+'></div></div>'+
    (locked?'<p class="hint">Hay cuotas pagadas: el importe y los meses no se pueden cambiar.</p>':'')+
    '<div class="two"><div><label for="dbStart">Mes de la primera cuota</label><input id="dbStart" type="month" value="'+esc(v.start)+'"></div><div><label class="chk2" style="margin-top:34px"><input type="checkbox" id="dbProv"'+(v.prov?' checked':'')+'> Mes provisional</label></div></div>'+
+   '<label for="dbDay">Día de vencimiento</label><select id="dbDay"><option value="">Solo mes</option>'+Array.from({length:31},function(_,i){return '<option value="'+(i+1)+'"'+(v.day===i+1?' selected':'')+'>'+(i+1)+'</option>'}).join('')+'</select><p class="hint">Si falta ese día, se usa el último del mes. La forma de pago se aplica a toda la deuda.</p>'+
    '<span class="lb">¿Cómo se paga la cuota?</span><div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="dbMode"><button type="button" data-dbm="aparte" aria-pressed="'+(v.mode!=='desc')+'">La pago aparte</button><button type="button" data-dbm="desc" aria-pressed="'+(v.mode==='desc')+'">Ya descontada de mi ingreso</button></div>'+
    '<div id="dbPrev"></div><p class="err" id="eDb"></p><div class="rowb"><button type="button" class="pri" id="dbSave">Guardar deuda</button><button type="button" id="dbCancel">Cancelar</button></div></div>';
   ['dbTot','dbN','dbStart'].forEach(function(i){$(i).oninput=debtPrev});debtPrev()}
-function debtForm(){var t=parseEur($('dbTot').value),n=parseInt($('dbN').value,10),st=$('dbStart').value,m=$('dbMode').querySelector('[aria-pressed=true]');
-  return{name:$('dbName').value.trim()||'Deuda',total:t,n:n,start:st,prov:$('dbProv').checked,mode:m?m.dataset.dbm:'aparte'}}
-function debtPrev(){var f=debtForm(),p=$('dbPrev');if(!(f.total>0)||!(f.n>=1&&f.n<=360)||!reYM.test(f.start)){p.innerHTML='';return}
+function debtForm(){var t=parseEur($('dbTot').value),n=Number($('dbN').value),st=$('dbStart').value,m=$('dbMode').querySelector('[aria-pressed=true]');
+  return{name:$('dbName').value.trim()||'Deuda',total:t,n:n,start:st,day:Number($('dbDay').value),prov:$('dbProv').checked,mode:m?m.dataset.dbm:'aparte'}}
+function debtPrev(){var f=debtForm(),p=$('dbPrev');if(!(f.total>=f.n)||!Number.isInteger(f.n)||!(f.n>=1&&f.n<=360)||!reYM.test(f.start)){p.innerHTML='';return}
   var qs=quotas({total:f.total,n:f.n,start:f.start,paid:{}}),eq=qs.filter(function(q){return q.amt===qs[0].amt}).length;
   p.innerHTML='<p class="hint" style="margin-top:10px">'+(eq===qs.length?qs.length+' cuotas de '+esc(eur(qs[0].amt)):eq+' cuotas de '+esc(eur(qs[0].amt))+' y una última de '+esc(eur(qs[qs.length-1].amt)))+', de '+esc(ymName(qs[0].ym))+' a '+esc(ymName(qs[qs.length-1].ym))+'. Total: '+esc(eur(f.total))+'.</p>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#debtCard button');if(!b)return;var dd=b.dataset;
+  if(!finVisible())return;
   if(dd.dbnew){DBF={id:''};renderDebts();setTimeout(function(){var n=$('dbName');if(n)n.focus()},50);return}
   if(dd.dbedit){DBF={id:dd.dbedit};renderDebts();return}
   if(dd.dbm){$('dbMode').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});return}
   if(b.id==='dbCancel'){DBF=null;renderDebts();return}
   if(b.id==='dbSave'){var f=debtForm(),old=DBF.id?(S.debts||[]).filter(function(x){return x.id===DBF.id})[0]:null,locked=old&&debtSum(old).np>0;
     if(locked){f.total=old.total;f.n=old.n}
-    if(!(f.total>0)){$('eDb').textContent='Escribe el importe total.';return}if(!(f.n>=1&&f.n<=360)){$('eDb').textContent='Escribe el número de meses (1 a 360).';return}if(!reYM.test(f.start)){$('eDb').textContent='Elige el mes de la primera cuota.';return}
-    var nd=cleanDebt({id:old?old.id:uid(),name:f.name,total:f.total,n:f.n,start:f.start,prov:f.prov,mode:f.mode,paid:old?old.paid:{},note:old?old.note:''});
-    if(!S.debts)S.debts=[];if(old)S.debts[S.debts.indexOf(old)]=nd;else S.debts.push(nd);DBF=null;save();render();toast(old?'Deuda actualizada':'Deuda añadida. No se ha registrado ningún pago.');return}
-  if(dd.dbdel){var d=(S.debts||[]).filter(function(x){return x.id===dd.dbdel})[0];if(!d)return;confirmDlg('¿Eliminar la deuda «'+d.name+'»?','Se borrarán la deuda y el registro de sus cuotas pagadas. Tus movimientos de Finanzas no cambian.','Eliminar deuda',function(){var old=snap();S.debts=S.debts.filter(function(x){return x!==d});save();render();toast('Deuda eliminada',function(){restore(old)})});return}
-  if(dd.dbpay){var p=dd.dbpay.split('|'),d2=(S.debts||[]).filter(function(x){return x.id===p[0]})[0],i=+p[1];if(!d2)return;
+    if(!(f.total>0)){$('eDb').textContent='Escribe el importe total.';return}if(!Number.isInteger(f.n)||!(f.n>=1&&f.n<=360)){$('eDb').textContent='Escribe el número de meses (1 a 360).';return}if(!reYM.test(f.start)){$('eDb').textContent='Elige el mes de la primera cuota.';return}
+    if(f.total>=1e10||f.total<f.n){$('eDb').textContent='Revisa el importe. Cada cuota debe ser de al menos un céntimo.';return}
+    if(DBF.id&&!old)return;
+    var nd=cleanDebt({id:old?old.id:uid(),name:f.name,total:f.total,n:f.n,start:f.start,day:f.day,prov:f.prov,mode:f.mode,paid:old?old.paid:{},note:old?old.note:''});
+    if(!nd)return;if(!S.debts)S.debts=[];if(old)S.debts[S.debts.indexOf(old)]=nd;else S.debts.push(nd);DBF=null;save();render();toast(old?'Deuda actualizada':'Deuda añadida. No se ha registrado ningún pago.');return}
+  if(dd.dbdel){var d=(S.debts||[]).filter(function(x){return x.id===dd.dbdel})[0];if(!d)return;confirmDlg('¿Eliminar la deuda «'+d.name+'»?','Se borrarán la deuda y el registro de sus cuotas pagadas. Tus movimientos de Finanzas no cambian.','Eliminar deuda',function(){var old=snap();S.debts=S.debts.filter(function(x){return x!==d});DBF=null;save();render();toast('Deuda eliminada',function(){restore(old)})});return}
+  if(dd.dbpay){var p=dd.dbpay.split('|'),d2=(S.debts||[]).filter(function(x){return x.id===p[0]})[0],i=+p[1];if(!d2||!Number.isInteger(i)||i<0||i>=d2.n)return;
     if(d2.paid[i]){confirmDlg('¿Desmarcar la cuota '+(i+1)+'?','Volverá a figurar como pendiente.','Desmarcar',function(){delete d2.paid[i];save();render()});return}
-    d2.paid[i]=todayK();save();render();toast('Cuota '+(i+1)+' marcada como pagada. No se ha añadido a tus gastos.');return}
+    var q=quotas(d2)[i],date=todayK();
+    function payNow(){
+      if(d2.paid[i]||!finVisible()||S.debts.indexOf(d2)<0)return;
+      d2.paid[i]=date;save();render();toast('Pago registrado · '+ddmm(date));
+    }
+    if(date<(dueDate(d2,q.ym)||q.ym)||date.slice(0,7)!==q.ym){
+      confirmDlg('¿Registrar el pago de '+eur(q.amt)+'?', 'Cuota '+(i+1)+' · '+dueText(d2,q)+'. '+(d2.mode==='desc'?'Ya incluida en nómina. No se descontará otra vez.':'Se contará una sola vez, el '+ddmm(date)+'. No la añadas como gasto.'),'Confirmar pago',payNow);
+    }else payNow();
+    return}
 });
 
 /* ---------- Eventos de los módulos nuevos ---------- */
@@ -4017,7 +4077,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.7',$=function(i){return document.getElementById(i)};
+var VER='2027.3.8',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

@@ -1,20 +1,16 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.7",
-  "date": "2026-12-22",
+  "version": "2027.3.8",
+  "date": "2026-12-23",
   "critical": false,
   "notes": {
     "es": [
-      "Parte semanal de kilómetros: se rellena solo con los trayectos anotados en Jornada. Ya no hay que volver a escribirlos en «Añadir viaje».",
-      "Un trayecto sin llegada sale «Pendiente de llegada» y no suma km hasta que anotes la llegada. Cada tramo cuenta el día de su salida.",
-      "Los viajes añadidos a mano se conservan. Si uno coincide con un trayecto (misma ruta, fecha y km) se cuenta una sola vez; si solo se parece, se marca «Posible duplicado» y no se suma hasta que elijas «Es el mismo» o «Son distintos».",
-      "El documento exportado (PDF, Excel, CSV) muestra los mismos tramos y km que la app; la salida y la llegada de cada trayecto van en observaciones."
+      "Finanzas · Despliega Deudas y cuotas para ver el saldo, los pagos y el próximo vencimiento.",
+      "Elige el día de vencimiento y adelanta cuotas completas. El presupuesto usa el mes del pago y excluye las cuotas ya descontadas en nómina."
     ],
     "fr": [
-      "Rapport hebdomadaire des kilomètres : il se remplit avec les trajets notés dans Journée. Plus besoin de les ressaisir dans « Ajouter un trajet ».",
-      "Un trajet sans arrivée apparaît « Arrivée en attente » et ne compte pas de km tant que l’arrivée n’est pas notée. Chaque trajet compte le jour de son départ.",
-      "Les trajets ajoutés à la main sont conservés. S’il y a correspondance avec un trajet (même itinéraire, date et km), il n’est compté qu’une fois ; s’il est seulement similaire, il est marqué « Doublon possible » et non compté jusqu’à votre choix.",
-      "Le document exporté (PDF, Excel, CSV) affiche les mêmes trajets et km que l’app ; le départ et l’arrivée de chaque trajet figurent dans les observations."
+      "Finances · Ouvrez Dettes et mensualités pour consulter le solde, les paiements et la prochaine échéance.",
+      "Choisissez le jour d’échéance et payez une mensualité en avance. Le budget utilise le mois du paiement et exclut les retenues sur salaire."
     ]
   }
 }
