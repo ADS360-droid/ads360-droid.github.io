@@ -1,16 +1,16 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.8",
+  "version": "2027.3.9",
   "date": "2026-12-23",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Despliega Deudas y cuotas para ver el saldo, los pagos y el próximo vencimiento.",
-      "Elige el día de vencimiento y adelanta cuotas completas. El presupuesto usa el mes del pago y excluye las cuotas ya descontadas en nómina."
+      "Finanzas · Nuevo diseño premium oscuro: un círculo muestra tu dinero disponible del año, mes, semana o día.",
+      "Presupuesto diario y semanal automático, con movimientos, deudas y detalles en apartados desplegables. Tus datos y cálculos no cambian."
     ],
     "fr": [
-      "Finances · Ouvrez Dettes et mensualités pour consulter le solde, les paiements et la prochaine échéance.",
-      "Choisissez le jour d’échéance et payez une mensualité en avance. Le budget utilise le mois du paiement et exclut les retenues sur salaire."
+      "Finances · Nouveau design premium sombre : un cercle affiche l’argent disponible de l’année, du mois, de la semaine ou du jour.",
+      "Budget quotidien et hebdomadaire automatique, avec opérations, dettes et détails dans des sections dépliables. Vos données et calculs ne changent pas."
     ]
   }
 }

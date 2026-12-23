@@ -11,7 +11,7 @@ async function perfil(b){const ctx=await b.newContext({serviceWorkers:'block',vi
  /* En móvil cada fila muestra etiquetas («Previsto 600,00 €»); se quitan para comparar las cifras */
  const t=async s=>(await pg.innerText(s)).replace(/\s+/g,' ').replace(/(Previsto|Gastado|Queda|Saldo) (?=[\d−-])/g,'');
  const addFin=(id,d,cat,amt)=>pg.evaluate(([id,d,cat,amt])=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.fin.push({id,d,kind:'out',cat,amt,note:'inventado'});c.setReal(R)},[id,d,cat,amt]);
- await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor.push({id:'jx1',sd:'2027-03-01',st:'06:00',ed:'2027-03-01',et:'15:00',seg:[],prev:'si'});R.fin.push({id:'fprev',d:'2027-02-20',kind:'out',cat:'otrosout',amt:1000,note:''});c.setReal(R);c.go('finanzas')});
+ await pg.evaluate(()=>{const c=ADS360_core,R=JSON.parse(JSON.stringify(c.getReal()));R.jor.push({id:'jx1',sd:'2027-03-01',st:'06:00',ed:'2027-03-01',et:'15:00',seg:[],prev:'si'});R.fin.push({id:'fprev',d:'2027-02-20',kind:'out',cat:'otrosout',amt:1000,note:''});c.setReal(R);c.go('finanzas');document.querySelectorAll('#fpBud,#fpMore').forEach(d=>d.open=true)});
  console.log('1. Presupuesto mensual');
  ok(await pg.inputValue('#fMonth')==='2027-03','selector de mes y año en «Presupuesto y objetivo» (marzo 2027)');
  await pg.fill('#fMonth','2027-04');await pg.dispatchEvent('#fMonth','change');ok((await t('#fLab')).includes('Abril 2027'),'elegir abril 2027 cambia el mes');

@@ -22,6 +22,7 @@ if git fetch -q --depth=1 origin main 2>/dev/null; then
   kill $WEB 2>/dev/null; rm -rf "$MIG"
 else echo "  (sin acceso a main: prueba omitida)"; fi
 echo "== Presupuesto mensual, deudas y copia de seguridad (cifras inventadas)" && node tests/e2e-deudas.js || rc=1
+echo "== Finanzas premium: círculo, Año/Mes/Semana/Día, sin restar dos veces (cifras inventadas)" && node tests/e2e-finanzas-premium.js || rc=1
 echo "== Varios trayectos en una jornada (Sevilla → Madrid → Burgos → Girona, ficticio)" && node tests/e2e-varios-trayectos.js || rc=1
 echo "== Cierre de jornada sin repetir datos (ficticio)" && node tests/e2e-cierre.js || rc=1
 echo "== Pausa en curso, botones rápidos y Ruta completa (ficticio)" && node tests/e2e-ruta-pausa.js || rc=1

@@ -749,6 +749,77 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 #debtCard .kpi small,#debtCard .hint{color:#c3d0cc}
 #debtCard select option{background:#171f1e;color:white}
 </style>
+<style id="finPremium">
+/* ADS 360 PRO · Finanzas premium (2027.3.9). Solo afecta a la sección Finanzas. */
+body:has(#v-finanzas:not([hidden])){background:#050607}
+#v-finanzas.fprem{--bg:#050607;--card:#131518;--ink:#f3f5f6;--mute:#8f98a2;--line:#24282e;--soft:#1b1e22;--acc:#34d399;--acc-bg:#0f2a20;--btn:#34d399;--btn-ink:#03140d;--bad:#ff7a6e;--ok:#34d399;--k-otros:#3a4048;color:var(--ink)}
+.fprem .card{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:22px}
+.fprem input,.fprem select,.fprem textarea{background:#0d0f11;color:var(--ink);border-color:#2a2f35}
+.fprem button{background:#1b1e22;color:var(--ink);border-color:#2a2f35}
+.fprem button.pri{background:var(--acc);color:#03140d;border-color:var(--acc)}
+.fprem button.del{color:var(--bad)}
+.fprem .hint,.fprem small,.fprem .m{color:var(--mute)}
+.fphero{padding:6px 0 4px}
+.fseg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#111316;border:1px solid #23272c;border-radius:999px;padding:4px;margin-top:6px}
+.fseg button{position:relative;z-index:1;background:transparent!important;border:0!important;min-height:40px;border-radius:999px;font-size:14px;font-weight:700;color:#9aa3ad!important;padding:0 4px;transition:color .25s}
+.fseg button[aria-pressed=true]{color:#03140d!important}
+.fpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:linear-gradient(135deg,#6ee7b7,#10b981);transform:translateX(calc(var(--i,1)*100%));transition:transform .35s cubic-bezier(.3,.7,.2,1);box-shadow:0 4px 18px rgba(16,185,129,.35)}
+.fprem .pnav button{background:transparent;border:0;color:#c9d0d6}
+.fprem .pnav b{font-size:16px;font-weight:700;color:#e8ecef}
+.fring{position:relative;width:min(232px,64vw);aspect-ratio:1;margin:10px auto 4px}
+.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fring circle{fill:none;stroke-width:11}
+.fring .trk{stroke:#1d2125}
+.fring .val{stroke:url(#fpGr);stroke-linecap:round;stroke-dasharray:527.79;stroke-dashoffset:527.79;transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1),stroke .3s}
+.fring.neg .val{stroke:#ff7a6e}.fring.none .val{stroke:transparent}
+.fring .fin{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+.fring small{font-size:12.5px;letter-spacing:.02em;color:#8f98a2;line-height:1.25;max-width:100%}
+.fring b{font-size:clamp(24px,8vw,32px);font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.fring.neg b{color:#ff9a90}.fring.none b{font-size:20px;color:#c9d0d6;white-space:normal}
+.fring span{font-size:12.5px;color:#8f98a2;font-variant-numeric:tabular-nums}
+.fstat{margin:4px 0 0;text-align:center;font-size:14px;color:#c9d0d6;min-height:20px}
+.fstat b{color:#34d399}.fstat.warn b{color:#fbbf24}.fstat.bad b{color:#ff7a6e}
+.fstat button{margin-top:8px}
+.fkp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fkp2:empty{display:none}
+.fkp2 div{background:#131518;border:1px solid #24282e;border-radius:18px;padding:12px 14px;min-width:0}
+.fkp2 small{display:block;font-size:12.5px;color:#8f98a2}
+.fkp2 b{display:block;font-size:clamp(17px,5vw,21px);font-weight:800;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fpadd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fpadd button{border-radius:999px;min-height:46px;font-weight:700}
+.fpadd button{white-space:normal;line-height:1.15;text-align:center;padding:4px 10px;font-size:clamp(13.5px,4vw,16px);gap:6px}
+.fprem .debtc>summary::-webkit-details-marker{display:none}
+.fprem .debtc>summary::after{content:"";width:9px;height:9px;border-right:2px solid #8f98a2;border-bottom:2px solid #8f98a2;transform:rotate(45deg) translateY(-3px);transition:transform .25s;flex:none;margin-left:auto}
+.fprem .debtc[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.fprem .debtc>summary{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:0}
+.fprem .debtc>summary #dbBrief{grid-row:2;grid-column:1/-1}
+.fprem .debtc>summary::after{grid-row:1;grid-column:2;position:static!important;margin:0 4px 0 0!important}
+.fprem details.fpd>summary,.fprem .debtc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;font-size:16px;color:#fff;min-height:28px}
+.fprem details.fpd>summary::-webkit-details-marker{display:none}
+.fprem details.fpd>summary::after{content:"";width:9px;height:9px;border-right:2px solid #8f98a2;border-bottom:2px solid #8f98a2;transform:rotate(45deg) translateY(-3px);transition:transform .25s;flex:none;margin-left:auto}
+.fprem details.fpd[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.fprem details.fpd>summary span{margin-left:auto;font-size:13px;font-weight:600;color:#8f98a2}
+.fprem details.fpd[open]>summary{margin-bottom:8px}
+.fprem .debtc{background:#131518;border:1px solid #24282e}
+.fprem .debtc .dbbox{background:#0f1113;border-color:#24282e}
+.fprem .debtc .bar i,.fprem .bar i{background:linear-gradient(90deg,#6ee7b7,#10b981)}
+.fprem .debtc .dbtag.ok{background:#0f2a20;color:#34d399}
+.fprem .sgl{background:transparent;border:0;border-bottom:1px solid #1f2328;border-radius:0}
+.fprem .sgl:last-of-type{border-bottom:0}
+.fprem .sgl .sw{background:#1b1e22!important;color:#c9d0d6}
+.fprem .sgl[data-k=in] .sw{background:#0f2a20!important;color:#34d399}
+.fprem #fList .sgl.fphide{display:none}
+.fpall{width:100%;margin-top:8px;border-radius:999px;background:transparent!important;color:#34d399!important;border-color:#24282e!important;font-weight:700}
+.fph{font-size:15px;margin:16px 0 6px;color:#fff}
+.fprem #fpCalc .dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1f2328;font-size:14px}
+.fprem #fpCalc .dbline b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fprem #fpCalc .dbline.tot{border-bottom:0;font-size:15px}.fprem #fpCalc .dbline.tot b{color:#34d399}
+.fprem #fpCalc .dbline.tot.neg b{color:#ff7a6e}
+.fprem .kpi{background:#1b1e22}
+.fprem .fbars i.in{background:#34d399}.fprem .fbars i.out{background:#5b636d}
+@media (prefers-reduced-motion:reduce){.fpill,.fring .val{transition:none}}
+@media (max-width:360px){.fseg button{font-size:13px}.fkp2{gap:8px}.fkp2 div{padding:10px 12px}}
+</style>
 </head>
 <body>
 <div id="simBar">MODO SIMULADOR · Practicas sin modificar tu historial real</div>
@@ -811,22 +882,31 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 </section>
 
 <!-- FINANZAS -->
-<section class="view" id="v-finanzas" aria-label="Finanzas" hidden>
+<section class="view fprem" id="v-finanzas" aria-label="Finanzas" hidden>
   <div class="card" id="finLock" hidden><div class="ch"><h2>Finanzas protegidas</h2></div><p class="line">Esta sección es privada y está protegida con tu PIN.</p><div class="rowb"><button class="pri" id="finUnlock">Desbloquear con PIN</button></div></div>
-  <div class="seg3" style="margin-top:4px" id="fModeB"><button data-fm="dia">Día</button><button data-fm="semana">Semana</button><button data-fm="mes">Mes</button><button data-fm="ano">Año</button></div>
-  <div class="pnav"><button id="fPrev" aria-label="Anterior">‹</button><b id="fLab"></b><button id="fNext" aria-label="Siguiente">›</button></div>
-  <div class="card"><div class="ch"><h2>Balance privado</h2><span>Nunca se incluye en los documentos de empresa</span></div><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div></div>
-  <div class="card"><div class="ch"><h2>Presupuesto y objetivo</h2></div><label for="fMonth" style="margin-top:0">Mes y año del presupuesto</label><input type="month" id="fMonth" min="2000-01" max="2100-12"><div class="two"><div><label for="fBud">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><p class="hint" id="fBudHint">Presupuesto general: se usa en los meses que no tienen desglose propio.</p><div id="mpBox"></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></div>
+  <div class="fphero" id="fpHero">
+    <div class="fseg" id="fModeB" role="group" aria-label="Periodo"><i class="fpill" aria-hidden="true"></i><button data-fm="ano">Año</button><button data-fm="mes">Mes</button><button data-fm="semana">Semana</button><button data-fm="dia">Día</button></div>
+    <div class="pnav"><button id="fPrev" aria-label="Anterior">‹</button><b id="fLab"></b><button id="fNext" aria-label="Siguiente">›</button></div>
+    <div class="fring" id="fpRing"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="fpGr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><circle class="trk" cx="100" cy="100" r="84"/><circle class="val" id="fpArc" cx="100" cy="100" r="84"/></svg>
+      <div class="fin"><small id="fpLab"></small><b id="fpAmt">—</b><span id="fpSub"></span></div></div>
+    <p class="fstat" id="fpStat" aria-live="polite"></p>
+    <div class="fkp2" id="fpKpis"></div>
+    <div class="fpadd"><button class="pri" data-addfin="out"></button><button data-addfin="in"></button></div>
+  </div>
   <details class="card debtc" id="debtCard"><summary>Deudas y cuotas<span id="dbBrief"></span></summary><p class="hint">Solo en este dispositivo y en tu copia personal. No se sincroniza ni sale en los partes de empresa.</p><div id="dbPeriod"></div><div id="dbList"></div><div id="dbForm"></div><details open><summary>Previsión mensual</summary><div id="dbPlan"></div></details></details>
-  <div class="rowb"><button class="pri" data-addfin="out"></button><button data-addfin="in"></button></div>
-  <div class="card"><div class="ch"><h2>Por categorías</h2></div><div id="fCats"></div></div>
-  <div class="card"><div class="ch"><h2>Movimientos</h2><span id="fCount"></span></div><div id="fList"></div></div>
+  <details class="card fpd" id="fpMovs" open><summary>Movimientos<span id="fCount"></span></summary><div id="fList"></div><button type="button" class="fpall" id="fpAll" hidden></button></details>
+  <details class="card fpd" id="fpMore"><summary>Más información</summary>
+    <div id="fpCalc"></div>
+    <h3 class="fph">Balance privado</h3><p class="hint" style="margin-top:0">Nunca se incluye en los documentos de empresa</p><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div>
+    <h3 class="fph">Por categorías</h3><div id="fCats"></div>
+  </details>
+  <details class="card fpd" id="fpBud"><summary>Presupuesto y objetivo</summary><label for="fMonth" style="margin-top:0">Mes y año del presupuesto</label><input type="month" id="fMonth" min="2000-01" max="2100-12"><div class="two"><div><label for="fBud">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><p class="hint" id="fBudHint">Presupuesto general: se usa en los meses que no tienen desglose propio.</p><div id="mpBox"></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></details>
 </section>
 
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.8</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.9</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -3608,6 +3688,68 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     return}
 });
 
+
+/* ---------- Finanzas premium (2027.3.9): círculo de dinero disponible ----------
+   Ingreso del mes: el salario registrado; si aún no está, el ingreso neto previsto del desglose + otros ingresos registrados.
+   Fijos (alquiler, luz, agua, teléfono): lo previsto o lo gastado, lo mayor (nunca se suman los dos).
+   Cuotas «aparte» del mes: se reservan una vez (pagadas o no). Las descontadas en nómina no se restan otra vez.
+   Disponible = ingreso − fijos − cuotas aparte − resto de gastos del periodo. Sin desglose: presupuesto mensual − gastos. */
+var FPFIX=['alquiler','luz','agua','telefono'],FPALL=false,FPLAST=null;
+function fpFixCats(){var o={};MPC.forEach(function(c){if(FPFIX.indexOf(c[0])>=0)c[2].forEach(function(x){o[x]=1})});return o}
+function fpModel(ym){var d0=ym+'-01',d1=ymEnd(ym),mp=mpCalc(ym),P=monthPlan(ym),real=0,sal=false;
+  S.fin.forEach(function(f){if(f.kind==='in'&&f.d>=d0&&f.d<d1){real+=f.amt;if(f.cat==='salario')sal=true}});
+  if(mp&&(mp.inc!=null||real>0)){var fixed=0;mp.rows.forEach(function(r){if(FPFIX.indexOf(r.k)>=0)fixed+=Math.max(r.prev,r.gas)});
+    var inc=(sal||mp.inc==null)?real:mp.inc+real;return{ym:ym,kind:'plan',inc:inc,incReal:sal||mp.inc==null,fixed:fixed,ap:P.ap,de:P.de,start:inc-fixed-P.ap,fix:fpFixCats(),d0:d0,d1:d1}}
+  var b=budFor(ym);if(b!=null)return{ym:ym,kind:'bud',inc:null,fixed:0,ap:P.ap,de:P.de,start:b,fix:{},d0:d0,d1:d1};
+  return null}
+function fpFlex(M,a,b){if(a<M.d0)a=M.d0;if(b>M.d1)b=M.d1;var t=0;S.fin.forEach(function(f){if(f.kind==='out'&&f.d>=a&&f.d<b&&!M.fix[f.cat])t+=f.amt});return t}
+function fpDays(a,b){var n=0;while(a<b){n++;a=addDays(a,1)}return n}
+function fpDaily(M,t){if(t<M.d0)t=M.d0;var left=fpDays(t,M.d1);if(left<=0)return 0;return Math.floor((M.start-fpFlex(M,M.d0,t))/left)}
+function fpWeek(M,t){var mo=monday(t),a=mo<M.d0?M.d0:mo,b=addDays(mo,7);if(b>M.d1)b=M.d1;return{a:a,b:b,amt:fpDaily(M,a)*fpDays(a,b)}}
+function fpCount(el,to){var from=FPLAST==null?to:FPLAST;FPLAST=to;var red=false;try{red=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(red||from===to||document.hidden){el.textContent=eur(to);return}var t0=performance.now(),D=650;
+  var fr=0;(function step(n){fr++;var k=fr>80?1:Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);if(FPLAST!==to)return;el.textContent=eur(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step)})(t0)}
+function renderFinHero(){var mode=F0.mode,day=F0.day,ym=day.slice(0,7),tk=todayK(),idx={ano:0,mes:1,semana:2,dia:3}[mode];
+  $('fModeB').style.setProperty('--i',idx==null?1:idx);
+  var ring=$('fpRing'),arc=$('fpArc'),C=527.79,lab='',sub='',avail=null,base=null,stat='',cls='',kp=[],calc='';
+  function k2(l,v){kp.push('<div><small>'+l+'</small><b>'+esc(v)+'</b></div>')}
+  function line(a,b,c){return'<div class="dbline'+(c||'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+  if(mode==='ano'){var y=+day.slice(0,4),n=0,sa=0,sb=0;for(var m=1;m<=12;m++){var Mm=fpModel(y+'-'+pad(m));if(!Mm)continue;n++;sb+=Mm.start;sa+=Mm.start-fpFlex(Mm,Mm.d0,Mm.d1)}
+    var ya=periodAgg(y+'-01-01',(y+1)+'-01-01');lab='Disponible en '+y;if(n){avail=sa;base=sb;sub=n===1?'1 mes con presupuesto':n+' meses con presupuesto'}
+    k2('Ingresos',eur(ya.ing));k2('Gastos',eur(ya.gas))}
+  else{var M=fpModel(ym);
+    if(M){var mdays=daysIn(+ym.slice(0,4),+ym.slice(5,7)),flexM=fpFlex(M,M.d0,M.d1);
+      if(mode==='mes'){lab='Disponible en '+cap(MESL[+ym.slice(5,7)-1]);avail=M.start-flexM;base=M.start}
+      else if(mode==='semana'){var W=fpWeek(M,day);lab='Disponible esta semana';avail=W.amt-fpFlex(M,W.a,W.b);base=W.amt;sub='del '+(+W.a.slice(8))+' al '+(+addDays(W.b,-1).slice(8))+' de '+MESL[+ym.slice(5,7)-1]}
+      else{var dl=fpDaily(M,day);lab=day===tk?'Disponible hoy':'Disponible este día';avail=dl-fpFlex(M,day,addDays(day,1));base=dl}
+      if(mode!=='semana')sub=base>0?'de '+eur(base):'';
+      var ref=tk>=M.d0&&tk<M.d1?tk:tk<M.d0?M.d0:null;
+      if(ref){k2('Presupuesto diario',eur(Math.max(0,fpDaily(M,ref))));k2('Presupuesto semanal',eur(Math.max(0,fpWeek(M,ref).amt)))}
+      else{var ma=monthAgg(+ym.slice(0,4),+ym.slice(5,7));k2('Ingresos',eur(ma.ing));k2('Gastos',eur(ma.gas))}
+      calc='<h3 class="fph" style="margin-top:0">Cómo se calcula · '+esc(cap(MESL[+ym.slice(5,7)-1])+' '+ym.slice(0,4))+'</h3>';
+      if(M.kind==='plan'){calc+=line(M.incReal?'Ingresos registrados':'Ingreso neto previsto + otros ingresos',esc(eur(M.inc)))+line('Gastos fijos (alquiler, luz, agua, teléfono)','−'+esc(eur(M.fixed)))+line('Cuotas pagadas aparte','−'+esc(eur(M.ap)))+line('Libre para el día a día',esc(eur(M.start)))+line('Gastos del día a día',(flexM?'−':'')+esc(eur(flexM)))}
+      else calc+=line('Presupuesto del mes',esc(eur(M.start)))+line('Gastos del mes',(flexM?'−':'')+esc(eur(flexM)));
+      calc+=line('Disponible',(M.start-flexM<0?'−':'')+esc(eur(Math.abs(M.start-flexM))),' tot'+(M.start-flexM<0?' neg':''));
+      if(M.de)calc+='<p class="hint">Cuotas descontadas en nómina este mes: '+esc(eur(M.de))+'. Ya están fuera de tu ingreso neto y no se restan otra vez.</p>';
+      calc+='<p class="hint">Los fijos cuentan lo previsto o lo gastado, lo mayor, nunca los dos. Marcar una cuota como pagada no crea un gasto: no la añadas también a Movimientos.</p>'}
+    else{lab=mode==='mes'?'Disponible en '+cap(MESL[+ym.slice(5,7)-1]):mode==='semana'?'Disponible esta semana':'Disponible hoy'}}
+  ring.classList.remove('neg','none');
+  if(avail==null){ring.classList.add('none');FPLAST=null;$('fpAmt').textContent='Sin presupuesto';arc.style.strokeDashoffset=C;
+    stat='<span>Crea el desglose del mes para ver tu dinero disponible.</span><br><button type="button" class="pri" id="fpGoBud">Crear presupuesto</button>';cls='';
+    if(mode==='ano')stat='<span>Ningún mes de este año tiene presupuesto.</span>'}
+  else{fpCount($('fpAmt'),avail);var fr=base>0?Math.max(0,Math.min(1,avail/base)):0;if(avail<0)ring.classList.add('neg');
+    arc.style.strokeDashoffset=String(C*(1-(avail<0?1:fr)));
+    if(avail<0){stat='<span>Te has pasado</span> <b>'+esc(eur(-avail))+'</b>';cls='bad'}
+    else{var pc=Math.round(fr*100),behind=false;if(mode==='mes'&&tk.slice(0,7)===ym){var md=daysIn(+ym.slice(0,4),+ym.slice(5,7));behind=fr<1-(+tk.slice(8)-1)/md-0.1}
+      stat=behind?'<b>Gastas más rápido de lo previsto</b>':'<span>Te queda el</span> <b>'+pc+' %</b>';cls=behind?'warn':''}}
+  $('fpLab').textContent=lab;$('fpSub').textContent=sub;var st=$('fpStat');st.className='fstat'+(cls?' '+cls:'');st.innerHTML=stat;
+  $('fpKpis').innerHTML=kp.join('');$('fpCalc').innerHTML=calc;
+  var b=$('fpGoBud');if(b)b.onclick=function(){var d=$('fpBud');d.open=true;try{d.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){d.scrollIntoView()}};
+  /* Movimientos: los 5 últimos; el resto con «Ver todos» */
+  var items=document.querySelectorAll('#fList .sgl'),btn=$('fpAll');Array.prototype.forEach.call(items,function(x,i){x.classList.toggle('fphide',!FPALL&&i>=5);var id=x.dataset.fin,f=S.fin.filter(function(z){return z.id===id})[0];if(f)x.dataset.k=f.kind});
+  btn.hidden=items.length<=5;btn.textContent=FPALL?'Ver menos':'Ver los '+items.length+' movimientos';}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='fpAll'){FPALL=!FPALL;renderFinHero()}});
+(function(){var o=renderFinPro;renderFinPro=function(){o.apply(this,arguments);if(finVisible())renderFinHero()}})();
 /* ---------- Eventos de los módulos nuevos ---------- */
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(d.q){quick(d.q);return}
@@ -4077,7 +4219,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.8',$=function(i){return document.getElementById(i)};
+var VER='2027.3.9',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

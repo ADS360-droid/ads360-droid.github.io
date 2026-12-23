@@ -11,6 +11,8 @@ function detect(){var c=cfg();if(c.lang==='es'||c.lang==='fr')return c.lang;retu
 var LANG=detect();
 
 var FR={
+'Disponible esta semana':'Disponible cette semaine','Disponible hoy':'Disponible aujourd’hui','Disponible este día':'Disponible ce jour-là','Sin presupuesto':'Sans budget','Presupuesto diario':'Budget quotidien','Presupuesto semanal':'Budget hebdomadaire','Te has pasado':'Dépassement','Te queda el':'Il vous reste','Gastas más rápido de lo previsto':'Vous dépensez plus vite que prévu','Crear presupuesto':'Créer le budget','Crea el desglose del mes para ver tu dinero disponible.':'Créez la répartition du mois pour voir votre argent disponible.','Ningún mes de este año tiene presupuesto.':'Aucun mois de cette année n’a de budget.','Más información':'Plus d’informations','Balance privado':'Bilan privé','Ver menos':'Voir moins','Periodo':'Période','Ingresos registrados':'Revenus enregistrés','Ingreso neto previsto + otros ingresos':'Revenu net prévu + autres revenus','Gastos fijos (alquiler, luz, agua, teléfono)':'Charges fixes (loyer, électricité, eau, téléphone)','Libre para el día a día':'Disponible pour le quotidien','Gastos del día a día':'Dépenses du quotidien','Presupuesto del mes':'Budget du mois','Gastos del mes':'Dépenses du mois','1 mes con presupuesto':'1 mois avec budget',
+'Los fijos cuentan lo previsto o lo gastado, lo mayor, nunca los dos. Marcar una cuota como pagada no crea un gasto: no la añadas también a Movimientos.':'Les charges fixes comptent le prévu ou le dépensé, le plus élevé, jamais les deux. Marquer une mensualité payée ne crée pas de dépense : ne l’ajoutez pas aux opérations.',
 'Previsión mensual':'Prévision mensuelle','Pagadas aparte':'Payées séparément','Pendientes aparte':'À payer séparément','Incluidas en nómina':'Retenues sur salaire','Día de vencimiento':'Jour d’échéance','Solo mes':'Mois uniquement','Próximo vencimiento':'Prochaine échéance','Vencida':'Échue','Adelantar':'Payer en avance','Confirmar pago':'Confirmer le paiement','Cuotas pagadas':'Mensualités payées','Sin cuotas pendientes':'Tout est payé',
 'El presupuesto cuenta cada cuota aparte una vez. No la añadas también a Movimientos.':'Le budget compte chaque mensualité séparée une seule fois. Ne l’ajoutez pas aux opérations.',
 'Hay cuotas sin día definido. Edita la deuda para incluirlas en este periodo.':'Certaines mensualités n’ont pas de jour défini. Modifiez la dette pour les inclure dans cette période.',
@@ -425,6 +427,14 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^Disponible en (\d{4})$/,function(m){return'Disponible en '+m[1]}],
+ [/^Disponible en (.+)$/,function(m){return'Disponible en '+fecha(m[1]).toLowerCase()}],
+ [/^de (-?[\d.]+,\d\d €)$/,function(m){return'sur '+m[1]}],
+ [/^(\d+) meses con presupuesto$/,function(m){return m[1]+' mois avec budget'}],
+ [/^del (\d+) al (\d+) de (.+)$/,function(m){return'du '+m[1]+' au '+m[2]+' '+fecha(m[3]).toLowerCase()}],
+ [/^Ver los (\d+) movimientos$/,function(m){return'Voir les '+m[1]+' opérations'}],
+ [/^Cómo se calcula · (.+)$/,function(m){return'Calcul · '+fecha(m[1])}],
+ [/^Cuotas descontadas en nómina este mes: (.+)\. Ya están fuera de tu ingreso neto y no se restan otra vez\.$/,function(m){return'Mensualités retenues sur salaire ce mois-ci : '+m[1]+'. Elles sont déjà hors de votre revenu net et ne sont pas déduites une seconde fois.'}],
  [/^(\d+) tramos?( · (\d+) sin llegada)?$/,function(m){return m[1]+' trajet'+(m[1]==='1'?'':'s')+(m[2]?' · '+m[3]+' sans arrivée':'')}],
  [/^(\d+) trayectos sin llegada: sus km se sumarán cuando anotes la llegada\.$/,function(m){return m[1]+' trajets sans arrivée : leurs km seront comptés quand vous noterez l’arrivée.'}],
  [/^(\d+) trayectos con llegada pero sin kilómetros: no se suman hasta que los anotes\.$/,function(m){return m[1]+' trajets arrivés sans kilomètres : non comptés tant qu’ils ne sont pas notés.'}],
