@@ -148,7 +148,7 @@ const T=s=>s.replace(/\s+/g,' ').trim();
  {const {ctx,pg}=await nuevo(b,360,'05:59:40');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);
   ok(await pg.isVisible('#wJAct'),'«Iniciar jornada» muestra «Primera actividad»');
   const pr=await pg.$$eval('#jAct [data-jact]',x=>x.map(e=>e.innerText.trim()+':'+e.getAttribute('aria-pressed')));
-  ok(pr.length===4&&pr.every(t=>/:false$/.test(t))&&(FR?/Plus tard/:/Más tarde/).test(pr.join()),'4 opciones, ninguna preseleccionada (tampoco Conducción): '+pr.map(t=>t.split(':')[0]).join(' · '));
+  ok(pr.length===5&&pr.every(t=>/:false$/.test(t))&&(FR?/Plus tard/:/Más tarde/).test(pr.join())&&(FR?/Pause/:/Pausa/).test(pr.join()),'5 opciones, ninguna preseleccionada (tampoco Conducción): '+pr.map(t=>t.split(':')[0]).join(' · '));
   await pg.click('#fJ [type=submit]');await pg.waitForTimeout(150);
   ok((FR?/Choisissez la première activité/:/Elige la primera actividad o «Más tarde»/).test(await pg.innerText('#eJ'))&&await pg.isVisible('#sJ'),'sin elegir no inicia: «Elige la primera actividad o «Más tarde»»');
   await pg.click('#jAct [data-jact="cond"]');ok(await pg.getAttribute('#jAct [data-jact="cond"]','aria-pressed')==='true'&&!(await pg.innerText('#eJ')).trim(),'al elegir Conducción se marca y desaparece el error');
@@ -159,6 +159,10 @@ const T=s=>s.replace(/\s+/g,' ').trim();
   ok(!(await pg.isVisible('#sA')),'no hace falta abrir la hoja de actividad');ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
  {const {ctx,pg}=await nuevo(b,360,'06:00:00');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);await pg.fill('#jSt','05:45');await pg.click('#jAct [data-jact="otros"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
   const s=await st(pg);ok(s.Jst==='05:45'&&s.live==='05:45','con la hora de inicio cambiada a 05:45, «Otros trabajos» empieza también a las 05:45');await ctx.close()}
+ {const {ctx,pg}=await nuevo(b,360,'06:00:00');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);await pg.click('#jAct [data-jact="pausa"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
+  const J=await pg.evaluate(()=>ADS360_core.getReal().jor.slice(-1)[0]);ok(J.live&&J.live.type==='pausa'&&J.live.st===J.st&&!J.seg.length,'«Pausa» como primera actividad: empieza a la misma hora que la jornada ('+(J.live&&J.live.st)+')');
+  ok((FR?/Journée commencée avec Pause depuis/:/Jornada iniciada con Pausa desde las/).test(await pg.innerText('#toast')),'aviso: «Jornada iniciada con Pausa…»');
+  await pg.at('06:20:00');const s=await st(pg);ok(s.unc===0,'0 min sin clasificar con Pausa inicial');ok(!pg.errs.length,'sin errores JS '+pg.errs.join('|'));await ctx.close()}
  {const {ctx,pg}=await nuevo(b,360,'06:00:00');await pg.al();await pg.click('[data-start]');await pg.waitForTimeout(150);await pg.click('#jAct [data-jact="later"]');await pg.click('#fJ [type=submit]');await pg.waitForTimeout(250);
   const s=await pg.evaluate(()=>ADS360_core.getReal().jor.slice(-1)[0]);ok(s.active&&!s.live&&!s.seg.length,'«Más tarde»: jornada iniciada sin actividad (como antes), sin inventar nada');
   ok((FR?/Journée commencée\. Choisissez l’activité\./:/Jornada iniciada\. Elige la actividad\./).test(await pg.innerText('#toast')),'y pide elegir la actividad después');await ctx.close()}

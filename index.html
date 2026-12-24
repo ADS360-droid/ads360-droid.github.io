@@ -729,7 +729,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
 .pz .hxbtn{margin-top:8px}
 /* 2027.3.10 · Huecos sin clasificar */
-.jact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}.jact button{min-height:48px;border-radius:12px}#jAct button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);border:2px solid var(--acc);font-weight:800}
+.jact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}.jact button{min-height:48px;border-radius:12px}#jAct [data-jact=later]{grid-column:1/-1}#jAct button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);border:2px solid var(--acc);font-weight:800}
 .agap{display:flex;gap:8px;align-items:flex-start}.agap svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc)}.agw{display:block;border:1px solid rgba(245,181,50,.5);border-radius:12px;padding:8px 10px;margin:6px 0}.agw .hint{display:flex;gap:8px;margin:0 0 8px}.agw svg{flex:none;width:18px;height:18px;color:#f5b532}.agw button{min-height:44px;width:100%}
 .gfixc{border:1px solid rgba(245,181,50,.5);border-radius:14px;padding:10px 12px;margin:10px 0}.gfixc h3{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:15px}.gfixc h3 svg{width:18px;height:18px;color:#f5b532}.gfix p{display:flex;gap:8px;align-items:center;margin:8px 0 6px}.gfix p svg{width:16px;height:16px;flex:none}.gfix .rowb button{min-height:44px}
 /* 2027.3.7 · Parte semanal con trayectos de Jornada */
@@ -1069,7 +1069,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
     <p class="hint">Hora peninsular española (Europe/Madrid).</p>
     <span class="lb">Fecha y hora de inicio</span>
     <div class="dt"><input type="date" id="jSd" aria-label="Fecha de inicio"><input type="time" id="jSt" aria-label="Hora de inicio"></div>
-    <div id="wJAct" hidden><span class="lb" id="jActL">Primera actividad</span><div class="jact" id="jAct" role="group" aria-labelledby="jActL"><button type="button" data-jact="cond" aria-pressed="false">Conducción</button><button type="button" data-jact="otros" aria-pressed="false">Otros trabajos</button><button type="button" data-jact="disp" aria-pressed="false">Disponibilidad</button><button type="button" data-jact="later" aria-pressed="false">Más tarde</button></div><p class="hint" id="jActH">Empieza a la misma hora que la jornada, así no queda ningún minuto sin clasificar. Elige «Más tarde» si aún no lo sabes.</p></div>
+    <div id="wJAct" hidden><span class="lb" id="jActL">Primera actividad</span><div class="jact" id="jAct" role="group" aria-labelledby="jActL"><button type="button" data-jact="cond" aria-pressed="false">Conducción</button><button type="button" data-jact="otros" aria-pressed="false">Otros trabajos</button><button type="button" data-jact="disp" aria-pressed="false">Disponibilidad</button><button type="button" data-jact="pausa" aria-pressed="false">Pausa</button><button type="button" data-jact="later" aria-pressed="false">Más tarde</button></div><p class="hint" id="jActH">Empieza a la misma hora que la jornada, así no queda ningún minuto sin clasificar. Elige «Más tarde» si aún no lo sabes.</p></div>
     <div id="wEnd"><span class="lb">Fecha y hora de finalización (vacío si sigue abierta)</span>
     <div class="dt"><input type="date" id="jEd" aria-label="Fecha de fin"><input type="time" id="jEt" aria-label="Hora de fin"></div>
     <p class="hint" id="jEhint"></p></div>

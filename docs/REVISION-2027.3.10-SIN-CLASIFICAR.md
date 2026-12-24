@@ -127,3 +127,11 @@ He comprobado en la app real (Playwright + Supabase simulado, datos ficticios) l
 **Sin cambios en datos guardados:** no hay campos nuevos (la actividad inicial usa el mismo `live` de siempre) y no se modifica ningún registro sin un toque del conductor.
 
 **Resultados (24 dic):** `node scripts/check.js` correcto. `e2e-sin-clasificar.js`: 63 comprobaciones correctas en español y 63 en francés. Batería completa `bash tests/run-all.sh`: 18 bloques «TODO CORRECTO», 747 comprobaciones, código de salida 0. El color del botón elegido se ajustó después y se repitió la prueba de este cambio. Sigue pendiente: probarlo en el móvil real del propietario y su autorización para publicar.
+
+### Claude · 24 de diciembre de 2026 · Pausa como primera actividad
+
+A petición del propietario, «Iniciar jornada» ofrece también **Pausa** (5 opciones: Conducción, Otros trabajos, Disponibilidad, Pausa y «Más tarde», que ocupa toda la fila). Sigue sin haber preselección. Descanso no se ofrece, porque una jornada no empieza con un descanso. Esto sustituye a la decisión anterior de no ofrecer Pausa.
+
+Pruebas nuevas en D: Pausa empieza a la misma hora que la jornada, aviso «Jornada iniciada con Pausa…», 0 min sin clasificar (español y francés).
+
+**Resultados (24 dic, con Pausa):** `node scripts/check.js` correcto. `e2e-sin-clasificar.js` correcta en español y en francés. Batería completa: 18 bloques «TODO CORRECTO», 755 comprobaciones, código de salida 0.
