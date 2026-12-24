@@ -728,6 +728,13 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz .psm{font-size:13px!important;color:#c8d1de!important;margin-top:6px!important}
 .pz .pst{border-top:1px solid rgba(255,255,255,.14);padding-top:6px;margin-top:6px!important;color:#dfe5ee;font-size:14px}
 .pz .hxbtn{margin-top:8px}
+/* 2027.3.11 · Presupuesto y objetivo */
+#fpBud .bnav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:2px 0 10px}#fpBud .bnav b{text-align:center;font-size:16px;letter-spacing:.01em}#fpBud .bnav button{min-height:44px;padding:0;font-size:20px;border-radius:12px}
+.bsum{border:1px solid var(--line);border-radius:16px;padding:6px 14px 12px;margin-bottom:6px}
+.brow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.brow>span{flex:1 1 auto;min-width:0}.brow>b{flex:0 0 auto}.brow small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:2px}.brow b{white-space:nowrap;font-size:15.5px;font-variant-numeric:tabular-nums}.brow.mute b{color:var(--mute);font-weight:600}
+.btiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btiles>div{background:var(--acc-bg);border-radius:14px;padding:10px 12px;min-width:0}.btiles small{display:block;color:var(--mute);font-size:12.5px}.btiles b{display:block;font-size:clamp(17px,5vw,21px);color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btiles .neg{background:rgba(255,138,126,.1)}.btiles .neg b{color:#ff8a7e}
+.bgoal{margin-top:12px}.bgl{display:flex;justify-content:space-between;font-size:14px}.bgoal .bar{margin:6px 0 2px}.bgoal .bar.ok i{background:var(--acc)}.bgoal .hint{margin:4px 0 0}
+#fBudW[hidden]{display:none}
 /* 2027.3.10 · Huecos sin clasificar */
 .jact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}.jact button{min-height:48px;border-radius:12px}#jAct [data-jact=later]{grid-column:1/-1}#jAct button[aria-pressed=true]{background:var(--acc-bg);color:var(--acc);border:2px solid var(--acc);font-weight:800}
 .agap{display:flex;gap:8px;align-items:flex-start}.agap svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--acc)}.agw{display:block;border:1px solid rgba(245,181,50,.5);border-radius:12px;padding:8px 10px;margin:6px 0}.agw .hint{display:flex;gap:8px;margin:0 0 8px}.agw svg{flex:none;width:18px;height:18px;color:#f5b532}.agw button{min-height:44px;width:100%}
@@ -904,13 +911,19 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
     <h3 class="fph">Balance privado</h3><p class="hint" style="margin-top:0">Nunca se incluye en los documentos de empresa</p><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div>
     <h3 class="fph">Por categorías</h3><div id="fCats"></div>
   </details>
-  <details class="card fpd" id="fpBud"><summary>Presupuesto y objetivo</summary><label for="fMonth" style="margin-top:0">Mes y año del presupuesto</label><input type="month" id="fMonth" min="2000-01" max="2100-12"><div class="two"><div><label for="fBud">Presupuesto mensual de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto"></div><div><label for="fGoal">Objetivo de ahorro mensual (€)</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo"></div></div><p class="hint" id="fBudHint">Presupuesto general: se usa en los meses que no tienen desglose propio.</p><div id="mpBox"></div><div class="rowb"><button id="fBudSave" class="pri">Guardar</button><button id="fLockB" hidden>Bloquear finanzas</button></div></details>
+  <details class="card fpd" id="fpBud"><summary>Presupuesto y objetivo</summary>
+    <div class="bnav" role="group" aria-label="Mes del presupuesto"><button type="button" id="fMPrev" aria-label="Mes anterior">‹</button><b id="fMLab" aria-live="polite"></b><button type="button" id="fMNext" aria-label="Mes siguiente">›</button></div>
+    <div id="bSum"></div>
+    <label for="fGoal">Objetivo de ahorro mensual · opcional</label><input id="fGoal" inputmode="decimal" placeholder="Sin objetivo" autocomplete="off">
+    <div id="fBudW"><label for="fBud">Presupuesto general de gastos (€)</label><input id="fBud" inputmode="decimal" placeholder="Sin presupuesto" autocomplete="off"><p class="hint" id="fBudHint">Se usa en los meses sin desglose propio.</p></div>
+    <div id="mpBox"></div>
+    <div class="rowb"><button type="button" id="fLockB" hidden>Bloquear finanzas</button></div></details>
 </section>
 
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.10</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.11</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -3647,25 +3660,55 @@ document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('bac
 /* ---------- Finanzas protegidas ---------- */
 function renderFinPro(){var v=$('v-finanzas'),locked=!finVisible();Array.prototype.forEach.call(v.children,function(c){if(c.id==='finLock')c.hidden=!locked;else c.hidden=locked});
   if(locked){$('debtCard').open=false;return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
-  $('fBud').value=CFG.budget!=null?(CFG.budget/100).toFixed(2).replace('.',','):'';$('fGoal').value=CFG.saveGoal!=null?(CFG.saveGoal/100).toFixed(2).replace('.',','):'';$('fLockB').hidden=!CFG.pinHash;
-  $('fMonth').value=F0.day.slice(0,7);renderMPlan();renderDebts()}
-$('fMonth').onchange=function(){var v=this.value;if(!reYM.test(v))return;F0.day=v+'-01';F0.mode='mes';MPE=false;DBF=null;render()};
+  if(document.activeElement!==$('fBud'))$('fBud').value=CFG.budget!=null?eurIn(CFG.budget):'';if(document.activeElement!==$('fGoal'))$('fGoal').value=CFG.saveGoal!=null?eurIn(CFG.saveGoal):'';$('fLockB').hidden=!CFG.pinHash;
+  $('fMLab').textContent=ymName(F0.day.slice(0,7));renderMPlan();renderBudSum();renderDebts()}
+/* 2027.3.11 · Presupuesto y objetivo: mes en español con ‹ ›, resumen calculado solo con lo que ya está registrado. */
+function budMonth(n){var ym=ymAdd(F0.day.slice(0,7),n);F0.day=ym+'-01';F0.mode='mes';MPE=false;DBF=null;render()}
+$('fMPrev').onclick=function(){budMonth(-1)};$('fMNext').onclick=function(){budMonth(1)};
+/* Una sola fuente de cálculo (la del círculo, fpModel), para que las cifras coincidan en toda la pantalla.
+   Ingresos: los registrados; si aún no está la nómina, el ingreso neto previsto del desglose + otros ingresos registrados.
+   Gastos previstos: por categoría, lo previsto o lo gastado, lo mayor (nunca los dos) + lo gastado fuera del desglose.
+   Cuotas «aparte»: se cuentan una vez (pagadas o no; pagar no crea un gasto). Las descontadas en nómina no se restan.
+   Disponible para gastar = el del círculo. Ahorro posible = ingresos − gastos previstos − cuotas aparte. */
+function budSum(ym){var d0=ym+'-01',d1=ymEnd(ym),M=fpModel(ym),P=monthPlan(ym),mp=P.mp,inR=0,out=0,sal=false,np=0,nq=0;
+  S.fin.forEach(function(f){if(f.d<d0||f.d>=d1)return;if(f.kind==='in'){inR+=f.amt;if(f.cat==='salario')sal=true}else if(f.kind==='out')out+=f.amt});
+  P.items.forEach(function(x){if(x.d.mode!=='desc'){nq++;if(x.q.paid)np++}});
+  var o={ym:ym,M:M,P:P,mp:mp,inR:inR,out:out,ap:P.ap,de:P.de,nq:nq,np:np,inc:null,src:'',prev:null,disp:null,save:null,bud:mp?null:budFor(ym)};
+  if(M&&M.kind==='plan'){o.inc=M.inc;o.src=M.incReal?(mp.inc!=null&&sal?'sust':'reg'):(inR?'prev+':'prev')}else if(inR){o.inc=inR;o.src='reg'}
+  o.prev=mp?mp.proj:o.bud!=null?Math.max(o.bud,out):out;
+  if(M)o.disp=M.start-fpFlex(M,d0,d1);else if(o.inc!=null)o.disp=o.inc-out-o.ap;
+  if(o.inc!=null)o.save=o.inc-o.prev-o.ap;return o}
+function sgn(v){return(v<0?'−':'')+eur(Math.abs(v))}
+function renderBudSum(){var ym=F0.day.slice(0,7),B=budSum(ym),g=CFG.saveGoal,h='';
+  if(B.inc==null&&!B.out&&B.bud==null&&!B.mp&&!B.nq&&!B.de){$('bSum').innerHTML='<div class="bsum"><p class="hint" style="margin:8px 0 2px">Aún no hay datos de '+esc(ymName(ym))+'. Registra ingresos y gastos en Movimientos o crea el desglose del mes: el resumen se calcula solo.</p></div>';return}
+  function row(a,b,sm,c){return'<div class="brow'+(c||'')+'"><span>'+a+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+b+'</b></div>'}
+  var srcT={reg:'Registrados en Movimientos',sust:'Registrados · sustituyen al previsto',prev:'Previstos en el desglose','prev+':'Previstos + otros registrados'}[B.src]||'';
+  h+=row('Ingresos',B.inc==null?'—':esc(eur(B.inc)),B.inc==null?'Registra la nómina o pon el ingreso previsto en el desglose':srcT);
+  h+=row('Gastos previstos',esc(eur(B.prev)),'Registrados: '+esc(eur(B.out))+(B.mp?' · según el desglose':B.bud!=null?' · presupuesto '+esc(eur(B.bud)):''));
+  if(B.nq)h+=row('Cuotas de deudas',esc(eur(B.ap)),(B.nq===1?'1 cuota':B.nq+' cuotas')+' · '+(B.np===B.nq?'pagada'+(B.nq>1?'s':''):B.np?B.np+' pagada'+(B.np>1?'s':''):'pendiente'+(B.nq>1?'s':''))+' · sin contar dos veces');
+  if(B.de)h+=row('Descontadas en nómina',esc(eur(B.de)),'Ya fuera del ingreso: no se restan otra vez',' mute');
+  h+='<div class="btiles"><div class="'+(B.disp!=null&&B.disp<0?'neg':'')+'"><small>Disponible para gastar</small><b>'+(B.disp==null?'—':esc(sgn(B.disp)))+'</b></div><div class="'+(B.save!=null&&B.save<0?'neg':'')+'"><small>Ahorro posible</small><b>'+(B.save==null?'—':esc(sgn(B.save)))+'</b></div></div>';
+  if(g!=null&&g>0){var pct=B.save==null?0:Math.max(0,Math.min(100,Math.round(B.save/g*100))),okg=B.save!=null&&B.save>=g;
+    h+='<div class="bgoal"><div class="bgl"><span>Objetivo de ahorro</span><b>'+esc(eur(g))+'</b></div><div class="bar'+(okg?' ok':'')+'"><i style="width:'+pct+'%"></i></div><p class="hint">'+(B.save==null?'Sin ingresos no se puede calcular.':okg?'Objetivo cumplido'+(B.save>g?': te sobran '+esc(eur(B.save-g))+'.':'.'):'Te faltan '+esc(eur(g-Math.max(0,B.save)))+' para el objetivo.')+'</p></div>'}
+  $('bSum').innerHTML='<div class="bsum">'+h+'</div>'}
+function budField(id,key,what){$(id).addEventListener('change',function(){var v=this.value.trim(),n=v?parseEur(v):null;
+  if(Number.isNaN(n)||(n!=null&&n<0)){toast('Revisa el importe.');this.value=CFG[key]!=null?eurIn(CFG[key]):'';return}
+  if(n===0)n=null;if(n===(CFG[key]==null?null:CFG[key]))return;CFG[key]=n;saveCfg();render();toast(n==null?what+' quitado.':what+' guardado: '+eur(n)+'.')})}
+budField('fGoal','saveGoal','Objetivo de ahorro');budField('fBud','budget','Presupuesto general');
 var MPE=false;/* edición del desglose */
 function renderMPlan(){var ym=F0.day.slice(0,7),c=mpCalc(ym),p=mpGet(ym),h='';
-  $('fBudHint').textContent=c?'Presupuesto general: no se usa en '+ymName(ym)+', que tiene su propio desglose.':'Presupuesto general: se usa en los meses que no tienen desglose propio.';
+  $('fBudW').hidden=!!c||MPE;
   if(!c&&!MPE){$('mpBox').innerHTML='<div class="mpb"><b>'+esc(ymName(ym))+' no tiene desglose propio.</b><p class="hint" style="margin:4px 0 0">Crea uno para fijar el ingreso neto previsto y los gastos base de este mes. No se copia a otros meses.</p><div class="rowb"><button type="button" id="mpNew">Crear desglose de '+esc(ymName(ym))+'</button></div></div>';return}
   if(MPE){var it=(p&&p.items)||{};h='<div class="mpb"><h3 class="mph">Desglose de '+esc(ymName(ym))+' · editar</h3><label for="mpInc">Ingreso neto previsto (€)</label><input id="mpInc" inputmode="decimal" placeholder="Sin definir" value="'+(p&&p.inc!=null?eurIn(p.inc):'')+'">'+
     '<div class="mpgrid">'+MPC.map(function(x){return'<div><label for="mp_'+x[0]+'">'+esc(x[1])+' (€)</label><input id="mp_'+x[0]+'" inputmode="decimal" placeholder="0" value="'+(it[x[0]]?eurIn(it[x[0]]):'')+'"></div>'}).join('')+'</div>'+
     '<p class="hint">Comida cuenta los gastos de Alimentación y Café; Alquiler, los de Alquiler y Vivienda; Moto y transporte, los de Moto, Transporte y Combustible personal; Otros gastos, los de Otros, Aparcamiento y Alojamiento.</p>'+
     '<p class="err" id="eMp"></p><div class="rowb"><button type="button" class="pri" id="mpSave">Guardar desglose</button><button type="button" id="mpCancel">Cancelar</button>'+(p?'<button type="button" class="del" id="mpDel">Quitar desglose</button>':'')+'</div></div>';$('mpBox').innerHTML=h;return}
   function st(v){return v<0?'<span class="mpx">Exceso '+esc(eur(-v))+'</span>':'<span class="mpl">Queda </span>'+esc(eur(v))}
-  h='<div class="mpb"><h3 class="mph">Gastos previstos · '+esc(ymName(ym))+'</h3><div class="scroll"><table class="mpt"><thead><tr><th>Categoría</th><th>Previsto</th><th>Gastado</th><th>Queda</th></tr></thead><tbody>'+
+  h='<div class="mpb"><h3 class="mph">Desglose · '+esc(ymName(ym))+'</h3><div class="scroll"><table class="mpt"><thead><tr><th>Categoría</th><th>Previsto</th><th>Gastado</th><th>Queda</th></tr></thead><tbody>'+
     c.rows.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+'<span class="mpl">Previsto </span>'+esc(eur(x.prev))+'</td><td>'+'<span class="mpl">Gastado </span>'+esc(eur(x.gas))+'</td><td>'+st(x.left)+'</td></tr>'}).join('')+
     '</tbody><tfoot><tr><td>Total gastos base</td><td>'+'<span class="mpl">Previsto </span>'+esc(eur(c.prev))+'</td><td>'+'<span class="mpl">Gastado </span>'+esc(eur(c.gas))+'</td><td>'+st(c.prev-c.gas)+'</td></tr></tfoot></table></div>'+
     (c.extra?'<p class="hint">Otros gastos del mes fuera del desglose: '+esc(eur(c.extra))+'.</p>':'')+
-    '<div class="dbline"><span>Ingreso neto previsto</span><b>'+(c.inc==null?'Sin definir':esc(eur(c.inc)))+'</b></div><div class="dbline"><span>Total gastos base</span><b>'+esc(eur(c.prev))+'</b></div>'+
-    '<div class="dbline tot"><span>Margen antes de la cuota</span><b'+(c.margin!=null&&c.margin<0?' style="color:var(--bad)"':' style="color:var(--acc)"')+'>'+(c.margin==null?'—':(c.margin<0?'−':'')+esc(eur(Math.abs(c.margin))))+'</b></div>'+
-    '<p class="hint">Los importes previstos no son movimientos: lo que registras en Gastos cubre lo previsto y no se suma dos veces. Las cuotas de deudas van aparte, en «Deudas y cuotas».</p>'+foodBox(ym,c)+
+    '<p class="hint">Ingreso neto previsto: '+(c.inc==null?'sin definir':esc(eur(c.inc)))+'. Lo previsto no es un movimiento: lo que registras en Gastos lo cubre y no se suma dos veces.</p>'+foodBox(ym,c)+
     '<div class="rowb"><button type="button" id="mpEdit">Editar desglose</button></div></div>';$('mpBox').innerHTML=h}
 /* Comida: queda del mes, media diaria según los días que faltan y saldo de cada bloque semanal (lunes a domingo, dentro del mes). */
 function foodBox(ym,c){var r=c.rows.filter(function(x){return x.k==='comida'})[0];if(!r||!r.prev)return'';var d0=ym+'-01',d1=ymEnd(ym),dm=daysIn(+ym.slice(0,4),+ym.slice(5,7)),tk=todayK();
@@ -3695,13 +3738,13 @@ function renderDebts(){var ym=F0.day.slice(0,7),P=monthPlan(ym),h='';
     (z.unknown?'<p class="hint">Hay cuotas sin día definido. Edita la deuda para incluirlas en este periodo.</p>':'')+
     '<p class="hint">El presupuesto cuenta cada cuota aparte una vez. No la añadas también a Movimientos.</p></div>';
   h+='<div class="dbbox" style="margin-top:4px"><div class="ch" style="margin:0 0 4px"><h2 style="font-size:16px">Previsión de '+esc(ymName(ym))+'</h2><span>Cambia de mes con ‹ ›</span></div>';
-  h+=line('Ingreso neto previsto',P.inc==null?'Sin definir':esc(eur(P.inc)));
-  h+=line('Gastos base del mes',P.base==null?'Sin definir':esc(eur(P.base))+(P.mp&&P.mp.proj!==P.mp.prev?' <small>(previsto '+esc(eur(P.mp.prev))+'; lo gastado de más ya cuenta)</small>':''));
+  var B=budSum(ym);h+=line('Ingresos del mes',B.inc==null?'Sin definir':esc(eur(B.inc)));
+  h+=line('Gastos base del mes',esc(eur(B.prev))+(P.mp&&P.mp.proj!==P.mp.prev?' <small>(previsto '+esc(eur(P.mp.prev))+'; lo gastado de más ya cuenta)</small>':''));
   P.items.forEach(function(x){h+=line('Cuota '+(x.q.i+1)+'/'+x.d.n+' · '+esc(x.d.name)+(x.d.mode==='desc'?' <small>(ya descontada del ingreso: no se resta otra vez)</small>':' <small>(se paga aparte)</small>')+(x.q.paid?'<span class="dbtag ok">Pagada</span>':'<span class="dbtag pe">Pendiente</span>'),x.d.mode==='desc'?'<span style="opacity:.65">'+esc(eur(x.q.amt))+'</span>':'+'+esc(eur(x.q.amt)))});
   if(!P.items.length)h+=line('Cuotas este mes','0,00 €');
-  h+=line('Gastos previstos',P.gas==null?'Define el presupuesto':esc(eur(P.gas)));
-  if(P.res!=null)h+=line(P.res<0?'Faltante':'Sobrante','<span style="color:'+(P.res<0?'#ff8a7e':'#2ed39a')+'">'+(P.res<0?'−':'')+esc(eur(Math.abs(P.res)))+'</span>',' tot');
-  else h+='<p class="hint">Crea el desglose del mes en «Presupuesto y objetivo», con el ingreso neto previsto, para ver el resultado.</p>';
+  h+=line('Gastos previstos',esc(eur(B.prev+B.ap)));
+  if(B.save!=null)h+=line(B.save<0?'Faltante':'Sobrante','<span style="color:'+(B.save<0?'#ff8a7e':'#2ed39a')+'">'+(B.save<0?'−':'')+esc(eur(Math.abs(B.save)))+'</span>',' tot');
+  else h+='<p class="hint">Registra la nómina o pon el ingreso neto previsto en el desglose («Presupuesto y objetivo») para ver el resultado.</p>';
   h+='</div>';$('dbPlan').innerHTML=h;
   var L=S.debts||[];$('dbList').innerHTML=(L.length?L.map(function(d){var s=debtSum(d),next=s.qs.find(function(q){return !q.paid}),pct=Math.round(s.paid/d.total*100);
     return'<div class="dbbox"><div class="ch" style="margin:0 0 6px"><h2 data-noi18n style="font-size:16px">'+esc(d.name)+'</h2><span>'+esc(eur(d.total))+' · '+d.n+' meses · sin intereses</span></div>'+
@@ -3716,11 +3759,11 @@ function renderDebtForm(){var box=$('dbForm');if(!DBF){box.innerHTML='';return}v
    '<label for="dbName">Nombre</label><input id="dbName" maxlength="60" placeholder="Ej.: préstamo familiar" value="'+esc(v.name)+'">'+
    '<div class="two"><div><label for="dbTot">Importe total (€)</label><input id="dbTot" inputmode="decimal" placeholder="0,00" value="'+(d?eurIn(v.total):'')+'"'+(locked?' disabled':'')+'></div><div><label for="dbN">Número de meses</label><input id="dbN" inputmode="numeric" placeholder="Ej.: 6" value="'+(d?v.n:'')+'"'+(locked?' disabled':'')+'></div></div>'+
    (locked?'<p class="hint">Hay cuotas pagadas: el importe y los meses no se pueden cambiar.</p>':'')+
-   '<div class="two"><div><label for="dbStart">Mes de la primera cuota</label><input id="dbStart" type="month" value="'+esc(v.start)+'"></div><div><label class="chk2" style="margin-top:34px"><input type="checkbox" id="dbProv"'+(v.prov?' checked':'')+'> Mes provisional</label></div></div>'+
+   '<span class="lb" id="dbStartL">Mes de la primera cuota</span><input type="hidden" id="dbStart" value="'+esc(v.start)+'"><div class="two" role="group" aria-labelledby="dbStartL"><select id="dbStartM" aria-label="Mes">'+MESL.map(function(m,i){return'<option value="'+pad(i+1)+'"'+(+v.start.slice(5,7)===i+1?' selected':'')+'>'+cap(m)+'</option>'}).join('')+'</select><select id="dbStartY" aria-label="Año">'+(function(){var y0=+v.start.slice(0,4),o='';for(var y=Math.min(y0,2020);y<=Math.max(y0,+todayK().slice(0,4)+10);y++)o+='<option'+(y===y0?' selected':'')+'>'+y+'</option>';return o})()+'</select></div><label class="chk2"><input type="checkbox" id="dbProv"'+(v.prov?' checked':'')+'> Mes provisional</label>'+
    '<label for="dbDay">Día de vencimiento</label><select id="dbDay"><option value="">Solo mes</option>'+Array.from({length:31},function(_,i){return '<option value="'+(i+1)+'"'+(v.day===i+1?' selected':'')+'>'+(i+1)+'</option>'}).join('')+'</select><p class="hint">Si falta ese día, se usa el último del mes. La forma de pago se aplica a toda la deuda.</p>'+
    '<span class="lb">¿Cómo se paga la cuota?</span><div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="dbMode"><button type="button" data-dbm="aparte" aria-pressed="'+(v.mode!=='desc')+'">La pago aparte</button><button type="button" data-dbm="desc" aria-pressed="'+(v.mode==='desc')+'">Ya descontada de mi ingreso</button></div>'+
    '<div id="dbPrev"></div><p class="err" id="eDb"></p><div class="rowb"><button type="button" class="pri" id="dbSave">Guardar deuda</button><button type="button" id="dbCancel">Cancelar</button></div></div>';
-  ['dbTot','dbN','dbStart'].forEach(function(i){$(i).oninput=debtPrev});debtPrev()}
+  ['dbTot','dbN','dbStart'].forEach(function(i){$(i).oninput=debtPrev});['dbStartM','dbStartY'].forEach(function(i){$(i).onchange=function(){$('dbStart').value=$('dbStartY').value+'-'+$('dbStartM').value;debtPrev()}});debtPrev()}
 function debtForm(){var t=parseEur($('dbTot').value),n=Number($('dbN').value),st=$('dbStart').value,m=$('dbMode').querySelector('[aria-pressed=true]');
   return{name:$('dbName').value.trim()||'Deuda',total:t,n:n,start:st,day:Number($('dbDay').value),prov:$('dbProv').checked,mode:m?m.dataset.dbm:'aparte'}}
 function debtPrev(){var f=debtForm(),p=$('dbPrev');if(!(f.total>=f.n)||!Number.isInteger(f.n)||!(f.n>=1&&f.n<=360)||!reYM.test(f.start)){p.innerHTML='';return}
@@ -3765,7 +3808,7 @@ function fpModel(ym){var d0=ym+'-01',d1=ymEnd(ym),mp=mpCalc(ym),P=monthPlan(ym),
   S.fin.forEach(function(f){if(f.kind==='in'&&f.d>=d0&&f.d<d1){real+=f.amt;if(f.cat==='salario')sal=true}});
   if(mp&&(mp.inc!=null||real>0)){var fixed=0;mp.rows.forEach(function(r){if(FPFIX.indexOf(r.k)>=0)fixed+=Math.max(r.prev,r.gas)});
     var inc=(sal||mp.inc==null)?real:mp.inc+real;return{ym:ym,kind:'plan',inc:inc,incReal:sal||mp.inc==null,fixed:fixed,ap:P.ap,de:P.de,start:inc-fixed-P.ap,fix:fpFixCats(),d0:d0,d1:d1}}
-  var b=budFor(ym);if(b!=null)return{ym:ym,kind:'bud',inc:null,fixed:0,ap:P.ap,de:P.de,start:b,fix:{},d0:d0,d1:d1};
+  var b=budFor(ym);if(b!=null)return{ym:ym,kind:'bud',inc:null,fixed:0,ap:P.ap,de:P.de,start:b-P.ap,bud:b,fix:{},d0:d0,d1:d1};
   return null}
 function fpFlex(M,a,b){if(a<M.d0)a=M.d0;if(b>M.d1)b=M.d1;var t=0;S.fin.forEach(function(f){if(f.kind==='out'&&f.d>=a&&f.d<b&&!M.fix[f.cat])t+=f.amt});return t}
 function fpDays(a,b){var n=0;while(a<b){n++;a=addDays(a,1)}return n}
@@ -3793,7 +3836,7 @@ function renderFinHero(){var mode=F0.mode,day=F0.day,ym=day.slice(0,7),tk=todayK
       else{var ma=monthAgg(+ym.slice(0,4),+ym.slice(5,7));k2('Ingresos',eur(ma.ing));k2('Gastos',eur(ma.gas))}
       calc='<h3 class="fph" style="margin-top:0">Cómo se calcula · '+esc(cap(MESL[+ym.slice(5,7)-1])+' '+ym.slice(0,4))+'</h3>';
       if(M.kind==='plan'){calc+=line(M.incReal?'Ingresos registrados':'Ingreso neto previsto + otros ingresos',esc(eur(M.inc)))+line('Gastos fijos (alquiler, luz, agua, teléfono)','−'+esc(eur(M.fixed)))+line('Cuotas pagadas aparte','−'+esc(eur(M.ap)))+line('Libre para el día a día',esc(eur(M.start)))+line('Gastos del día a día',(flexM?'−':'')+esc(eur(flexM)))}
-      else calc+=line('Presupuesto del mes',esc(eur(M.start)))+line('Gastos del mes',(flexM?'−':'')+esc(eur(flexM)));
+      else calc+=line('Presupuesto del mes',esc(eur(M.bud)))+(M.ap?line('Cuotas pagadas aparte','−'+esc(eur(M.ap))):'')+line('Gastos del mes',(flexM?'−':'')+esc(eur(flexM)));
       calc+=line('Disponible',(M.start-flexM<0?'−':'')+esc(eur(Math.abs(M.start-flexM))),' tot'+(M.start-flexM<0?' neg':''));
       if(M.de)calc+='<p class="hint">Cuotas descontadas en nómina este mes: '+esc(eur(M.de))+'. Ya están fuera de tu ingreso neto y no se restan otra vez.</p>';
       calc+='<p class="hint">Los fijos cuentan lo previsto o lo gastado, lo mayor, nunca los dos. Marcar una cuota como pagada no crea un gasto: no la añadas también a Movimientos.</p>'}
@@ -3856,7 +3899,7 @@ $('fV').onsubmit=function(ev){ev.preventDefault();saveVeh()};
 $('vDel').onclick=function(){var v=vEdit;confirmDlg('¿Quitar '+v.plate+' de la lista?','Sus registros se conservan.','Quitar',function(){var old=snap();S.veh=S.veh.filter(function(x){return x!==v});save();closeS('sV');render();toast('Vehículo quitado',function(){restore(old)})})};
 $('fK').onsubmit=function(ev){ev.preventDefault();pinSubmit()};
 $('finUnlock').onclick=function(){openPin('unlock')};$('fLockB').onclick=lockNow;
-$('fBudSave').onclick=function(){var b=$('fBud').value.trim(),g=$('fGoal').value.trim(),bv=b?parseEur(b):null,gv=g?parseEur(g):null;if(Number.isNaN(bv)||Number.isNaN(gv)){toast('Revisa los importes.');return}CFG.budget=bv;CFG.saveGoal=gv;saveCfg();render();toast('Presupuesto y objetivo guardados')};
+
 $('pfSave').onclick=savePerfil;
 $('pfLogoBtn').onclick=function(){$('pfLogoIn').value='';$('pfLogoIn').click()};
 $('pfLogoIn').onchange=function(){var f=$('pfLogoIn').files[0];if(!f)return;imgToJpeg(f,360,.9).then(function(v){prof().logo=v;saveCfg();render();toast('Logotipo guardado')},function(err){toast(err.message)})};
@@ -4284,7 +4327,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.10',$=function(i){return document.getElementById(i)};
+var VER='2027.3.11',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
