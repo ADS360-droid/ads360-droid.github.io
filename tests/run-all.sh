@@ -32,5 +32,6 @@ echo "== Parte semanal con los trayectos de Jornada: Sevilla → Madrid → Burg
 echo "== Colores del aro de la pausa: 39:59, 40:00, 44:59, 45:00, 52:00 y sin datos (360 y 390 px)" && node tests/e2e-pausa-colores.js && IDIOMA=fr ANCHA=1 node tests/e2e-pausa-colores.js || rc=1
 echo "== Inicio y Jornada: datos mostrados = datos calculados (ficticios)" && node tests/e2e-inicio-jornada.js || rc=1
 echo "== Inicio y Jornada a 360, 390 y 412 px (sin jornada, activa, finalizada): nada tapado ni cortado" && node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas" && IDIOMA=fr ANCHA=1 node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas-fr" || rc=1
+echo "== Finanzas con historial largo: mismas cifras sin recalcular los viajes, e interruptores con nombre (ficticio, ES y FR)" && node tests/e2e-rendimiento.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 exit $rc

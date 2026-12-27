@@ -17,15 +17,15 @@
 <meta name="author" content="Adama D. S.">
 <title>ADS 360 PRO</title>
 <style>
-:root{--bg:#eef0f3;--card:#fff;--ink:#121821;--mute:#5a6575;--line:#dde1e7;--soft:#f3f5f8;--acc:#0a8a5c;--acc-bg:#e2f3eb;--night:#0d1b2e;--night2:#16294a;--silver:#c0c6cf;--btn:#121821;--btn-ink:#fff;
+:root{--acc-tx:#08704b;--bg:#eef0f3;--card:#fff;--ink:#121821;--mute:#5a6575;--line:#dde1e7;--soft:#f3f5f8;--acc:#0a8a5c;--acc-bg:#e2f3eb;--night:#0d1b2e;--night2:#16294a;--silver:#c0c6cf;--btn:#121821;--btn-ink:#fff;
 --ok:#0a8a5c;--ok-bg:#e2f3eb;--near:#7a6000;--near-bg:#fff4c2;--warn:#b84f00;--warn-bg:#ffe5d0;--bad:#c0392b;--bad-bg:#fbe5e2;--na:#6b7584;--na-bg:#eceff3;
 --inc:#a5302a;--inc-bg:#f8e3e0;--pd:#46536b;--pd-bg:#eef0f4;--in:#5a4a8a;--in-bg:#efecf7;--cf:#0a7a52;--cf-bg:#e2f3eb;
 --k-cond:#2f6ad0;--k-otros:#e0703a;--k-disp:#13a58f;--k-pausa:#e3a514;--k-desc:#c25a9a;--k-unc:#b4b9c2;--k-sol:#c0392b;color-scheme:light}
-html[data-mode=dark]{--bg:#0a111d;--card:#111b2b;--ink:#eef1f5;--mute:#9aa6b8;--line:#22314a;--soft:#16233a;--acc:#2ed39a;--acc-bg:#103528;--btn:#2ed39a;--btn-ink:#0a111d;
+html[data-mode=dark]{--acc-tx:#2ed39a;--bg:#0a111d;--card:#111b2b;--ink:#eef1f5;--mute:#9aa6b8;--line:#22314a;--soft:#16233a;--acc:#2ed39a;--acc-bg:#103528;--btn:#2ed39a;--btn-ink:#0a111d;
 --ok:#2ed39a;--ok-bg:#103528;--near:#ffd54a;--near-bg:#3a3312;--warn:#ff9a3d;--warn-bg:#3a2410;--bad:#ff7b72;--bad-bg:#3a1d22;--na:#a3adbd;--na-bg:#1c2738;
 --inc:#ff8a7e;--inc-bg:#3a1d22;--pd:#b8c2d6;--pd-bg:#1e2a42;--in:#c3b6f0;--in-bg:#2a2442;--cf:#2ed39a;--cf-bg:#103528;
 --k-cond:#4a86e8;--k-otros:#e47a46;--k-disp:#1fb39c;--k-pausa:#c99320;--k-desc:#d070ae;--k-unc:#5d6a82;--k-sol:#ff7b72;color-scheme:dark}
-@media (prefers-color-scheme:dark){html[data-mode=auto]{--bg:#0a111d;--card:#111b2b;--ink:#eef1f5;--mute:#9aa6b8;--line:#22314a;--soft:#16233a;--acc:#2ed39a;--acc-bg:#103528;--btn:#2ed39a;--btn-ink:#0a111d;
+@media (prefers-color-scheme:dark){html[data-mode=auto]{--acc-tx:#2ed39a;--bg:#0a111d;--card:#111b2b;--ink:#eef1f5;--mute:#9aa6b8;--line:#22314a;--soft:#16233a;--acc:#2ed39a;--acc-bg:#103528;--btn:#2ed39a;--btn-ink:#0a111d;
 --ok:#2ed39a;--ok-bg:#103528;--near:#ffd54a;--near-bg:#3a3312;--warn:#ff9a3d;--warn-bg:#3a2410;--bad:#ff7b72;--bad-bg:#3a1d22;--na:#a3adbd;--na-bg:#1c2738;
 --inc:#ff8a7e;--inc-bg:#3a1d22;--pd:#b8c2d6;--pd-bg:#1e2a42;--in:#c3b6f0;--in-bg:#2a2442;--cf:#2ed39a;--cf-bg:#103528;
 --k-cond:#4a86e8;--k-otros:#e47a46;--k-disp:#1fb39c;--k-pausa:#c99320;--k-desc:#d070ae;--k-unc:#5d6a82;--k-sol:#ff7b72;color-scheme:dark}}
@@ -213,10 +213,10 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .cal .h{font-size:12px;text-align:center;color:var(--mute);font-weight:650}
 .cal button{min-height:46px;padding:0;border-radius:10px;font-size:15px;font-weight:650;position:relative;border:1px solid var(--line);background:var(--card)}
 .cal button.trab{background:var(--night);color:#fff;border-color:var(--night)}
-.cal button.desc{background:var(--acc-bg);color:var(--acc);border-color:var(--acc)}
+.cal button.desc{background:var(--acc-bg);color:var(--acc-tx);border-color:var(--acc)}
 .cal button.vac{background:var(--silver);color:#121821;border-color:var(--silver)}
 .cal button.sin{background:transparent;border-style:dashed;color:var(--mute)}
-.cal button.fut{background:transparent;color:var(--mute);opacity:.55}
+.cal button.fut{background:transparent;color:var(--mute);border-color:transparent}
 .cal button.sel{outline:3px solid var(--k-pausa);outline-offset:1px}
 .cal button i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 .cal button i.p{background:var(--k-pausa)}
@@ -596,7 +596,7 @@ input::placeholder{text-overflow:ellipsis}
 .dayc{gap:4px}
 .dayc>button{min-width:44px;min-height:44px}
 .dayc .mid{position:relative;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-.dayc .dtag{font-size:11px;font-weight:750;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}.dayc .dtag[hidden]{display:none}
+.dayc .dtag{font-size:11px;font-weight:750;color:var(--acc-tx);text-transform:uppercase;letter-spacing:.06em;line-height:1.1}.dayc .dtag[hidden]{display:none}
 .dayc .mid b{max-width:100%;font-size:clamp(14.5px,4.2vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
 #iDayCard{padding-left:10px;padding-right:10px}#iDayCard>.ch,#iDayCard>.trio2,#iDayCard>#iActs,#iDayCard>.rowb{margin-left:6px;margin-right:6px}
 .dayc>button{min-width:40px}
@@ -923,7 +923,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.11</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.12</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -976,9 +976,9 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
   <div class="card"><div class="ch"><h2>Avisos</h2></div>
     <p class="line m" style="margin-top:0">Avisan cuando falten estos minutos para la pausa de 4 h 30, para las 9 h de conducción y para la hora límite del descanso diario.</p>
     <div class="ths" id="cThs"></div>
-    <div class="setrow"><span>Mensajes de voz en español</span><label class="sw2"><input type="checkbox" id="cVoice"><span></span></label></div>
-    <div class="setrow"><span>Sonido</span><label class="sw2"><input type="checkbox" id="cSound"><span></span></label></div>
-    <div class="setrow"><span>Vibración</span><label class="sw2"><input type="checkbox" id="cVib"><span></span></label></div>
+    <div class="setrow"><span>Mensajes de voz en español</span><label class="sw2"><input type="checkbox" id="cVoice" aria-label="Mensajes de voz en español"><span></span></label></div>
+    <div class="setrow"><span>Sonido</span><label class="sw2"><input type="checkbox" id="cSound" aria-label="Sonido"><span></span></label></div>
+    <div class="setrow"><span>Vibración</span><label class="sw2"><input type="checkbox" id="cVib" aria-label="Vibración"><span></span></label></div>
     <div class="rowb"><button id="bTestAlert">Probar aviso</button><button id="bNotif" hidden>Permitir notificaciones</button></div>
     <div id="alertInfo"></div></div>
   <div class="card"><div class="ch"><h2>Apariencia</h2></div>
@@ -1660,7 +1660,7 @@ function weekEval(mon){
   else out.n2.push({c:'cf',t:'Dos semanas con registros completos: quedan '+fmtD(5400-tot)+' hasta 90 h.'});
   return out;
 }
-function periodAgg(dk0,dk1){ // [dk0, dk1)
+function periodAgg(dk0,dk1,TA){ // [dk0, dk1) · TA: lista de viajes ya calculada (allTrips()), para no repetirla en cada mes de un gráfico
   var P0=dayMs(dk0),P1=dayMs(dk1);
   var a={tot:{},dur:0,durN:0,jn:0,km:0,kmD:{},kmPend:0,trab:0,desc:0,vac:0,sin:0,fut:0,ing:0,gas:0,incid:0,work:0};ORDER.forEach(function(k){a.tot[k]=0});
   M.A.forEach(function(r){
@@ -1671,11 +1671,11 @@ function periodAgg(dk0,dk1){ // [dk0, dk1)
   a.work=a.tot.cond+a.tot.otros;
   for(var d=dk0;d<dk1;d=addDays(d,1)){var s=dayStatus(d).s;a[s]++}
   S.fin.forEach(function(f){if(f.d>=dk0&&f.d<dk1){if(f.kind==='in')a.ing+=f.amt;else a.gas+=f.amt}});
-  a.lit=0;a.kmT=0;a.noct=0;(S.fuel||[]).forEach(function(f){if(f.d>=dk0&&f.d<dk1)a.lit+=f.gas||0});a.kmT=tripAgg(dk0,dk1,'').km;(S.nights||[]).forEach(function(n){if(n.d>=dk0&&n.d<dk1&&n.kind==='camion'&&n.status==='conf')a.noct++});
+  a.lit=0;a.kmT=0;a.noct=0;(S.fuel||[]).forEach(function(f){if(f.d>=dk0&&f.d<dk1)a.lit+=f.gas||0});a.kmT=tripAgg(dk0,dk1,'',TA).km;(S.nights||[]).forEach(function(n){if(n.d>=dk0&&n.d<dk1&&n.kind==='camion'&&n.status==='conf')a.noct++});
   a.aho=a.ing-a.gas;a.kmDays=Object.keys(a.kmD).length;
   return a;
 }
-function monthAgg(y,m){return periodAgg(y+'-'+pad(m)+'-01',m===12?(y+1)+'-01-01':y+'-'+pad(m+1)+'-01')}
+function monthAgg(y,m,TA){return periodAgg(y+'-'+pad(m)+'-01',m===12?(y+1)+'-01-01':y+'-'+pad(m+1)+'-01',TA)}
 
 /* ---- Estado en vivo y planificador ---- */
 function activeR(){for(var i=M.A.length-1;i>=0;i--)if(M.A[i].active)return M.A[i];return null}
@@ -2143,8 +2143,8 @@ function renderStats(){
   if(!finVisible()&&['ing','gas','aho'].indexOf(CFG.smetric)>=0)CFG.smetric='cond';
   document.querySelectorAll('#sViewB button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sv===CFG.sview)});
   var weeks=CFG.sview==='sem',AG=[],PV=[],labels=[],names=[];
-  if(!weeks){$('sLab').textContent='Año '+SY;for(var m=1;m<=12;m++){AG.push(monthAgg(SY,m));if(CFG.cmp)PV.push(monthAgg(SY-1,m));labels.push(MES[m-1]);names.push(cap(MESL[m-1])+' '+SY)}}
-  else{var end=SW;$('sLab').textContent='12 semanas hasta el '+sd(addDays(end,6));for(var i=11;i>=0;i--){var mo=addDays(end,-7*i);AG.push(periodAgg(mo,addDays(mo,7)));labels.push(String(+mo.slice(8))+'/'+(+mo.slice(5,7)));names.push('Semana del '+sd(mo))}}
+  var TA=allTrips();if(!weeks){$('sLab').textContent='Año '+SY;for(var m=1;m<=12;m++){AG.push(monthAgg(SY,m,TA));if(CFG.cmp)PV.push(monthAgg(SY-1,m,TA));labels.push(MES[m-1]);names.push(cap(MESL[m-1])+' '+SY)}}
+  else{var end=SW;$('sLab').textContent='12 semanas hasta el '+sd(addDays(end,6));for(var i=11;i>=0;i--){var mo=addDays(end,-7*i);AG.push(periodAgg(mo,addDays(mo,7),TA));labels.push(String(+mo.slice(8))+'/'+(+mo.slice(5,7)));names.push('Semana del '+sd(mo))}}
   var T=periodAggSum(AG);
   $('sNote').textContent=T.jn+' jornada'+(T.jn===1?'':'s');
   $('sKpis').innerHTML=[['Conducción',fmtD(T.tot.cond)],['Trabajo efectivo',fmtD(T.work)],['Disponibilidad',fmtD(T.tot.disp)],['Pausas',fmtD(T.tot.pausa)],['Descansos (en jornada)',fmtD(T.tot.desc)],['Duración media de jornada',T.durN?fmtD(T.dur/T.durN):'—'],['Kilómetros',kmF(T.km)],['Media diaria de km',T.kmDays?kmF(T.km/T.kmDays):'—'],['Ingresos',fv(T.ing)],['Gastos',fv(T.gas)],['Ahorro',fv(T.ing-T.gas),finVisible()&&T.ing-T.gas<0],['Litros de gasoil',lit(T.lit)],['Km de viajes',kmF(T.kmT)],['Pernoctaciones en el camión',T.noct],['Días trabajados',T.trab],['Descansos confirmados',T.desc+T.vac],['Días sin información',T.sin],['Sin clasificar',fmtD(T.tot.unc)],['Incidencias',T.incid]].map(function(x){return'<div class="kpi"><small>'+x[0]+'</small><b'+(x[2]?' class="neg"':'')+'>'+esc(x[1])+'</b></div>'}).join('');
@@ -2765,7 +2765,7 @@ $('bPrintM').onclick=function(){var v=$('pMonth').value;if(!/^\d{4}-\d{2}$/.test
   '<h2>Finanzas</h2><table><tr><th>Ingresos</th><th>Gastos</th><th>Ahorro</th><th>Coste medio por jornada</th></tr><tr><td>'+esc(eur(a.ing))+'</td><td>'+esc(eur(a.gas))+'</td><td>'+esc(eur(a.aho))+'</td><td>'+(a.jn?esc(eur(Math.round(a.gas/a.jn))):'—')+'</td></tr></table>'+
   '<h2>Mensajes</h2><table><tr><th>Tipo</th><th>Número</th></tr>'+[['inc','Incoherencias detectadas'],['av','Posibles infracciones (orientativo)'],['pd','Datos pendientes'],['in','Datos insuficientes']].map(function(x){return'<tr><td>'+x[1]+'</td><td>'+JM.reduce(function(s,r){return s+r.n.filter(function(n){return n.c===x[0]}).length},0)+'</td></tr>'}).join('')+'</table>'+
   '<div class="note">'+DISC+'<br>Referencias: Reglamento (CE) 561/2006, arts. 6 a 8; Directiva 2002/15/CE.</div>')};
-$('bPrintY').onclick=function(){var y=+$('pYear').value;if(!(y>1999&&y<2101)){toast('Indica un año.');return}buildAll();var AG=[];for(var m=1;m<=12;m++)AG.push(monthAgg(y,m));var T=periodAggSum(AG);
+$('bPrintY').onclick=function(){var y=+$('pYear').value;if(!(y>1999&&y<2101)){toast('Indica un año.');return}buildAll();var AG=[],TA=allTrips();for(var m=1;m<=12;m++)AG.push(monthAgg(y,m,TA));var T=periodAggSum(AG);
   var V={};M.A.forEach(function(r){if(+r.J.sd.slice(0,4)!==y)return;var p=r.J.plate||'(sin matrícula)';var v=V[p]||(V[p]={n:0,km:0});v.n++;if(r.km!=null)v.km+=r.km});
   printNow(rHead('Informe anual '+y)+
   '<h2>Por meses</h2><table><tr><th>Mes</th><th>Jornadas</th><th>Cond.</th><th>Otros</th><th>Disp.</th><th>Pausas</th><th>Desc.</th><th>Sin clas.</th><th>Km</th><th>Ingresos</th><th>Gastos</th><th>Días trab.</th></tr>'+AG.map(function(a,i){return'<tr><td>'+cap(MESL[i])+'</td><td>'+a.jn+'</td><td>'+fmtHM(a.tot.cond)+'</td><td>'+fmtHM(a.tot.otros)+'</td><td>'+fmtHM(a.tot.disp)+'</td><td>'+fmtHM(a.tot.pausa)+'</td><td>'+fmtHM(a.tot.desc)+'</td><td>'+fmtHM(a.tot.unc)+'</td><td>'+esc(kmF(a.km))+'</td><td>'+esc(eur(a.ing))+'</td><td>'+esc(eur(a.gas))+'</td><td>'+a.trab+'</td></tr>'}).join('')+
@@ -3130,7 +3130,7 @@ function tripInfo(A){var by={},info={};A=A||allTrips();
       if(t.ld&&t.ud&&t.ud<t.ld)x.iss.push('La descarga es anterior a la carga.');
       if(L.some(function(o){return o!==t&&o.src!=='tray'&&o.d===t.d&&o.km0===t.km0&&o.km1===t.km1&&o.from===t.from}))x.iss.push('Posible viaje duplicado.')})});
   return info}
-function tripAgg(a,b,veh,A){A=A||allTrips();var I=tripInfo(A),o={n:0,km:0,kmV:0,kmC:0,gap:0,iss:0,list:[],k0:null,k1:null,pend:0,kmPend:0,rev:0,A:A,I:I};
+function tripAgg(a,b,veh,A){A=A||allTrips();var I=A.info||(A.info=tripInfo(A)),o={n:0,km:0,kmV:0,kmC:0,gap:0,iss:0,list:[],k0:null,k1:null,pend:0,kmPend:0,rev:0,A:A,I:I};
   A.L.forEach(function(t){if(t.d<a||t.d>=b||!vehMatch(t.tractor,veh))return;var x=I[t.id]||{iss:[]};o.list.push(t);
     if(t.pdup){o.rev++;return}
     o.n++;if(t.src==='tray'){if(!t.lle)o.pend++;else if(x.diff==null)o.kmPend++}
@@ -3536,13 +3536,13 @@ function pvAction(kind){if(!PV)return;var docs=PV.docs,base=dlBase(),txt='ADS 36
 
 /* ---------- Finanzas ampliadas ---------- */
 Object.assign(FIN_OUT,{vivienda:'Vivienda',combpers:'Combustible personal',moto:'Gastos de moto'});FIN_IN.otrosin='Ingresos adicionales';
-function finExtra(R,a){var mo=F0.day.slice(0,7),y=+mo.slice(0,4),m=+mo.slice(5,7),ma=monthAgg(y,m),h='';
+function finExtra(R,a){var mo=F0.day.slice(0,7),y=+mo.slice(0,4),m=+mo.slice(5,7),TA=allTrips(),ma=monthAgg(y,m,TA),h='';
   var pct=a.ing>0?Math.round(a.aho/a.ing*100):null;
   h+='<div class="kpis" style="margin-top:8px">'+kpi('Porcentaje de ahorro',pct==null?'—':pct+' %',pct!=null&&pct<0?'neg':'');
   var tk=todayK();if(tk.slice(0,7)===mo){var dd=+tk.slice(8),dm=daysIn(y,m),prev=Math.round(ma.gas/dd*dm);h+=kpi('Previsión de gastos del mes',eur(prev))+kpi('Ahorro previsto',eur(ma.ing-prev),ma.ing-prev<0?'neg':'')}
   if(CFG.saveGoal!=null){var got=ma.ing-ma.gas;h+=kpi('Objetivo de ahorro mensual',eur(CFG.saveGoal))+kpi('Ahorro del mes',eur(got)+' · '+(CFG.saveGoal>0?Math.round(got/CFG.saveGoal*100):0)+' %',got<CFG.saveGoal?'neg':'')}
   h+='</div>';
-  var ev=[];for(var i=1;i<=12;i++)ev.push(monthAgg(y,i));var mx=Math.max.apply(null,ev.map(function(x){return Math.max(x.ing,x.gas)}).concat([1]));
+  var ev=[];for(var i=1;i<=12;i++)ev.push(monthAgg(y,i,TA));var mx=Math.max.apply(null,ev.map(function(x){return Math.max(x.ing,x.gas)}).concat([1]));
   h+='<div class="ch" style="margin-top:14px"><h2 style="font-size:16px">Evolución '+y+'</h2><span><span class="lg in"></span>Ingresos <span class="lg out"></span>Gastos</span></div><div class="fbars">'+ev.map(function(x,i){return'<div class="fb" title="'+esc(cap(MESL[i])+': ingresos '+eur(x.ing)+', gastos '+eur(x.gas))+'"><div class="fbc"><i class="in" style="height:'+(x.ing/mx*100)+'%"></i><i class="out" style="height:'+(x.gas/mx*100)+'%"></i></div><span>'+MES[i]+'</span></div>'}).join('')+'</div>';
   return h}
 
@@ -4327,7 +4327,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.11',$=function(i){return document.getElementById(i)};
+var VER='2027.3.12',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

@@ -1,20 +1,18 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.11",
-  "date": "2026-12-24",
+  "version": "2027.3.12",
+  "date": "2026-12-27",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Presupuesto y objetivo: resumen del mes calculado solo con lo que ya has registrado (ingresos, gastos previstos, cuotas, disponible para gastar y ahorro posible), con las mismas cifras que el círculo.",
-      "La nómina registrada sustituye al ingreso previsto: no hace falta escribirla dos veces. Las cuotas aparte se cuentan una vez y las descontadas en nómina no se restan otra vez.",
-      "Si el mes tiene desglose, el presupuesto general se oculta. El objetivo de ahorro sigue siendo opcional y se guarda al escribirlo.",
-      "Los meses salen siempre en español (‹ Marzo 2027 ›), también en el mes de la primera cuota de una deuda."
+      "Finanzas y Estadísticas abren más rápido cuando tienes muchos meses guardados. Las cifras son las mismas.",
+      "Ajustes: los interruptores de voz, sonido y vibración ya dicen su nombre a los lectores de pantalla.",
+      "Calendario: los días futuros y los de descanso se leen mejor a pleno sol."
     ],
     "fr": [
-      "Finances · Budget et objectif : résumé du mois calculé uniquement avec ce que vous avez déjà enregistré (revenus, dépenses prévues, échéances, disponible à dépenser et épargne possible), avec les mêmes chiffres que le cercle.",
-      "Le salaire enregistré remplace le revenu prévu : inutile de le saisir deux fois. Les échéances à part sont comptées une fois et celles prélevées sur le salaire ne sont pas déduites à nouveau.",
-      "Si le mois a une répartition, le budget général est masqué. L’objectif d’épargne reste facultatif et s’enregistre dès la saisie.",
-      "Les mois s’affichent toujours dans la langue de l’app (‹ Mars 2027 ›), y compris le mois de la première échéance d’une dette."
+      "Finances et Statistiques s’ouvrent plus vite quand vous avez beaucoup de mois enregistrés. Les chiffres sont les mêmes.",
+      "Réglages : les interrupteurs de voix, de son et de vibration indiquent leur nom aux lecteurs d’écran.",
+      "Calendrier : les jours futurs et les jours de repos se lisent mieux en plein soleil."
     ]
   }
 }
