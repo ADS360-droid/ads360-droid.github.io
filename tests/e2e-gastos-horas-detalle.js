@@ -40,15 +40,15 @@ for(const L of ['es','fr']){console.log(L);const X=(es,fr)=>L==='es'?es:fr;
  ok(/1\.157,00 €/.test(await t('#tcTot'))&&/115 h 42 min/.test(await t('#tcTot')),'añadir recalcula');
  await p.click('[data-tccat="comida"]');await pausa();await p.locator('#tcTab .tcItem',{hasText:'25,50'}).locator('button').click();await p.click('#bMDel');await p.click('#cOk');await pausa();ok(/1\.131,50 €/.test(await t('#tcTot')),'eliminar recalcula');
  /* periodos: 10/03 es miércoles */
- await modo('dia');let z=await t('#tcTot');ok(/182,50 €/.test(z)&&/18 h 15 min/.test(z)&&/868,50 €/.test(z)&&z.includes(X('del mes','du mois')),'día: 2,50 + 80 + cuota 100; queda lo del mes');
+ await modo('dia');let z=await t('#tcTot');ok(/182,50 €/.test(z)&&/18 h 15 min/.test(z)&&/868,50 €/.test(z)&&z.includes(X('Neto restante estimado · Marzo 2027','Net restant estimé · Mars 2027')),'día: 2,50 + 80 + cuota 100; queda lo del mes');
  await modo('semana');z=await t('#tcTot');ok(/282,50 €/.test(z)&&/28 h 15 min/.test(z),'semana: + combustible 40 y moto 60');
- await modo('ano');z=await t('#tcTot');ok(/1\.181,50 €/.test(z)&&/118 h 9 min/.test(z)&&/2\.818,50 €/.test(z)&&/\(2\)/.test(z),'año: febrero y marzo, 4.000 − 1.181,50 = 2.818,50 €');
+ await modo('ano');z=await t('#tcTot');ok(/1\.181,50 €/.test(z)&&/118 h 9 min/.test(z)&&/2\.818,50 €/.test(z)&&/: 2 · 4\.000,00 €/.test(z.replace(/ :/g,':')),'año: febrero y marzo, 4.000 − 1.181,50 = 2.818,50 €');
  ok(/29,54 %/.test(z),'año: porcentaje sobre los dos meses con datos');
  /* cuotas: marcar pagada la pendiente de febrero, sin duplicar */
  ok(/200,00 €/.test(await t('#tcMore')),'dos cuotas pendientes fuera del total');
  await modo('mes');await p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.debts[0].paid[0]='2027-03-10';c.setReal(s)});await pausa();z=await t('#tcTot');ok(/1\.231,50 €/.test(z),'pagar otra cuota suma 100 € una vez');
- ok(!(await p.isVisible('#tcTot .tcWarning')),'sin aviso de repetido');
- await p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.push({id:'rep',d:'2027-03-09',kind:'out',cat:'otrosout',amt:10000,note:''});c.setReal(s)});await pausa();ok(/100,00 €/.test(await t('#tcTot .tcWarning')),'cuota anotada también en Movimientos: avisa del posible repetido');
+ ok(await p.locator('#tcPair button').count()===0,'sin pregunta de repetido');
+ await p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.push({id:'rep',d:'2027-03-09',kind:'out',cat:'otrosout',amt:10000,note:''});c.setReal(s)});await pausa();ok(/100,00 €/.test(await t('#tcPair')),'cuota anotada también en Movimientos: pregunta si es el mismo pago');
  await p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.pop();c.setReal(s)});
  /* cada cuota con su tiempo en Deudas */
  await p.evaluate(()=>{document.getElementById('debtCard').open=true});const dw=await p.locator('#dbList .dbrow .workCost').allInnerTexts();ok(dw.length===3&&dw.every(x=>/10 h/.test(x)),'Deudas: cada cuota aparte con su tiempo, las de nómina no');

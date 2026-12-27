@@ -1,6 +1,6 @@
 # ADS 360 PRO · 2027.3.14 · Cada gasto en horas
 
-Fecha: 27/12/2026. **Sin publicar: falta autorización.** `main` está en 2027.3.13. ChatGPT todavía no la ha revisado.
+Fecha: 27/12/2026. **No se publicó.** Revisada por ChatGPT y sustituida por la 2027.3.15: ver `REVISION-2027.3.15-CORRECCIONES-DE-LA-REVISION.md`.
 
 ## Qué se pidió y dónde está
 No hay apartado nuevo: todo está en Finanzas → «Gastos en horas».
@@ -56,4 +56,15 @@ No hay apartado nuevo: todo está en Finanzas → «Gastos en horas».
 Rama `claude/tender-brown-myplx8`, desde `0edf2bd` (2027.3.13). El commit de esta versión es el que añade este documento.
 
 ## Respuesta del revisor
-_(vacío: pega aquí la revisión de ChatGPT sin cambiarla)_
+Texto de ChatGPT, transmitido por Adama D.S. el 27/12/2026. Commit revisado: `64f868d`.
+
+> Los siete cambios de tests/e2e-gastos-horas.js están justificados y los cálculos coinciden con los resultados esperados. Sin embargo, ChatGPT recomienda no publicar todavía. Corrige los siguientes problemas:
+>
+> 1. Una cuota registrada también en Movimientos se contabiliza dos veces en Año, Mes, Semana y Día. El aviso no es suficiente. Permite confirmar y vincular el mismo pago sin eliminar automáticamente datos.
+> 2. Si existe salario registrado pero faltan horas, muestra el neto restante en euros. Solo deja pendiente el equivalente en tiempo.
+> 3. Diferencia claramente salario real de salario de referencia. No presentes un saldo estimado como si fuera el saldo real registrado.
+> 4. En Año, incluye los meses con salario conocido aunque no tengan horas registradas ni gastos. Identifica los resultados parciales.
+> 5. Si un periodo no tiene gastos, muestra igualmente el neto restante cuando existan datos suficientes.
+> 6. Revisa los porcentajes de las semanas que atraviesan dos meses.
+>
+> Añade pruebas independientes de regresión para estos casos y verifica las celdas exactas de los totales. ChatGPT ha ejecutado 28 comprobaciones sobre las funciones originales. No ha podido repetir las pruebas E2E por un problema de Chromium.
