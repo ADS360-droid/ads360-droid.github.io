@@ -1,20 +1,16 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.11",
-  "date": "2026-12-24",
+  "version": "2027.3.12",
+  "date": "2026-12-27",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Presupuesto y objetivo: resumen del mes calculado solo con lo que ya has registrado (ingresos, gastos previstos, cuotas, disponible para gastar y ahorro posible), con las mismas cifras que el círculo.",
-      "La nómina registrada sustituye al ingreso previsto: no hace falta escribirla dos veces. Las cuotas aparte se cuentan una vez y las descontadas en nómina no se restan otra vez.",
-      "Si el mes tiene desglose, el presupuesto general se oculta. El objetivo de ahorro sigue siendo opcional y se guarda al escribirlo.",
-      "Los meses salen siempre en español (‹ Marzo 2027 ›), también en el mes de la primera cuota de una deuda."
+      "Finanzas incluye «Gastos en horas». Consulta el presupuesto del mes y los gastos registrados por separado para evitar duplicados.",
+      "Mira cuánto tiempo de trabajo representa cada gasto. Puedes ajustar el neto y las horas del mes para probar otra estimación sin cambiar tus jornadas ni tus movimientos."
     ],
     "fr": [
-      "Finances · Budget et objectif : résumé du mois calculé uniquement avec ce que vous avez déjà enregistré (revenus, dépenses prévues, échéances, disponible à dépenser et épargne possible), avec les mêmes chiffres que le cercle.",
-      "Le salaire enregistré remplace le revenu prévu : inutile de le saisir deux fois. Les échéances à part sont comptées une fois et celles prélevées sur le salaire ne sont pas déduites à nouveau.",
-      "Si le mois a une répartition, le budget général est masqué. L’objectif d’épargne reste facultatif et s’enregistre dès la saisie.",
-      "Les mois s’affichent toujours dans la langue de l’app (‹ Mars 2027 ›), y compris le mois de la première échéance d’une dette."
+      "Dans Finances, ouvre « Dépenses en heures ». Consulte séparément le budget du mois et les dépenses enregistrées pour éviter les doublons.",
+      "Découvre le temps de travail que représente chaque dépense. Tu peux ajuster le salaire net et les heures du mois pour faire une estimation sans modifier tes journées ni tes opérations."
     ]
   }
 }

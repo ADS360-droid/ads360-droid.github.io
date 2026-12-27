@@ -820,6 +820,40 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 .fprem .sgl .sw{background:#1b1e22!important;color:#c9d0d6}
 .fprem .sgl[data-k=in] .sw{background:#0f2a20!important;color:#34d399}
 .fprem #fList .sgl.fphide{display:none}
+/* Finanzas · Tiempo equivalente */
+#timeCard{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#timeCard #timeBrief,#timeCard #tcRate,.fprem .sgl .tx .workCost{color:var(--acc)}
+#timeCard .tcSwitch,#timeCard .tcFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#timeCard .tcSwitch{border-radius:16px;background:#090b0d;padding:4px;margin:12px 0}
+#timeCard .tcSwitch button{font-size:14px;min-height:42px;border:0;border-radius:12px;line-height:1.15;white-space:normal;min-width:0;padding:6px 3px;background:none;color:#b1bac1}
+#timeCard .tcSwitch button[aria-pressed=true]{background:var(--acc-bg);color:#72e8c1;font-weight:800}
+#timeCard .tcLine{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#timeCard #tcRange{font-size:14px;font-weight:700;margin:10px 0 6px}
+#timeCard .tcSum{background:#0d2520;padding:12px 13px;border-radius:15px;margin-bottom:8px}
+#timeCard .tcSum strong{color:#74efc8;font-size:clamp(20px,5.6vw,27px);line-height:1.25}
+#timeCard .tcSum small,#timeCard .hint,#tcSource{color:#adb8bf}
+#timeCard .tcSum small{display:block;margin-top:3px}
+#timeCard .tcBar{height:5px;border-radius:6px;background:#26433e;margin:10px 0}
+#timeCard .tcBar i{height:100%;display:block;border-radius:6px;background:var(--acc)}
+#timeCard .tcOver,#timeCard .tcWarning{color:#ffc977}
+#timeCard table{width:100%;font-size:14px;border-collapse:collapse;line-height:1.3}
+#timeCard th,#timeCard td{font-size:inherit;text-align:right;border:0;padding:9px 0 9px 6px;vertical-align:middle;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+#timeCard th:first-child{text-align:left;padding-left:0}
+#timeCard thead th{color:#adb8bf;font-size:12px;font-weight:600}
+#timeCard tbody th{color:var(--ink);font-weight:550}
+#timeCard tbody td:last-child{color:#80e7c5;font-weight:650}
+#timeCard tfoot{font-weight:750}
+#tcBase{margin-top:14px;padding:12px;background:#0d0f11;border-radius:14px;font-size:14px}
+#timeCard .tcFields label{display:block;margin:10px 0 5px;color:#c8d0d6;line-height:1.35;font-size:13px}
+#timeCard .tcFields input{margin-top:4px;width:100%;border-radius:11px;font-size:16px;height:44px;background:var(--soft);padding:0 10px}
+#timeCard .tcFields input::placeholder{color:#bdc5cc;opacity:1}
+#timeCard .tcFields input[aria-invalid=true]{border-color:#ff9b86}
+#timeCard #tcReset{padding:4px;min-height:38px;color:var(--acc);border:0;background:transparent;font-size:13px}
+#timeCard #tcSource{flex:1;font-size:12.5px;line-height:1.4}
+#timeCard .tcAbout{font-size:14px;color:#b9c3cf;margin-top:10px}
+#timeCard .tcAbout summary{cursor:pointer;padding:7px 0}
+.fprem .sgl .tx .workCost{display:block;margin-top:3px;white-space:normal}
+@media(max-width:375px){#timeCard table{font-size:13px}#timeCard .tcFields label{font-size:12px}#timeCard #timeBrief{font-size:12px}}
 .fpall{width:100%;margin-top:8px;border-radius:999px;background:transparent!important;color:#34d399!important;border-color:#24282e!important;font-weight:700}
 .fph{font-size:15px;margin:16px 0 6px;color:#fff}
 .fprem #fpCalc .dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1f2328;font-size:14px}
@@ -905,6 +939,29 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
     <div class="fpadd"><button class="pri" data-addfin="out"></button><button data-addfin="in"></button></div>
   </div>
   <details class="card debtc" id="debtCard"><summary>Deudas y cuotas<span id="dbBrief"></span></summary><p class="hint">Solo en este dispositivo y en tu copia personal. No se sincroniza ni sale en los partes de empresa.</p><div id="dbPeriod"></div><div id="dbList"></div><div id="dbForm"></div><details open><summary>Previsión mensual</summary><div id="dbPlan"></div></details></details>
+  <details class="card fpd" id="timeCard">
+    <summary>Gastos en horas<span id="timeBrief"></span></summary>
+    <div class="tcSwitch" role="group" aria-label="Qué gastos calcular">
+      <button type="button" id="tcPlanned" aria-pressed="true">Presupuesto</button>
+      <button type="button" id="tcActual" aria-pressed="false">Registrados</button>
+    </div>
+    <p id="tcRange"></p>
+    <div id="tcResults" aria-live="polite" aria-atomic="true"></div>
+    <div id="tcBase">
+      <div class="tcLine"><b id="tcMonth"></b><strong id="tcRate"></strong></div>
+      <div class="tcFields">
+        <label>Neto mensual (€)<input id="tcNet" autocomplete="off" inputmode="decimal" maxlength="16"></label>
+        <label>Horas del mes<input id="tcHours" autocomplete="off" inputmode="decimal" maxlength="8"></label>
+      </div>
+      <div class="tcLine"><small id="tcSource"></small><button type="button" id="tcReset" hidden>Restablecer</button></div>
+    </div>
+    <p class="hint" id="tcNote"></p>
+    <details class="tcAbout"><summary>Cómo se calcula el tiempo</summary>
+      <p class="hint">Dividimos el sueldo neto entre las horas de conducción y otros trabajos del mes. Si falta el salario, usamos el neto previsto del desglose. No sumamos dietas ni otros ingresos.</p>
+      <p class="hint">Si faltan jornadas, indica las horas estimadas del mes. Los cambios solo sirven para este cálculo y se borran al cambiar de mes, salir de Finanzas o recargar.</p>
+      <p class="hint">En periodos de varios meses cada gasto usa la referencia de su mes. El total se redondea una sola vez, al minuto más cercano.</p>
+    </details>
+  </details>
   <details class="card fpd" id="fpMovs" open><summary>Movimientos<span id="fCount"></span></summary><div id="fList"></div><button type="button" class="fpall" id="fpAll" hidden></button></details>
   <details class="card fpd" id="fpMore"><summary>Más información</summary>
     <div id="fpCalc"></div>
@@ -923,7 +980,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.11</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.12</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1835,6 +1892,7 @@ $('alertOk').onclick=function(){$('alertBox').classList.remove('on')};
 
 /* ================= Render ================= */
 function render(){
+  if(tcKey&&UI.tab!=='finanzas')tcClear(true);
   INF=[];buildAll();
   document.body.classList.toggle('sim',MODE==='sim');
   document.querySelectorAll('.view').forEach(function(v){v.hidden=v.id!=='v-'+UI.tab});
@@ -2115,6 +2173,134 @@ function renderHist(){
 
 /* ---- Finanzas ---- */
 function finRange(){var d=F0.day,m=F0.mode;if(m==='ano'){var yy=+d.slice(0,4);return[yy+'-01-01',(yy+1)+'-01-01','Año '+yy]}if(m==='dia')return[d,addDays(d,1),fmtDay(d)];if(m==='semana'){var mo=monday(d);return[mo,addDays(mo,7),'Semana del '+sd(mo)+' al '+sd(addDays(mo,6))]}var y=+d.slice(0,4),mm=+d.slice(5,7);return[d.slice(0,7)+'-01',mm===12?(y+1)+'-01-01':y+'-'+pad(mm+1)+'-01',cap(MESL[mm-1])+' '+y]}
+/* Gastos en horas. Los importes se leen en céntimos. La referencia manual solo vive en los campos. */
+var tcKey='',tcPlanned=true,tcMode='';
+var TC_GROUPS=[
+  ['Vivienda',['alquiler','vivienda']],['Alimentación',['comida','alimentacion','cafe']],
+  ['Transporte y moto',['transporte','moto','combpers']],['Luz y agua',['luz','agua']],
+  ['Teléfono e internet',['telefono']],['Otros',['otros','otrosout','aparcamiento','alojamiento']],
+  ['Multas confirmadas',['multa']],['Presupuesto general',['general']]
+];
+function tcClear(close){
+  $('tcNet').value=$('tcHours').value='';
+  if(close){
+    tcKey='';tcPlanned=true;$('timeCard').open=false;
+    ['tcNet','tcHours'].forEach(function(k){$(k).placeholder='';$(k).removeAttribute('aria-invalid')});
+    ['tcResults','timeBrief','tcSource','tcMonth','tcRate','tcRange','tcNote'].forEach(function(k){$(k).textContent=''});
+    $('tcReset').hidden=true;
+    document.querySelectorAll('#fList .workCost').forEach(function(n){n.remove()});
+  }
+}
+function tcDuration(minutes){
+  if(minutes>0&&minutes<0.5)return '< 1 min';
+  return fmtD(Math.round(minutes));
+}
+function tcMinutes(s){
+  if(/^\d{1,3}:[0-5]\d$/.test(s))return Number(s.split(':')[0])*60+Number(s.split(':')[1]);
+  return /^\d{1,3}([.,]\d{1,2})?$/.test(s)?Number(s.replace(',','.'))*60:NaN;
+}
+function tcReference(ym){
+  var net=0,p=mpGet(ym);
+  S.fin.forEach(function(f){
+    if(f.kind==='in'&&f.cat==='salario'&&f.d.slice(0,7)===ym)net+=f.amt;
+  });
+  return {salary:net,net:net||(p&&p.inc)||0,minutes:periodAgg(ym+'-01',ymEnd(ym)).work};
+}
+/* No se suma lo previsto a lo real. Para el presupuesto se toma prev, nunca proj ni gas. */
+function tcCosts(ym,planned,base,records){
+  var refs=Object.create(null),byId=Object.create(null),totals={amount:0,mins:0,missing:0};
+  var rows=TC_GROUPS.map(function(entry){return {name:entry[0],amount:0,mins:0,missing:0}});
+  refs[ym]=base;
+  function add(cat,cents,month,id){
+    if(!(cents>0))return;
+    var ref=refs[month]||(refs[month]=tcReference(month)),row=rows[5];
+    TC_GROUPS.some(function(group,i){if(group[1].indexOf(cat)<0)return false;row=rows[i];return true});
+    row.amount+=cents;totals.amount+=cents;
+    if(!(ref.net>0&&ref.minutes>0)){row.missing++;totals.missing++;return}
+    var min=cents*ref.minutes/ref.net;
+    row.mins+=min;totals.mins+=min;
+    if(id!=null)byId[id]=tcDuration(min);
+  }
+  if(planned){
+    var p=mpCalc(ym);
+    if(p)p.rows.forEach(function(r){add(r.k,r.prev,ym)});
+    else add('general',CFG.budget,ym);
+  }else records.forEach(function(f){if(f.kind==='out')add(f.cat,f.amt,f.d.slice(0,7),f.id)});
+  return {total:totals,rows:rows.filter(function(r){return r.amount>0}),byId:byId};
+}
+function tcTable(cost){
+  function row(r){
+    return '<tr><th scope="row">'+esc(r.name)+'</th><td>'+esc(eur(r.amount))+'</td><td>'+
+      (r.missing?'—':esc(tcDuration(r.mins)))+'</td></tr>';
+  }
+  var t=cost.total;
+  return '<table><thead><tr><th scope="col">Gasto</th><th scope="col">Importe</th><th scope="col">Trabajo equivalente</th></tr></thead><tbody>'+
+    cost.rows.map(row).join('')+'</tbody><tfoot>'+row({name:'Total',amount:t.amount,mins:t.mins,missing:t.missing})+'</tfoot></table>';
+}
+function tcSummary(t,base,monthly){
+  var h='<div class="tcSum"><div class="tcLine"><strong>'+esc(tcDuration(t.mins))+'</strong><b>'+esc(eur(t.amount))+'</b></div>';
+  if(monthly&&base.net){
+    var pct=t.amount/base.net*100,left=base.net-t.amount;
+    h+='<small>'+esc(pct.toFixed(2).replace('.',','))+' % <span>del neto mensual</span></small>'+
+      '<div class="tcBar" aria-hidden="true"><i style="width:'+Math.min(100,pct)+'%"></i></div>'+
+      '<div class="tcLine'+(left<0?' tcOver':'')+'"><span>'+(left<0?'Exceso sobre el neto':'Neto restante')+
+      '</span><b>'+esc(eur(Math.abs(left)))+' · '+esc(tcDuration(Math.abs(left)*base.minutes/base.net))+'</b></div>';
+  }
+  return h+'</div>';
+}
+function tcRender(){
+  if(!finVisible()||UI.tab!=='finanzas'){tcClear(true);return}
+  var ym=F0.day.slice(0,7),key=MODE+'|'+ym,R=finRange();
+  if(key!==tcKey){
+    tcClear(false);
+    tcPlanned=F0.mode==='mes'&&!!budFor(ym);tcKey=key;
+  }
+  if(tcMode!==F0.mode&&F0.mode!=='mes')tcPlanned=false;
+  tcMode=F0.mode;
+  var plan=tcPlanned,base=tcReference(ym),net=$('tcNet'),hours=$('tcHours');
+  var ns=net.value.trim(),hs=hours.value.trim(),manual=!!(ns||hs);
+  net.placeholder=base.net?eurIn(base.net):'—';
+  hours.placeholder=base.minutes?fmtD(base.minutes):'—';
+  if(ns)base.net=parseEur(ns);
+  if(hs)base.minutes=tcMinutes(hs);
+  var badNet=!!ns&&(!Number.isSafeInteger(base.net)||base.net<=0);
+  var badHours=!!hs&&(!(base.minutes>0)||base.minutes>744*60);
+  net.setAttribute('aria-invalid',String(badNet));hours.setAttribute('aria-invalid',String(badHours));
+  $('tcPlanned').setAttribute('aria-pressed',String(plan));$('tcActual').setAttribute('aria-pressed',String(!plan));
+  $('tcRange').textContent=plan?ymName(ym):R[2];$('tcMonth').textContent=ymName(ym);
+  $('tcReset').hidden=!manual;
+  $('tcSource').textContent=manual?'Referencia temporal':base.salary?'Salario registrado y jornadas':base.net?'Neto previsto y jornadas':'Introduce el neto y las horas';
+  $('tcNote').textContent=plan?'Solo gastos base del presupuesto mensual, sin cuotas ni movimientos.':'Solo gastos registrados del periodo, sin añadir el presupuesto ni las cuotas de Deudas.';
+  $('tcRate').textContent=!badNet&&!badHours&&base.net&&base.minutes?eur(Math.round(base.net*60/base.minutes))+'/h':'—';
+  $('timeBrief').textContent='';
+  document.querySelectorAll('#fList .workCost').forEach(function(n){n.remove()});
+  if(badNet||badHours){
+    $('tcResults').innerHTML='<p class="tcWarning">'+(badNet?'Indica un neto positivo en euros.':'Indica horas positivas hasta 744, en decimal o en horas y minutos.')+'</p>';return;
+  }
+  var records=plan?[]:S.fin.filter(function(f){return f.d>=R[0]&&f.d<R[1]});
+  var cost=tcCosts(ym,plan,base,records),t=cost.total,h='';
+  if(!t.amount)h='<p class="hint">'+(plan?'Crea el desglose en Presupuesto y objetivo.':'Sin gastos en este periodo.')+'</p>';
+  else{
+    if(!t.missing){
+      h+=tcSummary(t,base,plan||F0.mode==='mes');
+      $('timeBrief').textContent=tcDuration(t.mins);
+    }else{
+      h+='<p class="tcWarning"><span>Falta el neto o las horas del mes en algunos gastos.</span> <b>('+t.missing+')</b></p>';
+      if(t.mins)h+='<p class="line"><span>Tiempo calculado parcialmente</span> · '+esc(tcDuration(t.mins))+'</p>';
+    }
+    h+=tcTable(cost);
+  }
+  $('tcResults').innerHTML=h;
+  if(!plan)document.querySelectorAll('#fList [data-fin]').forEach(function(el){
+    var value=cost.byId[el.dataset.fin];if(!value)return;
+    var tag=document.createElement('small');tag.className='workCost';tag.textContent='≈ '+value;el.querySelector('.tx').appendChild(tag);
+  });
+}
+$('tcPlanned').onclick=function(){tcPlanned=true;tcRender()};
+$('tcActual').onclick=function(){tcPlanned=false;tcRender()};
+$('tcNet').oninput=$('tcHours').oninput=tcRender;
+$('tcReset').onclick=function(){tcClear(false);tcRender()};
+
 function renderFin(){
   document.querySelectorAll('#fModeB button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fm===F0.mode)});
   var R=finRange(),a=periodAgg(R[0],R[1]);$('fLab').textContent=R[2];
@@ -2210,7 +2396,7 @@ window.ADS360_core={getReal:function(){return REAL},
   getCfg:function(){return CFG},
   setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();saveCfg();render()},
   activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
-  reset:function(){REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};saveCfg();try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
+  reset:function(){tcClear(true);REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};saveCfg();try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
@@ -3659,9 +3845,9 @@ document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('bac
 
 /* ---------- Finanzas protegidas ---------- */
 function renderFinPro(){var v=$('v-finanzas'),locked=!finVisible();Array.prototype.forEach.call(v.children,function(c){if(c.id==='finLock')c.hidden=!locked;else c.hidden=locked});
-  if(locked){$('debtCard').open=false;return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
+  if(locked){tcClear(true);$('debtCard').open=false;return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
   if(document.activeElement!==$('fBud'))$('fBud').value=CFG.budget!=null?eurIn(CFG.budget):'';if(document.activeElement!==$('fGoal'))$('fGoal').value=CFG.saveGoal!=null?eurIn(CFG.saveGoal):'';$('fLockB').hidden=!CFG.pinHash;
-  $('fMLab').textContent=ymName(F0.day.slice(0,7));renderMPlan();renderBudSum();renderDebts()}
+  $('fMLab').textContent=ymName(F0.day.slice(0,7));renderMPlan();renderBudSum();renderDebts();tcRender()}
 /* 2027.3.11 · Presupuesto y objetivo: mes en español con ‹ ›, resumen calculado solo con lo que ya está registrado. */
 function budMonth(n){var ym=ymAdd(F0.day.slice(0,7),n);F0.day=ym+'-01';F0.mode='mes';MPE=false;DBF=null;render()}
 $('fMPrev').onclick=function(){budMonth(-1)};$('fMNext').onclick=function(){budMonth(1)};
@@ -4327,7 +4513,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.11',$=function(i){return document.getElementById(i)};
+var VER='2027.3.12',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
