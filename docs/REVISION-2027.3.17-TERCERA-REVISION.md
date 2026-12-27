@@ -1,7 +1,7 @@
 # ADS 360 PRO · 2027.3.17 · Tercera y cuarta revisión de ChatGPT
 
-Fecha: 27/12/2026. **Sin publicar: falta autorización expresa.** `main` sigue en 2027.3.13.
-ChatGPT ha revisado `1a343c2` y ha aprobado todo salvo un bloqueo, corregido en el último commit de la rama. **Ese último commit todavía no lo ha revisado.** El número de versión no cambia porque la 2027.3.17 no se ha publicado.
+Fecha: 27/12/2026. **Publicada en `main` el 27/12/2026 con autorización expresa de Adama D.S.** (`f3607b5`). La versión anterior publicada era la 2027.3.13.
+ChatGPT ha revisado `1a343c2` y ha aprobado todo salvo un bloqueo, corregido en el último commit de la rama. ChatGPT probó esa corrección en su entorno, pero no ha revisado `f3607b5`. El número de versión no cambió porque la 2027.3.17 aún no se había publicado.
 
 ## Los tres casos
 Reproducidos en `90652e6` antes de corregirlos. Cuota de 100 €.
