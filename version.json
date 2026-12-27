@@ -1,28 +1,24 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.17",
+  "version": "2027.3.18",
   "date": "2026-12-27",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Gastos en horas: ahora ves cada gasto por separado, con su concepto, su importe y el tiempo de trabajo que cuesta. Toca una categoría para abrirla.",
-      "Al apuntar un gasto, el tiempo aparece mientras escribes el importe.",
-      "Cada categoría muestra qué parte del neto consume. «Neto restante» usa tu salario registrado; si es una estimación, lo dice.",
-      "Las cuotas pagadas entran en el total una sola vez. Las pendientes y las descontadas en nómina se muestran aparte.",
-      "Si apuntaste la misma cuota también en Movimientos, la app te pregunta y puedes vincularlas para que cuenten una vez. No se borra nada.",
-      "«Otros gastos» se llama ahora «Compras y otros gastos». Tus movimientos no cambian.",
-      "Presupuesto separa el neto previsto del registrado y lo muestra aunque no haya gastos.",
-      "Si una copia trae registros repetidos o vínculos dudosos, se conserva todo y la app te pregunta cuál es el correcto."
+      "Finanzas · nuevo panel «Mi hora de trabajo»: escribe tu salario neto una sola vez y verás cuánto vale tu hora, tu minuto y tu día.",
+      "Las horas salen solas de Jornada. Conducción y otros trabajos cuentan; disponibilidad, pausas y descansos se ven aparte.",
+      "Cada mes dice si es provisional o definitivo, y qué le falta.",
+      "En el mes en curso y los siguientes, las horas se estiman con tus últimos meses. Ya no tienes que escribirlas.",
+      "Si cambia tu salario, eliges si vale desde ese mes o corrige también los anteriores.",
+      "Tus jornadas, movimientos y referencia guardada no cambian."
     ],
     "fr": [
-      "Finances · Dépenses en heures : chaque dépense apparaît séparément, avec son libellé, son montant et le temps de travail qu’elle coûte. Touchez une catégorie pour l’ouvrir.",
-      "Quand vous ajoutez une dépense, le temps s’affiche pendant que vous saisissez le montant.",
-      "Chaque catégorie indique la part du net qu’elle consomme. « Net restant » utilise votre salaire enregistré ; si c’est une estimation, c’est indiqué.",
-      "Les mensualités payées entrent dans le total une seule fois. Celles à payer et celles retenues sur salaire sont affichées à part.",
-      "Si vous avez aussi noté la même mensualité dans les opérations, l’application vous le demande et vous pouvez les lier pour ne compter qu’une fois. Rien n’est supprimé.",
-      "« Autres dépenses » s’appelle désormais « Achats et autres dépenses ». Vos opérations ne changent pas.",
-      "Le budget distingue le net prévu du net enregistré et l’affiche même sans dépenses.",
-      "Si une sauvegarde contient des enregistrements en double ou des liens douteux, tout est conservé et l’application vous demande lequel est le bon."
+      "Finances · nouveau panneau « Mon heure de travail » : saisissez votre salaire net une seule fois et voyez combien valent votre heure, votre minute et votre jour.",
+      "Les heures viennent directement de Journée. La conduite et « Autres tâches » comptent ; la disponibilité, les pauses et les repos sont affichés à part.",
+      "Chaque mois indique s’il est provisoire ou définitif, et ce qui manque.",
+      "Pour le mois en cours et les suivants, les heures sont estimées avec vos derniers mois. Vous n’avez plus à les saisir.",
+      "Si votre salaire change, vous choisissez s’il vaut à partir de ce mois ou corrige aussi les précédents.",
+      "Vos journées, vos opérations et votre référence enregistrée ne changent pas."
     ]
   }
 }

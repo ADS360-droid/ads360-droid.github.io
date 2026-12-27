@@ -19,7 +19,7 @@ function seed(lang){
     ['out','transporte',400],['out','moto',200],['out','combpers',300],
     ['out','luz',320],['out','agua',130],['in','dietas',800],['in','extras',3100],
     ['in','salario',8000,'2027-04-01'],['out','otrosout',2000,'2027-04-01']
-  ].map(([kind,cat,amt,d],i)=>({id:'m'+i,d:d||'2027-03-30',kind,cat,amt,note:'prueba'}));
+  ].map(([kind,cat,amt,d],i)=>({id:'m'+i,d:d||'2027-03-31',kind,cat,amt,note:'prueba'}));
   localStorage.setItem('ads360-tacografo-v1',JSON.stringify({
     jor:[shift('2027-03-01'),shift('2027-03-02'),shift('2027-04-01',true)],free:{},fin,
     debts:[{id:'prueba',name:'Ejemplo',total:10000,n:4,start:'2027-03',day:16,mode:'aparte',paid:{},note:''}]
@@ -57,11 +57,12 @@ async function verify(){
   g('tcReset').click();check(rate()==='10,00 €/h','restablecer');
   check(JSON.stringify(data())===before&&JSON.stringify(c.getCfg().mplan)===plan,'consultar no modifica datos');
   mode('dia');check(result().includes('7 h 45 min'),'día');
-  mode('semana');check(result().includes('8 h 45 min'),'semana de dos meses con tarifas distintas: '+result());
-  mode('ano');check(result().includes('8 h 45 min'),'año');
+  /* 2027.3.18: abril aún no ha empezado; sus horas se estiman con marzo (18 h) y no con una sola jornada de 4 h: 80 €/18 h, 20 € = 4 h 30 min */
+  mode('semana');check(result().includes('12 h 15 min'),'semana de dos meses con tarifas distintas: '+result());
+  mode('ano');check(result().includes('12 h 15 min'),'año');
   const state=data();
   state.fin.push({id:'m12',kind:'out',cat:'moto',amt:2700,d:'2027-05-01',note:''});c.setReal(state);
-  check(!g('timeBrief').textContent&&result().includes('8 h 45 min')&&result().includes('—'),'periodo parcialmente calculable');
+  check(!g('timeBrief').textContent&&result().includes('12 h 15 min')&&result().includes('—'),'periodo parcialmente calculable');
   mode('mes');
   state.fin.push({id:'m13',kind:'in',cat:'salario',amt:36000,d:'2027-03-02',note:''});c.setReal(state);
   check(rate()==='20,00 €/h','salario sustituye al previsto');
@@ -72,7 +73,7 @@ async function verify(){
   state.fin.shift();c.setReal(state);check(result().includes('22,50 €'),'borrado');
   set('tcNet','360');set('tcHours','9');g('fNext').click();
   check(!g('tcHours').value&&!g('tcNet').value,'se borra al cambiar de mes');
-  g('tcPlanned').click();check(result().includes('175,00 €')&&result().includes('8 h 45 min'),'presupuesto general');
+  g('tcPlanned').click();check(result().includes('175,00 €')&&/39 h 2[23] min/.test(result()),'presupuesto general');
   g('fNext').click();g('tcActual').click();
   check(rate()==='—'&&result().includes('—'),'sin nómina ni horas');
   set('tcHours','1');set('tcNet','15');
@@ -91,7 +92,7 @@ async function verify(){
     for(const lang of ['es','fr']){
       const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:360,height:800},reducedMotion:'reduce'});
       await ctx.route(/supabase\.co/,r=>r.abort());
-      await ctx.clock.install({time:new Date('2027-03-30T12:00:00+02:00')});
+      await ctx.clock.install({time:new Date('2027-03-31T12:00:00+02:00')});
       await ctx.addInitScript(seed,lang);
       const page=await ctx.newPage(),errors=[];
       page.on('pageerror',err=>errors.push(err.message));

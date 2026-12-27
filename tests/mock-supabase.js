@@ -4,7 +4,7 @@ const ROOT=process.argv[2],PORT=+process.argv[3]||8090,SPORT=+process.argv[4]||8
 const users={},tokens={},rows=[],hist=[];let seq=0;const log=[];
 function b64(o){return Buffer.from(JSON.stringify(o)).toString('base64url')}
 function mkUser(email,pw,confirmed,meta){const id='u'+(++seq)+'-0000-0000-0000-'+String(seq).padStart(12,'0');users[email]={id,email,pw,confirmed,meta:meta||{}};return users[email]}
-mkUser('a@test.es','secreto123',true,{});mkUser('c@test.es','secreto123',true,{full_name:'Claire Martin'});mkUser('horas@test.es','secreto123',true,{});
+mkUser('a@test.es','secreto123',true,{});mkUser('c@test.es','secreto123',true,{full_name:'Claire Martin'});mkUser('horas@test.es','secreto123',true,{});mkUser('vida@test.es','secreto123',true,{});
 function session(u){const exp=Math.floor(Date.now()/1000)+3600,at=[b64({alg:'HS256'}),b64({sub:u.id,email:u.email,exp,role:'authenticated',user_metadata:u.meta}),'sig'].join('.'),rt='r'+Math.random().toString(36).slice(2);tokens[at]=u;tokens[rt]=u;
   return{access_token:at,refresh_token:rt,expires_in:3600,expires_at:exp,user:{id:u.id,email:u.email,app_metadata:{provider:'email'},user_metadata:u.meta}}}
 function send(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'});res.end(obj===undefined?'':JSON.stringify(obj))}

@@ -17,7 +17,8 @@ for(const L of ['es','fr']){console.log(L);const X=(es,fr)=>L==='es'?es:fr;
  const cuadro=async n=>{const l=await p.locator('#tcMore .tcSum').allInnerTexts();return plano(l.find(x=>x.startsWith(n))||'')};
  await p.goto(APP);await abre();await p.click('#tcPlanned');
  ok(await p.evaluate(()=>ADS360_core.getCfg().tcRef)===null&&!(await p.isVisible('#tcForget')),'sin referencia de fábrica: nada precargado');
- ok(await p.isVisible('#tcProv')&&/75,00/.test(await t('#tcRate')),'mes en curso con horas a medias: avisa ('+await t('#tcRate')+')');
+ /* 2027.3.18: ya no divide el sueldo entero entre las horas de cinco días (75 €/h); usa las 200 h de febrero */
+ ok(!(await p.isVisible('#tcProv'))&&/15,00/.test(await t('#tcRate')),'mes en curso: horas estimadas con febrero ('+await t('#tcRate')+')');
  await p.fill('#tcNet','2000');ok(!(await p.isVisible('#tcProv')),'el aviso desaparece al escribir');await p.fill('#tcHours','200');
  ok(/10,00/.test(await t('#tcRate')),'2.000 € entre 200 h = 10 €/h');ok(/69 h 54 min/.test(await t('#tcResults')),'699 € = 69 h 54 min');
  await p.click('#tcSave');await p.waitForTimeout(200);ok(await p.inputValue('#tcNet')===''&&/10,00/.test(await t('#tcRate')),'guardada: se usa sin volver a escribirla');
@@ -34,7 +35,7 @@ for(const L of ['es','fr']){console.log(L);const X=(es,fr)=>L==='es'?es:fr;
  const es=['Referencia','Guardar','Quitar','Pagadas','Pendientes','Ahorro','nómina','Ingresos','Meses'];
  if(L==='fr'){await modo('ano');await p.evaluate(()=>{document.querySelector('.tcAbout').open=true});await p.waitForTimeout(250);const f=await t('#timeCard');ok(!es.some(w=>f.includes(w)),'francés completo '+es.filter(w=>f.includes(w)));ok(!/\b(tu|ton|tes)\b/i.test(f),'trato de «vous»')}
  let ancho=true;for(const w of [320,360,390,412]){await p.setViewportSize({width:w,height:800});if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.getElementById('timeCard').scrollWidth>document.getElementById('timeCard').clientWidth+1))ancho=false}ok(ancho,'cabe a 320, 360, 390 y 412 px');
- await modo('mes');await p.click('#fNext');await p.waitForTimeout(250);await p.click('#tcForget');await p.waitForTimeout(200);ok(/75,00/.test(await t('#tcRate'))&&await p.isVisible('#tcProv'),'quitar la referencia');
+ await modo('mes');await p.click('#fNext');await p.waitForTimeout(250);await p.click('#tcForget');await p.waitForTimeout(200);ok(/15,00/.test(await t('#tcRate')),'quitar la referencia');
  await p.click('#tUndo');await p.waitForTimeout(200);ok(/10,00/.test(await t('#tcRate')),'deshacer');
  const antes=JSON.stringify(D().fin);ok(JSON.stringify(await p.evaluate(()=>ADS360_core.getReal().fin))===antes,'los movimientos no cambian');
  await p.evaluate(()=>ADS360_core.reset());ok(await p.evaluate(()=>ADS360_core.getCfg().tcRef)===null,'cambio de cuenta: no pasa a otro usuario');
