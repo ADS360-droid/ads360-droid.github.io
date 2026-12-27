@@ -27,6 +27,8 @@ echo "== Varios trayectos en una jornada (Sevilla → Madrid → Burgos → Giro
 echo "== Cierre de jornada sin repetir datos (ficticio)" && node tests/e2e-cierre.js || rc=1
 echo "== Pausa en curso, botones rápidos y Ruta completa (ficticio)" && node tests/e2e-ruta-pausa.js || rc=1
 echo "== Presupuesto y objetivo: cálculo automático, cuotas sin duplicar, objetivo opcional y meses en español (ficticio, ES y FR)" && node tests/e2e-presupuesto.js && IDIOMA=fr node tests/e2e-presupuesto.js || rc=1
+echo "== Gastos en horas, presupuesto y registrados por separado (ES y FR)" && node tests/e2e-gastos-horas.js || rc=1
+echo "== Gastos en horas: referencia guardada, mes en curso, deudas, ahorro y dos móviles (ES y FR)" && node tests/e2e-gastos-horas-referencia.js || rc=1
 echo "== «1 min sin clasificar»: prevención al elegir la actividad y reparación de huecos cortos (ficticio, ES y FR)" && node tests/e2e-sin-clasificar.js && IDIOMA=fr node tests/e2e-sin-clasificar.js || rc=1
 echo "== Parte semanal con los trayectos de Jornada: Sevilla → Madrid → Burgos → Girona, viaje antiguo, duplicados y exportación (ficticio)" && node tests/e2e-parte-semanal.js || rc=1
 echo "== Colores del aro de la pausa: 39:59, 40:00, 44:59, 45:00, 52:00 y sin datos (360 y 390 px)" && node tests/e2e-pausa-colores.js && IDIOMA=fr ANCHA=1 node tests/e2e-pausa-colores.js || rc=1

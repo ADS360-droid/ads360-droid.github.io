@@ -1,18 +1,20 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.12",
+  "version": "2027.3.13",
   "date": "2026-12-27",
   "critical": false,
   "notes": {
     "es": [
+      "Finanzas · Gastos en horas: mira cuánto tiempo de trabajo cuesta cada gasto, por año, mes, semana o día, y también tus cuotas de deudas y tu ahorro. Nada se suma dos veces.",
+      "Guarda el neto y las horas de un mes normal como referencia. Se usa en el mes en curso, cuando tus horas aún están a medias. Los meses terminados usan tus horas registradas.",
       "Finanzas y Estadísticas abren más rápido cuando tienes muchos meses guardados. Las cifras son las mismas.",
-      "Ajustes: los interruptores de voz, sonido y vibración ya dicen su nombre a los lectores de pantalla.",
-      "Calendario: los días futuros y los de descanso se leen mejor a pleno sol."
+      "Calendario más legible a pleno sol, e interruptores de Ajustes con nombre para los lectores de pantalla."
     ],
     "fr": [
+      "Finances · Dépenses en heures : voyez combien de temps de travail coûte chaque dépense, par année, mois, semaine ou jour, ainsi que vos mensualités de dettes et votre épargne. Rien n’est compté deux fois.",
+      "Gardez le net et les heures d’un mois normal comme référence. Elle sert pour le mois en cours, quand vos heures sont encore incomplètes. Les mois terminés utilisent vos heures enregistrées.",
       "Finances et Statistiques s’ouvrent plus vite quand vous avez beaucoup de mois enregistrés. Les chiffres sont les mêmes.",
-      "Réglages : les interrupteurs de voix, de son et de vibration indiquent leur nom aux lecteurs d’écran.",
-      "Calendrier : les jours futurs et les jours de repos se lisent mieux en plein soleil."
+      "Calendrier plus lisible en plein soleil, et interrupteurs des Réglages nommés pour les lecteurs d’écran."
     ]
   }
 }
