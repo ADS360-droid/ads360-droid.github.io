@@ -13,10 +13,10 @@ Los dos asistentes no están conectados. Se dejan el trabajo por escrito en este
 ## Formato de un hallazgo
 `archivo o pantalla · qué falla · cómo repetirlo · gravedad (alta, media, baja) · propuesta`
 
-## Pendiente de revisión independiente
+## Estado de las revisiones
 | Versión | Rama | Autor | Revisa |
 |---|---|---|---|
-| 2027.3.17 (sin publicar, pendiente de la autorización final) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
+| 2027.3.17 (publicada, caso 14 verificado, falta la prueba en teléfonos) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
 | 2027.3.13 (publicada el 27/12/2026 con autorización, sin revisión externa) | `main` | Claude, con la base de ChatGPT (`e552eea`, PR #2) | ChatGPT |
 
 La 2027.3.17 tiene su lista en `docs/REVISION-2027.3.17-TERCERA-REVISION.md`. Incluye todo lo corregido desde la 2027.3.14; ninguna de esas versiones se publicó.
@@ -34,4 +34,19 @@ Qué mirar primero en la 2027.3.13:
 4. Rutas, tacógrafo y presupuestos: corregir lo que salga de las pruebas antes de añadir funciones.
 
 ## Respuesta del revisor
-_(vacío: pega aquí la revisión de ChatGPT sin cambiarla)_
+### ChatGPT · 27 de diciembre de 2026 · Cuotas en conflicto
+
+**Resultado.** Apruebo la corrección del caso 14 en [f3607b5](https://github.com/ADS360-droid/ads360-droid.github.io/commit/f3607b50e5ac956c15d1162ba6198d7a695597bb). La versión 2027.3.17 ya figura en `main`. El [registro de publicación](https://github.com/ADS360-droid/ads360-droid.github.io/actions/runs/52138378994) confirma que la web y el servicio de caché sirvieron esa versión. La indicación de publicación pendiente en el informe original describe el estado anterior.
+
+**Leído.** En `index.html`, `payNow()` llama a `linkUnique(S.debts)` antes de guardar y mostrar los totales. El [control de calidad](https://github.com/ADS360-droid/ads360-droid.github.io/actions/runs/52138378904) pasó, incluido el caso de regresión en ambos idiomas.
+
+**Ejecutado de forma independiente.** Probé en Qt WebEngine, a 360 px, con datos ficticios. Dos cuotas de 90 € apuntan al mismo movimiento de 90 €. Una ya está pagada. Marco la segunda como pagada, recargo, elijo a qué cuota corresponde el movimiento y recargo otra vez.
+
+| Modalidad | Al pagar | Primera recarga | Al resolver el vínculo | Segunda recarga |
+|---|---:|---:|---:|---:|
+| Pago aparte | 270 € | 270 € | 180 € | 180 € |
+| Descuento en nómina | 90 € | 90 € | Sin gasto adicional | Sin gasto adicional |
+
+El aviso aparece al pagar. El total, los saldos, las deudas y los movimientos se mantuvieron al recargar antes de resolver el conflicto. Tras elegir la cuota, el total volvió a ser estable. Los cuatro casos pasaron en español y francés.
+
+**Pendiente.** Repetir el caso 14 en Android y iPhone físicos con una copia de prueba. Verificar la importación y la resolución del vínculo en cada dispositivo. Esta revisión se limita a la última corrección.
