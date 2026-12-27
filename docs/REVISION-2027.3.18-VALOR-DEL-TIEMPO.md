@@ -1,6 +1,6 @@
 # ADS 360 PRO · 2027.3.18 · Valor de mi tiempo
 
-Preparada por Claude el 27/12/2026 en `claude/tender-brown-myplx8`, a partir de `main` (`f3607b5`, 2027.3.17). **Sin publicar: falta la autorización expresa de Adama D.S.**
+Preparada por Claude el 27/12/2026 en `claude/tender-brown-myplx8`, a partir de `main` (`f3607b5`, 2027.3.17). **Publicada el 27/12/2026 con la autorización expresa de Adama D.S.**
 
 ## Cambio de criterio
 El primer borrador (`fdfdcc5`) calculaba la hora con las horas trabajadas de Jornada. Adama D.S. pidió simplificarlo y ese cálculo se ha retirado entero. **Finanzas ya no lee las jornadas.** El ZIP anterior de ChatGPT, basado en Jornada, no llegó a Claude y ya no corresponde a lo pedido.
