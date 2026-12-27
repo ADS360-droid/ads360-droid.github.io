@@ -1,4 +1,4 @@
-/* 2027.3.16 · Regresión de las dos revisiones independientes de ChatGPT, sobre 64f868d y 3329b72 · SOLO DATOS INVENTADOS
+/* 2027.3.17 · Regresión de las tres revisiones independientes de ChatGPT, sobre 64f868d, 3329b72 y 90652e6 · SOLO DATOS INVENTADOS
    Cada caso parte de datos propios y compara el texto exacto de las celdas del total. node tests/e2e-gastos-horas-revision.js [url] */
 const {chromium}=require('playwright');const APP=process.argv[2]||'http://localhost:8090/';
 let bad=0;const ok=(c,m)=>{console.log((c?'  ✔ ':'  ✘ ')+m);if(!c)bad++};const plano=s=>s.replace(/\s+/g,' ').trim();
@@ -127,7 +127,7 @@ for(const L of ['es','fr']){const X=(es,fr)=>L==='es'?es:fr;let q;
  const importa=async txt=>{await q.p.evaluate(()=>ADS360_core.go('copias'));await q.p.setInputFiles('#fImp',{name:'copia.json',mimeType:'application/json',buffer:Buffer.from(txt)});await q.p.waitForTimeout(300);const aviso=await q.t('#cTxt');await q.p.click('#cOk');await q.p.waitForTimeout(300);await q.abre();return aviso};
  q=await caso(L,'2027-03-10',{},REF);let av=await importa(copia10({1:'2027-03-10'},{1:'2027-03-10'}));
  ok(av.includes(X('vinculados a varias cuotas (1)','liées à plusieurs mensualités (1)')),'avisa antes de importar');
- let r10=await q.real();ok(r10.fin.length===2&&r10.debts.length===2&&r10.debts.every(d=>d.paid[1]&&!d.link&&d.conf[1]==='m'),'todo se conserva y ninguna cuota queda vinculada');
+ let r10=await q.real();ok(r10.fin.length===2&&r10.debts.length===2&&r10.debts.every(d=>d.paid[1]&&!d.link&&String(d.conf[1])==='m'),'todo se conserva y ninguna cuota queda vinculada');
  igual(await q.total(),['300,00 € 15,0 %','30 h'],'sin resolver: cuentan las dos cuotas y el movimiento');ok(await q.p.locator('[data-tccheck=conf]').count()===1&&(await q.t('#fList')).includes(X('Vínculo por revisar','Lien à vérifier')),'pregunta de qué cuota es');
  await q.modo('ano');ok(await q.p.locator('[data-tccheck=conf] button').count()===3,'también en Año: dos cuotas y «De ninguna»');await q.modo('mes');
  await q.p.reload();await q.abre();ok(await q.p.locator('[data-tccheck=conf]').count()===1,'la duda sigue tras recargar');
@@ -136,6 +136,47 @@ for(const L of ['es','fr']){const X=(es,fr)=>L==='es'?es:fr;let q;
  await q.p.click('#tUndo');await espera();ok(await q.p.locator('[data-tccheck=conf]').count()===1,'deshacer devuelve la pregunta');await q.p.click('[data-tcnone]');await espera();igual(await q.total(),['300,00 € 15,0 %','30 h'],'de ninguna: tres pagos distintos');ok(await q.p.locator('#tcPair button').count()===0,'y no insiste');
  av=await importa(copia10({1:'2027-03-10'},{}));ok(!/\(1\)/.test(av),'si solo una de las cuotas está pagada no hay conflicto');igual(await q.total(),['100,00 € 5,0 %','10 h'],'y vale su vínculo');
  /* identificadores repetidos en la copia */
- const rep=JSON.parse(copia10({1:'2027-03-10'},{1:'2027-03-10'}));rep.debts[1].id='dA';delete rep.debts[1].link;rep.fin.push(G('m','2027-03-08',2500,'cafe'));await importa(JSON.stringify(rep));r10=await q.real();ok(new Set(r10.debts.map(d=>d.id)).size===2&&new Set(r10.fin.map(f=>f.id)).size===3,'identificadores repetidos: se conserva todo con identificador propio');igual(await q.total(),['225,00 € 11,3 %','22 h 30 min'],'el vínculo no arrastra a otro movimiento');
+ const rep=JSON.parse(copia10({1:'2027-03-10'},{1:'2027-03-10'}));rep.debts[1].id='dA';delete rep.debts[1].link;rep.fin.push(G('m','2027-03-08',2500,'cafe'));await importa(JSON.stringify(rep));r10=await q.real();ok(new Set(r10.debts.map(d=>d.id)).size===2&&new Set(r10.fin.map(f=>f.id)).size===3,'identificadores repetidos: se conserva todo con identificador propio');igual(await q.total(),['325,00 € 16,3 %','32 h 30 min'],'sin elegir, cuentan todos');await q.p.click('[data-tccheck=confq] [data-tcsame$="|m"]');await espera();igual(await q.total(),['225,00 € 11,3 %','22 h 30 min'],'el vínculo no arrastra a otro movimiento');
+ await q.fin();
+
+ /* ===== Tercera revisión de ChatGPT (sobre 90652e6) · 2027.3.17 ===== */
+ const copiaD=(fin,debts)=>JSON.stringify({app:'ADS 360',version:3,jor:[],free:{},fin:[N('n','2027-03-01',200000)].concat(fin),debts});
+ const A=G('m','2027-03-09',10000,'otrosout','Pago ficticio A'),B=G('m','2027-03-08',10000,'otrosout','Pago ficticio B'),P={1:'2027-03-10'};
+ const notas=r=>r.fin.filter(f=>f.kind==='out').map(f=>f.note).sort(),movId=(r,n)=>r.fin.find(f=>f.note===n).id;
+ console.log(L+' · 11. Identificadores repetidos al importar');
+ q=await caso(L,'2027-03-10',{},REF);let a11=await importa(copiaD([A,B],[deuda(P,{link:{1:'m'}})]));
+ ok(a11.includes(X('identificador repetido (1): se conservan todos','même identifiant (1) : tous sont conservés')),'avisa del identificador repetido');ok(a11.includes(X('varios movimientos posibles (1)','plusieurs opérations possibles (1)')),'y de que hay que elegir');
+ let r11=await q.real();igual(notas(r11),['Pago ficticio A','Pago ficticio B'],'los dos movimientos se conservan');ok(new Set(r11.fin.map(f=>f.id)).size===3,'cada uno con identificador propio');
+ ok(!r11.debts[0].link&&r11.debts[0].conf[1].length===2,'ningún vínculo automático: los dos quedan como posibles');igual(await q.total(),['300,00 € 15,0 %','30 h'],'sin elegir: cuota y los dos movimientos');
+ ok(await q.p.locator('[data-tccheck=confq] button').count()===3,'pregunta con los dos movimientos y «Ninguno»');for(const k of ['ano','semana','dia']){await q.modo(k);ok(await q.p.locator('[data-tccheck=confq]').count()===1,k+': también pregunta')}await q.modo('mes');
+ let c11=true;for(const extra of [0,1])for(const w of [320,360]){if(extra)await q.p.addStyleTag({content:'#timeCard *{letter-spacing:.07em}'});await q.p.setViewportSize({width:w,height:800});if(await q.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))c11=false}ok(c11,'cabe a 320 y 360 px, también con letra ancha');
+ await q.p.reload();await q.abre();ok(await q.p.locator('[data-tccheck=confq]').count()===1,'la duda sigue tras recargar');
+ await q.p.locator('[data-tccheck=confq] button',{hasText:'Pago ficticio B'}).click();await espera();igual(await q.total(),['200,00 € 10,0 %','20 h'],'elegido B: cuota y movimiento A');r11=await q.real();ok(r11.debts[0].link[1]===movId(r11,'Pago ficticio B')&&!(r11.debts[0].conf||{})[1],'el vínculo es con B, no con el primero');ok(await q.p.locator('#tcPair button').count()===0,'no vuelve a preguntar');
+ await q.p.click('#tUndo');await espera();await q.p.click('[data-tcnoneq]');await espera();igual(await q.total(),['300,00 € 15,0 %','30 h'],'ninguno: tres pagos');ok(await q.p.locator('#tcPair button').count()===0,'y no insiste');
+ a11=await importa(copiaD([Object.assign(N('m','2027-03-02',5000),{cat:'dietas'}),A],[deuda(P,{link:{1:'m'}})]));r11=await q.real();if(r11.fin.length===3){ok(r11.debts[0].link[1]===movId(r11,'Pago ficticio A'),'si solo uno de los repetidos es un gasto, no hay duda');igual(await q.total(),['100,00 € 5,0 %','10 h'],'y cuenta una vez')}else ok(false,'el ingreso de prueba no se importó');
+ a11=await importa(copiaD([Object.assign({},A,{id:'a'}),Object.assign({},B,{id:'b'})],[deuda(P,{link:{1:'a'}})]));ok(!/\(1\)/.test(a11),'copia sin repetidos: sin aviso');igual(await q.total(),['200,00 € 10,0 %','20 h'],'y su vínculo vale');await q.fin();
+
+ console.log(L+' · 12. Una cuota con «link» y «conf» diferentes');
+ const a=Object.assign({},A,{id:'a'}),b2=Object.assign({},B,{id:'b'});
+ q=await caso(L,'2027-03-10',{},REF);
+ for(const [conf,m] of [['b','conf de la 2027.3.16'],[['b'],'conf de la 2027.3.17']]){const av12=await importa(copiaD([a,b2],[deuda(P,{link:{1:'a'},conf:{1:conf}})]));const r=await q.real();igual((r.debts[0].conf[1]||[]).slice().sort(),['a','b'],m+': se conservan las dos referencias');ok(!r.debts[0].link,m+': ninguna se aplica sola');ok(av12.includes(X('varios movimientos posibles (1)','plusieurs opérations possibles (1)')),m+': avisa al importar')}
+ igual(await q.total(),['300,00 € 15,0 %','30 h'],'sin elegir, cuentan todos');
+ const [dl]=await Promise.all([q.p.waitForEvent('download'),(async()=>{await q.p.evaluate(()=>ADS360_core.go('copias'));await q.p.click('#bExp')})()]);const exp=require('fs').readFileSync(await dl.path(),'utf8');igual(JSON.parse(exp).debts[0].conf[1].slice().sort(),['a','b'],'la copia exportada lleva las dos');await importa(exp);
+ await q.p.click('[data-tccheck=confq] [data-tcsame$="|a"]');await espera();igual(await q.total(),['200,00 € 10,0 %','20 h'],'elegida la referencia a');let r12=await q.real();ok(r12.debts[0].link[1]==='a'&&!r12.debts[0].conf||!Object.keys(r12.debts[0].conf||{}).length,'un solo vínculo');igual(r12.debts[0].diff[1],['b'],'la otra queda anotada como pago distinto');igual(notas(r12),['Pago ficticio A','Pago ficticio B'],'los movimientos no cambian');
+ await importa(copiaD([a],[deuda(P,{link:{1:'a'},conf:{1:'a'}})]));igual(await q.total(),['100,00 € 5,0 %','10 h'],'si las dos referencias son la misma, no hay duda');
+ /* cuota sin pagar: la referencia no actúa, pero se guarda */
+ await importa(copiaD([a,b2],[deuda({},{link:{1:'a'},conf:{1:'b'}})]));igual((await q.real()).debts[0].conf[1].slice().sort(),['a','b'],'cuota sin pagar: se guardan las dos');igual(await q.total(),['200,00 € 10,0 %','20 h'],'y no afectan al total');
+ await importa(copiaD([a],[deuda(P,{link:{1:'a'}}),deuda({},{id:'dB',name:'Otra deuda',link:{1:'a'}})]));r12=await q.real();ok(r12.debts[0].link[1]==='a'&&String(r12.debts[1].conf[1])==='a','el vínculo de una cuota sin pagar tampoco se pierde');igual(await q.total(),['100,00 € 5,0 %','10 h'],'y vale el de la pagada');await q.fin();
+
+ console.log(L+' · 13. Descontado en nómina y gasto residual');
+ q=await caso(L,'2027-03-10',{fin:[N('n','2027-03-01',200000),G('m','2027-03-09',13000,'otrosout','Pago ficticio')],debts:[deuda(P,{link:{1:'m'}})]},REF);
+ igual(await q.total(),['130,00 € 6,5 %','13 h'],'pago aparte: cuota de 100 y 30 de resto');await modalidad('desc');await q.p.click('#cOk');await espera();igual(await q.total(),['130,00 € 6,5 %','13 h'],'en nómina y sin confirmar: 130');await q.p.click('[data-tcsame]');await espera();
+ igual(await q.total(),['30,00 € 1,5 %','3 h'],'confirmado: solo cuentan 30');igual((await q.saldos()).map(x=>x[1]),['1.970,00 € · 197 h'],'saldo 1.970 €');
+ igual([await q.t('.tcPart1 b'),await q.t('.tcPart2 b')],['100,00 €','30,00 €'],'dos importes separados');ok((await q.t('.tcPart1')).startsWith(X('Ya descontado en nómina','Déjà prélevé sur le salaire'))&&(await q.t('.tcPart2')).startsWith(X('Cuenta como gasto','Compte comme dépense')),'cada uno con su nombre');
+ const col=s=>q.p.$eval(s,e=>{const c=getComputedStyle(e);return[c.borderLeftColor,c.backgroundColor].join()});ok(await col('.tcPart1')!==await col('.tcPart2'),'y con aspecto distinto');
+ await q.p.click('[data-tccat=otrosout]').catch(()=>{});if(!await q.p.locator('#tcTab .tcItem').count())await q.p.locator('#tcTab [data-tccat]').first().click();ok((await q.t('#tcTab .tcItem .tcRest')).includes('130,00 €'),'el detalle dice de qué total sale el resto');ok(/30,00 € ≈ 3 h/.test(await q.t('#fList .tcRest')),'y la lista de movimientos también');
+ let c13=true;for(const extra of [0,1])for(const w of [320,360]){if(extra)await q.p.addStyleTag({content:'#timeCard *{letter-spacing:.07em}'});await q.p.setViewportSize({width:w,height:800});if(await q.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))c13=false}ok(c13,'cabe a 320 y 360 px, también con letra ancha');
+ await q.p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.find(f=>f.id==='m').amt=10000;c.setReal(s)});await espera();ok(await q.p.locator('.tcPart1').count()===1&&await q.p.locator('.tcPart2').count()===0,'sin resto, solo el importe descontado');
+ await q.p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.find(f=>f.id==='m').amt=9000;c.setReal(s)});await espera();igual(await q.t('.tcPart1 b'),'90,00 €','movimiento menor que la cuota: 90, no 100');
  await q.fin()}
 await b.close();console.log(bad?'FALLOS '+bad:'TODO CORRECTO');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(2)});

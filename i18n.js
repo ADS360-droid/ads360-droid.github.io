@@ -12,6 +12,15 @@ var LANG=detect();
 
 var FR={
 /* Finanzas · Tiempo equivalente */
+"¿Qué movimiento es el pago de esta cuota?":"Quelle opération est le paiement de cette mensualité ?",
+"Hay varios posibles. Hasta que elijas, cuentan todos como gasto.":"Il y en a plusieurs possibles. Tant que vous n’avez pas choisi, elles comptent toutes comme dépenses.",
+"Ninguno":"Aucune",
+"El vínculo no es seguro. Hasta que lo confirmes, el movimiento cuenta como gasto.":"Le lien n’est pas sûr. Jusqu’à votre confirmation, l’opération compte comme dépense.",
+"Los movimientos cuentan como gastos aparte":"Les opérations comptent comme des dépenses à part",
+"Un pago, dos partes":"Un paiement, deux parties",
+"Cuenta como gasto":"Compte comme dépense",
+"Es lo que pasa de la cuota. Está incluido en el total.":"C’est ce qui dépasse la mensualité. C’est inclus dans le total.",
+"Solo lo que pasa de la cuota, de un total de":"Seulement ce qui dépasse la mensualité, sur un total de",
 "¿De qué cuota es este pago?":"À quelle mensualité correspond ce paiement ?",
 "Estaba vinculado a varias cuotas. Hasta que elijas, cuentan todas y también el movimiento.":"Il était lié à plusieurs mensualités. Tant que vous n’avez pas choisi, elles comptent toutes, ainsi que l’opération.",
 "De ninguna":"D’aucune",
@@ -710,7 +719,7 @@ var PAT=[
  [/^Cuota (\d+)\/(\d+) · (.+)$/,function(m){return'Mensualité '+m[1]+'/'+m[2]+' · '+m[3]}],
  [/^Cuota (\d+) · (.+)$/,function(m){return'Mensualité '+m[1]+' · '+fecha(m[2])}],
  [/^(Neto restante|Exceso sobre el neto)( estimado)? · (.+)$/,function(m){return(m[1]==='Neto restante'?'Net restant':'Dépassement du net')+(m[2]?' estimé':'')+' · '+fecha(m[3])}],
- [/^La copia contiene (\d+) jornadas?, (\d+) tramos? y (\d+) movimientos?(?: \(del (\S+) al (\S+)\))?(?:\. Se descartarán (\d+) registros no válidos)?\. Sustituirá tus datos actuales \((\d+) jornadas\)\.(?: Atención: hay movimientos vinculados a varias cuotas \((\d+)\)\..*)?$/,function(m){return'La sauvegarde contient '+m[1]+' journée(s), '+m[2]+' segment(s) et '+m[3]+' opération(s)'+(m[4]?' (du '+m[4]+' au '+m[5]+')':'')+(m[6]?'. '+m[6]+' enregistrement(s) non valide(s) seront ignorés':'')+'. Elle remplacera vos données actuelles ('+m[7]+' journée(s)).'+(m[8]?' Attention : des opérations sont liées à plusieurs mensualités ('+m[8]+'). Rien n’est perdu : choisissez la bonne mensualité dans « Dépenses en heures ».':'')}],
+ [/^La copia contiene (\d+) jornadas?, (\d+) tramos? y (\d+) movimientos?(?: \(del (\S+) al (\S+)\))?(?:\. Se descartarán (\d+) registros no válidos)?\. Sustituirá tus datos actuales \((\d+) jornadas\)\.(?: Atención: hay movimientos vinculados a varias cuotas \((\d+)\)\. No se pierde nada: elige la cuota correcta en «Gastos en horas»\.)?(?: Hay registros con el identificador repetido \((\d+)\): se conservan todos\.)?(?: Hay cuotas con varios movimientos posibles \((\d+)\): elige el correcto en «Gastos en horas»\.)?$/,function(m){return'La sauvegarde contient '+m[1]+' journée(s), '+m[2]+' segment(s) et '+m[3]+' opération(s)'+(m[4]?' (du '+m[4]+' au '+m[5]+')':'')+(m[6]?'. '+m[6]+' enregistrement(s) non valide(s) seront ignorés':'')+'. Elle remplacera vos données actuelles ('+m[7]+' journée(s)).'+(m[8]?' Attention : des opérations sont liées à plusieurs mensualités ('+m[8]+'). Rien n’est perdu : choisissez la bonne mensualité dans « Dépenses en heures ».':'')+(m[9]?' Des enregistrements ont le même identifiant ('+m[9]+') : tous sont conservés.':'')+(m[10]?' Des mensualités ont plusieurs opérations possibles ('+m[10]+') : choisissez la bonne dans « Dépenses en heures ».':'')}],
  [/^Copia importada: (\d+) jornadas(\. Revisa.*)?$/,function(m){return'Sauvegarde importée : '+m[1]+' journée(s)'+(m[2]?'. Vérifiez les liens dans « Dépenses en heures ».':'')}],
  [/^(Guardado|Actualizado): ([\d.,]+\s€) · ([^·]+?)( · .+)?$/,function(m){return(m[1]==='Guardado'?'Enregistré : ':'Mis à jour : ')+m[2]+' · '+(FR[m[3]]||m[3])+(m[4]||'')}],
  [/^Pagada el (.+)$/,function(m){return'Payée le '+m[1]}],

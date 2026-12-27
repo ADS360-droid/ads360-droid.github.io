@@ -1,6 +1,6 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.16",
+  "version": "2027.3.17",
   "date": "2026-12-27",
   "critical": false,
   "notes": {
@@ -11,7 +11,8 @@
       "Las cuotas pagadas entran en el total una sola vez. Las pendientes y las descontadas en nómina se muestran aparte.",
       "Si apuntaste la misma cuota también en Movimientos, la app te pregunta y puedes vincularlas para que cuenten una vez. No se borra nada.",
       "«Otros gastos» se llama ahora «Compras y otros gastos». Tus movimientos no cambian.",
-      "Presupuesto separa el neto previsto del registrado y lo muestra aunque no haya gastos."
+      "Presupuesto separa el neto previsto del registrado y lo muestra aunque no haya gastos.",
+      "Si una copia trae registros repetidos o vínculos dudosos, se conserva todo y la app te pregunta cuál es el correcto."
     ],
     "fr": [
       "Finances · Dépenses en heures : chaque dépense apparaît séparément, avec son libellé, son montant et le temps de travail qu’elle coûte. Touchez une catégorie pour l’ouvrir.",
@@ -20,7 +21,8 @@
       "Les mensualités payées entrent dans le total une seule fois. Celles à payer et celles retenues sur salaire sont affichées à part.",
       "Si vous avez aussi noté la même mensualité dans les opérations, l’application vous le demande et vous pouvez les lier pour ne compter qu’une fois. Rien n’est supprimé.",
       "« Autres dépenses » s’appelle désormais « Achats et autres dépenses ». Vos opérations ne changent pas.",
-      "Le budget distingue le net prévu du net enregistré et l’affiche même sans dépenses."
+      "Le budget distingue le net prévu du net enregistré et l’affiche même sans dépenses.",
+      "Si une sauvegarde contient des enregistrements en double ou des liens douteux, tout est conservé et l’application vous demande lequel est le bon."
     ]
   }
 }

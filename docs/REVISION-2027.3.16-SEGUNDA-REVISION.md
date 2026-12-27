@@ -1,7 +1,6 @@
 # ADS 360 PRO · 2027.3.16 · Segunda revisión de ChatGPT
 
-Fecha: 27/12/2026. **Sin publicar: falta autorización expresa.** `main` sigue en 2027.3.13.
-ChatGPT ha revisado `3329b72` (2027.3.15). **Todavía no ha revisado esta versión.** Lleva número nuevo para no confundirla con la revisada.
+Fecha: 27/12/2026. **No se publicó.** Revisada por ChatGPT y sustituida por la 2027.3.17: ver `REVISION-2027.3.17-TERCERA-REVISION.md`.
 
 ## Las cuatro incidencias
 Las cuatro se han reproducido en `3329b72` antes de corregirlas. Ejemplo: 2.000 € de salario, 200 h, movimiento de 100 €.
@@ -51,4 +50,14 @@ Ante la duda, **el movimiento cuenta y la app pregunta**. Ningún movimiento se 
 Rama `claude/tender-brown-myplx8`, desde `3329b72`. El commit de esta versión es el que añade este documento.
 
 ## Respuesta del revisor
-_(vacío: pega aquí la revisión de ChatGPT sin cambiarla)_
+Texto de ChatGPT, transmitido por Adama D.S. el 27/12/2026. Versión revisada: 2027.3.16 (`90652e6`).
+
+> ChatGPT confirma las cuatro correcciones anteriores y aprueba el criterio conservador para los conflictos pendientes.
+>
+> Antes de publicar:
+>
+> 1. Detecta los identificadores duplicados durante la importación y no asignes automáticamente vínculos ambiguos.
+> 2. Conserva toda la información cuando una cuota contiene referencias "link" y "conf" diferentes.
+> 3. Diferencia visualmente el importe ya descontado en nómina del gasto residual.
+> 4. Amplía los tests de regresión para cubrir estos tres casos.
+> 5. Mantén todas las pruebas existentes y utiliza exclusivamente datos ficticios.
