@@ -36,14 +36,15 @@ async function verify(){
   let count=0;
   c.go('finanzas');g('timeCard').open=true;
   const before=JSON.stringify(data()),plan=JSON.stringify(c.getCfg().mplan);
-  check(g('tcPlanned').getAttribute('aria-pressed')==='true','plan inicial');
+  /* 2027.3.14 (petición del usuario): si el mes tiene gastos, se abre en Registrados; las cuotas entran en el total; combustible va aparte. */
+  check(g('tcActual').getAttribute('aria-pressed')==='true','arranca en lo registrado');g('tcPlanned').click();
   check(rate()==='10,00 €/h','horas efectivas y neto previsto sin extras: '+rate());
-  check(result().includes('93,00 €')&&result().includes('9 h 18 min'),'importe y tiempo del presupuesto: '+result());
-  check(result().includes('87,00 €')&&result().includes('8 h 42 min'),'resto');
-  check(document.querySelectorAll('#tcResults tbody tr').length===6,'luz y agua agrupadas');
+  check(result().includes('118,00 €')&&result().includes('11 h 48 min'),'importe y tiempo del presupuesto: '+result());
+  check(result().includes('62,00 €')&&result().includes('6 h 12 min'),'resto');
+  check(document.querySelectorAll('#tcResults tbody tr').length===7,'luz y agua agrupadas, cuota en su fila');
   g('tcActual').click();
   check(result().includes('77,50 €')&&result().includes('7 h 45 min'),'registrados sin sumar presupuesto, cuota ni ingresos: '+result());
-  check(document.querySelectorAll('#tcResults tbody tr').length===4,'cuatro grupos reales');
+  check(document.querySelectorAll('#tcResults tbody tr').length===5,'cinco grupos reales');
   check(document.querySelectorAll('#fList .workCost').length===8,'etiquetas en todos los gastos');
   check(!document.querySelector('#fList [data-k=in] .workCost'),'sin etiqueta en ingresos');
   g('fpAll').click();
@@ -64,14 +65,14 @@ async function verify(){
   mode('mes');
   state.fin.push({id:'m13',kind:'in',cat:'salario',amt:36000,d:'2027-03-02',note:''});c.setReal(state);
   check(rate()==='20,00 €/h','salario sustituye al previsto');
-  g('tcPlanned').click();check(result().includes('4 h 39 min'),'plan independiente de lo pagado');
+  g('tcPlanned').click();check(result().includes('5 h 54 min'),'plan independiente de lo pagado');
   g('tcActual').click();
   state.fin[0].amt=15500;c.setReal(state);
   check(result().includes('177,50 €'),'edición');
   state.fin.shift();c.setReal(state);check(result().includes('22,50 €'),'borrado');
   set('tcNet','360');set('tcHours','9');g('fNext').click();
   check(!g('tcHours').value&&!g('tcNet').value,'se borra al cambiar de mes');
-  g('tcPlanned').click();check(result().includes('150,00 €')&&result().includes('7 h 30 min'),'presupuesto general');
+  g('tcPlanned').click();check(result().includes('175,00 €')&&result().includes('8 h 45 min'),'presupuesto general');
   g('fNext').click();g('tcActual').click();
   check(rate()==='—'&&result().includes('—'),'sin nómina ni horas');
   set('tcHours','1');set('tcNet','15');

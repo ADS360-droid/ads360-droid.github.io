@@ -1,20 +1,22 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.13",
+  "version": "2027.3.14",
   "date": "2026-12-27",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Gastos en horas: mira cuánto tiempo de trabajo cuesta cada gasto, por año, mes, semana o día, y también tus cuotas de deudas y tu ahorro. Nada se suma dos veces.",
-      "Guarda el neto y las horas de un mes normal como referencia. Se usa en el mes en curso, cuando tus horas aún están a medias. Los meses terminados usan tus horas registradas.",
-      "Finanzas y Estadísticas abren más rápido cuando tienes muchos meses guardados. Las cifras son las mismas.",
-      "Calendario más legible a pleno sol, e interruptores de Ajustes con nombre para los lectores de pantalla."
+      "Finanzas · Gastos en horas: ahora ves cada gasto por separado, con su concepto, su importe y el tiempo de trabajo que cuesta. Toca una categoría para abrirla.",
+      "Al apuntar un gasto, el tiempo aparece mientras escribes el importe.",
+      "Cada categoría muestra qué parte del neto consume, y ves cuánto dinero y cuántas horas te quedan.",
+      "Las cuotas pagadas entran en el total una sola vez. Las pendientes y las descontadas en nómina se muestran aparte.",
+      "«Otros gastos» se llama ahora «Compras y otros gastos». Tus movimientos no cambian."
     ],
     "fr": [
-      "Finances · Dépenses en heures : voyez combien de temps de travail coûte chaque dépense, par année, mois, semaine ou jour, ainsi que vos mensualités de dettes et votre épargne. Rien n’est compté deux fois.",
-      "Gardez le net et les heures d’un mois normal comme référence. Elle sert pour le mois en cours, quand vos heures sont encore incomplètes. Les mois terminés utilisent vos heures enregistrées.",
-      "Finances et Statistiques s’ouvrent plus vite quand vous avez beaucoup de mois enregistrés. Les chiffres sont les mêmes.",
-      "Calendrier plus lisible en plein soleil, et interrupteurs des Réglages nommés pour les lecteurs d’écran."
+      "Finances · Dépenses en heures : chaque dépense apparaît séparément, avec son libellé, son montant et le temps de travail qu’elle coûte. Touchez une catégorie pour l’ouvrir.",
+      "Quand vous ajoutez une dépense, le temps s’affiche pendant que vous saisissez le montant.",
+      "Chaque catégorie indique la part du net qu’elle consomme, et vous voyez combien d’argent et d’heures il vous reste.",
+      "Les mensualités payées entrent dans le total une seule fois. Celles à payer et celles retenues sur salaire sont affichées à part.",
+      "« Autres dépenses » s’appelle désormais « Achats et autres dépenses ». Vos opérations ne changent pas."
     ]
   }
 }
