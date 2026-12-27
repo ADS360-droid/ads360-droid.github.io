@@ -4240,7 +4240,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     var q=quotas(d2)[i],date=todayK();
     function payNow(){
       if(d2.paid[i]||!finVisible()||S.debts.indexOf(d2)<0)return;
-      d2.paid[i]=date;save();render();toast('Pago registrado · '+ddmm(date));
+      d2.paid[i]=date;linkUnique(S.debts);save();render();toast('Pago registrado · '+ddmm(date));
     }
     if(date<(dueDate(d2,q.ym)||q.ym)||date.slice(0,7)!==q.ym){
       confirmDlg('¿Registrar el pago de '+eur(q.amt)+'?', 'Cuota '+(i+1)+' · '+dueText(d2,q)+'. '+(d2.mode==='desc'?'Ya incluida en nómina. No se descontará otra vez.':'Se contará una sola vez, el '+ddmm(date)+'. No la añadas como gasto.'),'Confirmar pago',payNow);

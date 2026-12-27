@@ -1,4 +1,4 @@
-/* 2027.3.17 · Regresión de las tres revisiones independientes de ChatGPT, sobre 64f868d, 3329b72 y 90652e6 · SOLO DATOS INVENTADOS
+/* 2027.3.17 · Regresión de las cuatro revisiones independientes de ChatGPT, sobre 64f868d, 3329b72, 90652e6 y 1a343c2 · SOLO DATOS INVENTADOS
    Cada caso parte de datos propios y compara el texto exacto de las celdas del total. node tests/e2e-gastos-horas-revision.js [url] */
 const {chromium}=require('playwright');const APP=process.argv[2]||'http://localhost:8090/';
 let bad=0;const ok=(c,m)=>{console.log((c?'  ✔ ':'  ✘ ')+m);if(!c)bad++};const plano=s=>s.replace(/\s+/g,' ').trim();
@@ -178,5 +178,18 @@ for(const L of ['es','fr']){const X=(es,fr)=>L==='es'?es:fr;let q;
  let c13=true;for(const extra of [0,1])for(const w of [320,360]){if(extra)await q.p.addStyleTag({content:'#timeCard *{letter-spacing:.07em}'});await q.p.setViewportSize({width:w,height:800});if(await q.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))c13=false}ok(c13,'cabe a 320 y 360 px, también con letra ancha');
  await q.p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.find(f=>f.id==='m').amt=10000;c.setReal(s)});await espera();ok(await q.p.locator('.tcPart1').count()===1&&await q.p.locator('.tcPart2').count()===0,'sin resto, solo el importe descontado');
  await q.p.evaluate(()=>{const c=ADS360_core,s=JSON.parse(JSON.stringify(c.getReal()));s.fin.find(f=>f.id==='m').amt=9000;c.setReal(s)});await espera();igual(await q.t('.tcPart1 b'),'90,00 €','movimiento menor que la cuota: 90, no 100');
- await q.fin()}
+ await q.fin();
+
+ /* ===== Cuarta revisión de ChatGPT (sobre 1a343c2) ===== */
+ console.log(L+' · 14. Marcar pagada una cuota con un vínculo en conflicto');
+ for(const [modo,n,antes14,pend,elegido] of [['aparte',X('pago aparte','paiement à part'),['100,00 € 5,0 %','10 h'],['300,00 € 15,0 %','30 h'],['200,00 € 10,0 %','20 h']],['desc',X('nómina','salaire'),[],['100,00 € 5,0 %','10 h'],[]]]){
+  const x=modo==='desc'?{mode:modo,ded:{1:true}}:{mode:modo};
+  q=await caso(L,'2027-03-10',{fin:[N('n','2027-03-01',200000),G('a','2027-03-09',10000,'otrosout','Pago ficticio')],debts:[deuda(P,Object.assign({link:{1:'a'}},x)),deuda({},{id:'dB',name:'Otra deuda',mode:modo,conf:{1:['a']}})]},REF);await deudas();
+  igual(await q.total(),antes14,n+': antes de pagar, vale el vínculo de la cuota pagada');const f14=(await q.real()).fin;
+  await q.p.evaluate(()=>document.querySelectorAll('#debtCard details').forEach(d=>d.open=true));await q.p.click('[data-dbpay="dB|1"]');await espera();if(await q.p.isVisible('#cOk'))await q.p.click('#cOk');await espera();
+  ok((await q.real()).debts[1].paid[1]==='2027-03-10',n+': la segunda cuota queda pagada');
+  const t1=await q.total(),s1=await q.saldos(),d1=(await q.real()).debts;igual(t1,pend,n+': total nada más pagar');ok(await q.p.locator('[data-tccheck=conf]').count()===1,n+': pregunta sin esperar a recargar');
+  await q.p.reload();await q.abre();igual(await q.total(),t1,n+': el total es el mismo después de recargar');igual(await q.saldos(),s1,n+': y el saldo');igual((await q.real()).debts,d1,n+': y las deudas');igual((await q.real()).fin,f14,n+': los movimientos no cambian');
+  await q.p.click('[data-tccheck=conf] [data-tcsame^="dB|"]');await espera();igual(await q.total(),elegido,n+': elegida la cuota');await q.p.reload();await q.abre();igual(await q.total(),elegido,n+': igual tras recargar');await q.fin()}
+}
 await b.close();console.log(bad?'FALLOS '+bad:'TODO CORRECTO');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(2)});

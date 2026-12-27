@@ -16,7 +16,7 @@ Los dos asistentes no están conectados. Se dejan el trabajo por escrito en este
 ## Pendiente de revisión independiente
 | Versión | Rama | Autor | Revisa |
 |---|---|---|---|
-| 2027.3.17 (sin publicar, cuarta revisión) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
+| 2027.3.17 (sin publicar, pendiente de la autorización final) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
 | 2027.3.13 (publicada el 27/12/2026 con autorización, sin revisión externa) | `main` | Claude, con la base de ChatGPT (`e552eea`, PR #2) | ChatGPT |
 
 La 2027.3.17 tiene su lista en `docs/REVISION-2027.3.17-TERCERA-REVISION.md`. Incluye todo lo corregido desde la 2027.3.14; ninguna de esas versiones se publicó.

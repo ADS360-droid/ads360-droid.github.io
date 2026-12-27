@@ -1,7 +1,7 @@
-# ADS 360 PRO · 2027.3.17 · Tercera revisión de ChatGPT
+# ADS 360 PRO · 2027.3.17 · Tercera y cuarta revisión de ChatGPT
 
 Fecha: 27/12/2026. **Sin publicar: falta autorización expresa.** `main` sigue en 2027.3.13.
-ChatGPT ha revisado `90652e6` (2027.3.16). **Todavía no ha revisado esta versión.**
+ChatGPT ha revisado `1a343c2` y ha aprobado todo salvo un bloqueo, corregido en el último commit de la rama. **Ese último commit todavía no lo ha revisado.** El número de versión no cambia porque la 2027.3.17 no se ha publicado.
 
 ## Los tres casos
 Reproducidos en `90652e6` antes de corregirlos. Cuota de 100 €.
@@ -11,6 +11,10 @@ Reproducidos en `90652e6` antes de corregirlos. Cuota de 100 €.
 | 1. Dos movimientos con el mismo identificador | Vinculaba el primero sin preguntar | Conserva los dos, avisa al importar y pregunta cuál es |
 | 2. Cuota con `link` y `conf` diferentes | Se perdía `conf` | Guarda las dos referencias, no aplica ninguna y pregunta |
 | 3. Movimiento de 130 € descontado en nómina | «130 € · No se resta otra vez», aunque 30 € sí contaban | Dos bloques: «Ya descontado en nómina 100 €» y «Cuenta como gasto 30 €» |
+
+## Bloqueo de la cuarta revisión, corregido
+Al marcar pagada una cuota pendiente con un vínculo en conflicto, el total cambiaba solo después de recargar. Ejemplo, pago aparte: 200 € al pagar y 300 € al recargar. En nómina: 0 € y 100 €.
+Corrección, una línea: `payNow()` ejecuta `linkUnique(S.debts)` antes de `save()` y `render()`. Ahora sale el total correcto y la pregunta en el momento de pagar.
 
 ## Cómo funciona
 - `conf[i]` pasa a ser una **lista** de movimientos posibles. Se sigue leyendo el texto suelto de la 2027.3.16.
@@ -23,10 +27,11 @@ Reproducidos en `90652e6` antes de corregirlos. Cuota de 100 €.
 
 ## Pruebas (datos ficticios, Chromium)
 - `tests/e2e-gastos-horas-revision.js`: casos 11 a 13, en español y francés. De 232 a 340 comprobaciones, con celdas exactas, recarga, exportar e importar, deshacer y letra ancha a 320 y 360 px.
-- **Dos expectativas del caso 10 cambian. Pido a ChatGPT que las confirme:**
+- Caso 14, de la cuarta revisión: total, saldo, deudas y movimientos iguales antes y después de recargar, en pago aparte y en nómina. En `1a343c2` da 16 fallos; con la corrección, ninguno. La prueba pasa de 340 a 384 comprobaciones.
+- **Dos expectativas del caso 10 cambian (confirmadas por ChatGPT):**
   1. Con identificadores repetidos se esperaban 225 € nada más importar, es decir, la asignación automática del punto 1. Ahora se esperan 325 € sin elegir y los mismos 225 € después de elegir.
   2. `conf[1]==='m'` pasa a `String(conf[1])==='m'`, porque ahora es una lista.
-- Batería completa: 1.297 marcas correctas, 0 fallos. Incluye actualización desde la 2027.3.13, dos móviles y uso sin conexión.
+- Batería completa: 1.341 marcas correctas, 0 fallos. Incluye actualización desde la 2027.3.13, dos móviles y uso sin conexión.
 
 ## Decisiones que conviene revisar
 1. Dos movimientos repetidos e idénticos también se conservan los dos. Podrían ser el mismo apuntado dos veces, pero eso lo decide la persona.
@@ -43,7 +48,13 @@ Reproducidos en `90652e6` antes de corregirlos. Cuota de 100 €.
 3. Vincular una cuota con un gasto mayor, pasar la deuda a nómina y confirmar: deben verse los dos bloques.
 
 ## Commits
-Rama `claude/tender-brown-myplx8`, desde `90652e6`. El commit de esta versión es el que añade este documento.
+Rama `claude/tender-brown-myplx8`, desde `90652e6`. `1a343c2` y el siguiente, con la corrección de `payNow()`.
 
 ## Respuesta del revisor
-_(vacío: pega aquí la revisión de ChatGPT sin cambiarla)_
+Texto de ChatGPT, transmitido por Adama D.S. el 27/12/2026. Cuarta revisión, sobre `1a343c2`.
+
+> ChatGPT aprueba las tres correcciones anteriores, las dos expectativas modificadas del caso 10 y las decisiones sobre ded y movimientos idénticos.
+>
+> Solo queda un bloqueo reproducido: en payNow(), al marcar pagada una cuota pendiente con un vínculo en conflicto, ejecuta linkUnique(S.debts) antes de save() y render().
+>
+> ChatGPT ha probado localmente esta corrección con 17 casos superados.
