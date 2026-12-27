@@ -16,7 +16,7 @@ Los dos asistentes no están conectados. Se dejan el trabajo por escrito en este
 ## Estado de las revisiones
 | Versión | Rama | Autor | Revisa |
 |---|---|---|---|
-| 2027.3.18 (sin publicar, pendiente de autorización; falta comparar con el ZIP de ChatGPT) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
+| 2027.3.18 (sin publicar, pendiente de autorización: `docs/REVISION-2027.3.18-VALOR-DEL-TIEMPO.md`) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
 | 2027.3.17 (publicada el 27/12/2026 con autorización; caso 14 verificado por ChatGPT, falta la prueba en teléfonos) | `main` | Claude | ChatGPT |
 | 2027.3.13 (publicada el 27/12/2026 con autorización, sin revisión externa) | `main` | Claude, con la base de ChatGPT (`e552eea`, PR #2) | ChatGPT |
 

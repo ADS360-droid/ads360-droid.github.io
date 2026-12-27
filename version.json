@@ -5,20 +5,20 @@
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · nuevo panel «Mi hora de trabajo»: escribe tu salario neto una sola vez y verás cuánto vale tu hora, tu minuto y tu día.",
-      "Las horas salen solas de Jornada. Conducción y otros trabajos cuentan; disponibilidad, pausas y descansos se ven aparte.",
-      "Cada mes dice si es provisional o definitivo, y qué le falta.",
-      "En el mes en curso y los siguientes, las horas se estiman con tus últimos meses. Ya no tienes que escribirlas.",
+      "Finanzas · nuevo panel «Valor de mi tiempo»: escribe tu salario mensual una sola vez y cámbialo cuando quieras.",
+      "Un día vale tu salario entre los días del mes (28, 29, 30 o 31). Una hora, ese valor entre 24.",
+      "Cada gasto se muestra en meses, días y horas. Se actualiza solo al cambiar el salario o el mes.",
+      "Ya no hace falta indicar horas de trabajo: Finanzas y Jornada quedan separadas.",
       "Si cambia tu salario, eliges si vale desde ese mes o corrige también los anteriores.",
-      "Tus jornadas, movimientos y referencia guardada no cambian."
+      "Tus jornadas, movimientos y deudas no cambian."
     ],
     "fr": [
-      "Finances · nouveau panneau « Mon heure de travail » : saisissez votre salaire net une seule fois et voyez combien valent votre heure, votre minute et votre jour.",
-      "Les heures viennent directement de Journée. La conduite et « Autres tâches » comptent ; la disponibilité, les pauses et les repos sont affichés à part.",
-      "Chaque mois indique s’il est provisoire ou définitif, et ce qui manque.",
-      "Pour le mois en cours et les suivants, les heures sont estimées avec vos derniers mois. Vous n’avez plus à les saisir.",
+      "Finances · nouveau panneau « Valeur de mon temps » : saisissez votre salaire mensuel une seule fois et modifiez-le quand vous voulez.",
+      "Un jour vaut votre salaire divisé par les jours du mois (28, 29, 30 ou 31). Une heure, cette valeur divisée par 24.",
+      "Chaque dépense s’affiche en mois, jours et heures. Tout se met à jour quand le salaire ou le mois change.",
+      "Plus besoin d’indiquer des heures de travail : Finances et Journée sont séparées.",
       "Si votre salaire change, vous choisissez s’il vaut à partir de ce mois ou corrige aussi les précédents.",
-      "Vos journées, vos opérations et votre référence enregistrée ne changent pas."
+      "Vos journées, vos opérations et vos dettes ne changent pas."
     ]
   }
 }
