@@ -842,8 +842,8 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 #timeCard thead th{color:#adb8bf;font-size:12px;font-weight:600}
 #timeCard tbody th{color:var(--ink);font-weight:550}
 #timeCard tbody td:last-child{color:#80e7c5;font-weight:650}
-#timeCard tfoot{font-weight:750}#timeCard tbody td,#timeCard tfoot td{white-space:nowrap}
-#timeCard thead small{white-space:nowrap}#timeCard td small,#timeCard thead small,#timeCard .tcItem small{display:block;font-size:12px;font-weight:500;color:#adb8bf;margin-top:2px}
+#timeCard tfoot{font-weight:750}#timeCard tbody td,#timeCard tfoot td{white-space:nowrap;overflow-wrap:normal}#timeCard tbody td:last-child,#timeCard tfoot td:last-child{white-space:normal}
+#timeCard td small,#timeCard thead small,#timeCard .tcItem small{display:block;font-size:12px;font-weight:500;color:#adb8bf;margin-top:2px}
 #timeCard th button{display:block;width:100%;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;line-height:1.3}
 #timeCard .tcCat th button{display:flex;align-items:center}#timeCard .tcCat th button::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid #8f98a2;border-bottom:2px solid #8f98a2;transform:rotate(-45deg);margin:0 9px 0 1px}
 #timeCard .tcCat th button[aria-expanded=true]::before{transform:rotate(45deg)}
@@ -864,7 +864,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 #timeCard .tcAbout{font-size:14px;color:#b9c3cf;margin-top:10px}
 #timeCard .tcAbout summary{cursor:pointer;padding:7px 0}
 .fprem .sgl .tx .workCost{display:block;margin-top:3px;white-space:normal}
-@media(max-width:375px){#timeCard table{font-size:13px}#timeCard .tcFields label{font-size:12px}#timeCard #timeBrief{font-size:12px}}
+@media(max-width:375px){#timeCard table{font-size:13px}#timeCard thead th{font-size:11px}#timeCard .tcItem th,#timeCard .tcItem td{font-size:12px}#timeCard .tcFields label{font-size:12px}#timeCard #timeBrief{font-size:12px}}
 .fpall{width:100%;margin-top:8px;border-radius:999px;background:transparent!important;color:#34d399!important;border-color:#24282e!important;font-weight:700}
 .fph{font-size:15px;margin:16px 0 6px;color:#fff}
 .fprem #fpCalc .dbline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1f2328;font-size:14px}

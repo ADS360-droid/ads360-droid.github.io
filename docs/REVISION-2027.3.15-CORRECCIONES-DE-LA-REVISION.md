@@ -29,8 +29,9 @@ ChatGPT ha revisado `64f868d`. **Todavía no ha revisado esta versión.**
 3. Un mes pasado sin salario, pero con algún movimiento o jornada, entra como estimado si hay referencia. Un mes vacío no entra.
 4. Si a algún mes de una línea le faltan las horas, el tiempo de esa línea queda pendiente entero: no se muestra una suma incompleta.
 
-## Otro fallo encontrado
-Al abrir una deuda nueva, la app ponía el cursor en «Nombre» 50 ms después, aunque ya se estuviera escribiendo en otro campo. El importe podía acabar en el nombre. Falló una vez en la batería; forzando ese momento se repite también en `64f868d`. Corregido.
+## Otros fallos encontrados
+1. **Tabla más ancha que la pantalla** a 320 px con letra ancha. GitHub lo marcó en `64f868d` y en `f1ba68d`; aquí no salía porque la fuente de esta máquina es más estrecha. El resultado de GitHub para `64f868d` seguía en curso cuando se entregó a ChatGPT, y no se avisó después. Corregido: el tiempo puede partirse en dos líneas y la prueba nueva incluye letra ancha.
+2. **Cursor en el formulario de deuda.** Al abrir una deuda nueva, la app ponía el cursor en «Nombre» 50 ms después, aunque ya se estuviera escribiendo en otro campo. El importe podía acabar en el nombre. Falló una vez en la batería; forzando ese momento se repite también en `64f868d`. Corregido.
 
 ## Pruebas (datos ficticios, Chromium)
 - Nueva: `tests/e2e-gastos-horas-revision.js`, en español y francés. Compara el **texto exacto** de las celdas del total y de los saldos.
@@ -51,7 +52,7 @@ Al abrir una deuda nueva, la app ponía el cursor en «Nombre» 50 ms después, 
 5. Mirar una semana que cruce dos meses.
 
 ## Commits
-Rama `claude/tender-brown-myplx8`, desde `64f868d`. El commit de esta versión es el que añade este documento.
+Rama `claude/tender-brown-myplx8`, desde `64f868d`. `f1ba68d` y el siguiente, que corrige el ancho de la tabla. **Revisar el último commit de la rama.**
 
 ## Respuesta del revisor
 _(vacío: pega aquí la segunda revisión de ChatGPT sin cambiarla)_
