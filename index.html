@@ -851,7 +851,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 #timeCard .tcCat th,#timeCard .tcItem th{padding-top:3px;padding-bottom:3px}
 #timeCard .tcLeft{margin-top:10px;padding-top:9px;border-top:1px solid #26433e}#timeCard .tcSum>.tcLeft:first-child{margin-top:0;padding-top:0;border:0}#timeCard .tcBar+.tcLeft{border:0;padding-top:0}#timeCard .tcLeft.est b{color:#c8d0d6;font-weight:600}#timeCard .tcSum .tcPend,#timeCard .tcPart{color:#ffc977;font-size:13px}
 #timeCard .tcPair{background:#2a2110;border-radius:15px;padding:12px 13px;margin-bottom:8px;font-size:14px}#timeCard .tcPair p{margin:5px 0;line-height:1.4}#timeCard .tcPairB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}#timeCard .tcPairB button{min-height:46px;font-size:14px;line-height:1.2;padding:6px;white-space:normal}
-#timeCard .tcItem .tcSplit{min-height:36px;color:var(--acc);font-size:13px}
+#timeCard .tcPick{grid-template-columns:minmax(0,1fr)}#timeCard .tcPaid{background:#0d0f11}#timeCard .tcPaid .tcSplit,#timeCard .tcItem .tcSplit{min-height:36px;color:var(--acc);font-size:13px}
 .mWork{margin:8px 0 0;font-size:14px;color:var(--mute,#adb8bf)}.mWork b{color:var(--acc);font-size:20px}.mWork[hidden]{display:none}.dbrow .workCost{color:var(--acc)}
 #tcBase{margin-top:14px;padding:12px;background:#0d0f11;border-radius:14px;font-size:14px}
 #timeCard .tcFields label{display:block;margin:10px 0 5px;color:#c8d0d6;line-height:1.35;font-size:13px}
@@ -997,7 +997,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.15</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.16</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1515,8 +1515,8 @@ function clean(o){
   o.jor.forEach(function(j){var J=cleanJ(j);if(!J){bad++;return}if(ids[J.id])J.id=uid();ids[J.id]=1;out.jor.push(J)});
   var act=out.jor.filter(function(J){return J.active});if(act.length>1)act.slice(0,-1).forEach(function(J){J.active=false});
   if(o.free&&typeof o.free==='object')Object.keys(o.free).forEach(function(k){if(!reD.test(k)||!o.free[k])return;out.free[k]=FREE[o.free[k]]?o.free[k]:'descanso'});
-  (Array.isArray(o.fin)?o.fin:[]).forEach(function(f){if(!f||!reD.test(f.d)||(f.kind!=='in'&&f.kind!=='out'))return;var cats=f.kind==='in'?FIN_IN:FIN_OUT;if(!cats[f.cat])return;var a=Math.round(+f.amt);if(!(a>0&&a<1e9))return;
-    out.fin.push({id:String(f.id||uid()).slice(0,40),d:f.d,kind:f.kind,cat:f.cat,amt:a,note:String(f.note||'').slice(0,120)})});
+  var fids=Object.create(null);(Array.isArray(o.fin)?o.fin:[]).forEach(function(f){if(!f||!reD.test(f.d)||(f.kind!=='in'&&f.kind!=='out'))return;var cats=f.kind==='in'?FIN_IN:FIN_OUT;if(!cats[f.cat])return;var a=Math.round(+f.amt);if(!(a>0&&a<1e9))return;
+    var id=String(f.id||uid()).slice(0,40);if(fids[id])id=uid();fids[id]=1;out.fin.push({id:id,d:f.d,kind:f.kind,cat:f.cat,amt:a,note:String(f.note||'').slice(0,120)})});
   cleanPro(o,out);out.bad=bad;return out;
 }
 var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;return o}}}catch(e){}if(r){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
@@ -2302,10 +2302,10 @@ function tcLeft(ym,plan,base,amount,R){
     var a=m+'-01',b=ymEnd(m),out=0,any=false,ref=m===ym?base:tcReference(m);
     F.forEach(function(f){if(f.d>=a&&f.d<b){any=true;if(f.kind==='out')out+=f.amt}});
     tcQuotas(m,false,[a,b]).forEach(function(q){out+=q.amt});
-    if(plan)out=amount;
+    var now0=ref.bal-out;if(plan)out=amount;
     if(Z.year&&ref.src!=='real'&&!out&&!(m<=now&&(any||tcWork(m)>0)))return;
     if(!(ref.bal>0)){if(out)Z.noNet++;return}
-    var x={m:m,net:ref.bal,real:ref.src==='real',src:ref.src,left:ref.bal-out,mins:ref.net>0&&ref.minutes>0?(ref.bal-out)*ref.minutes/ref.net:null};
+    var x={m:m,net:ref.bal,real:ref.src==='real',src:ref.src,spent:ref.bal-now0,rate:ref.minutes/ref.net,left:ref.bal-out,mins:ref.net>0&&ref.minutes>0?(ref.bal-out)*ref.minutes/ref.net:null};
     Z.parts.push(x);Z.by[m]=x});
   Z.net=Z.parts.reduce(function(t,x){return t+x.net},0);
   return Z;
@@ -2320,7 +2320,7 @@ function tcShareH(by,Z){return tcShare(by,Z).map(function(x){return'<small>'+esc
 function tcPct(v){return(v>0&&v<0.1?'< 0,1':(Math.round(v*10+1e-6)/10).toFixed(1).replace('.',','))+' %'}
 /* Posible mismo pago: cuota pagada aparte y movimiento con el mismo importe y siete días o menos de diferencia. Decide la persona, de uno en uno. */
 function tcPairs(R){
-  var L=linkMap()||{},out=[];
+  var L=linkMap()||{},out=[];tcConf(S).forEach(function(x){L[x.f.id]=1});
   (S.debts||[]).forEach(function(d){if(d.mode==='desc')return;quotas(d).forEach(function(q){
     if(!q.paid||d.link&&d.link[q.i]&&S.fin.some(function(f){return f.kind==='out'&&f.id===d.link[q.i]}))return;
     S.fin.forEach(function(f){
@@ -2330,6 +2330,33 @@ function tcPairs(R){
       out.push({d:d,q:q,f:f,gap:gap})})})});
   return out.sort(function(a,b){return a.gap-b.gap});
 }
+/* Movimientos que una copia vinculaba a varias cuotas */
+function tcConf(data){
+  var by=Object.create(null),out=[];
+  (data.debts||[]).forEach(function(d){if(d.conf)quotas(d).forEach(function(q){var id=d.conf[q.i];if(id&&q.paid)(by[id]=by[id]||[]).push({d:d,q:q})})});
+  data.fin.forEach(function(f){if(f.kind==='out'&&by[f.id])out.push({f:f,opts:by[f.id]})});
+  return out;
+}
+/* Vínculos de deudas descontadas en nómina: pend=true, por confirmar; pend=false, confirmados */
+function tcPay(pend){
+  var out=[];(S.debts||[]).forEach(function(d){if(d.mode==='desc'&&d.link)quotas(d).forEach(function(q){var id=d.link[q.i];if(!id||!q.paid||!!(d.ded&&d.ded[q.i])===pend)return;
+    S.fin.forEach(function(f){if(f.kind==='out'&&f.id===id)out.push({d:d,q:q,f:f})})})});return out;
+}
+function tcMovH(f){return'<p><span>Movimiento</span> · '+(f.note?'<span data-noi18n>'+esc(f.note)+'</span>':'<span>'+esc(FIN_OUT[f.cat])+'</span>')+' · <span>'+esc(sd(f.d))+'</span> · <b>'+esc(eur(f.amt))+'</b></p>'}
+/* Lo que hay que revisar sale siempre, en cualquier periodo y en las dos vistas */
+function tcCheckH(){
+  var c=tcConf(S),p=tcPay(true),x;
+  if(c.length){x=c[0];
+    return'<div class="tcPair" data-tccheck="conf"><b>¿De qué cuota es este pago?</b>'+tcMovH(x.f)+'<p>Estaba vinculado a varias cuotas. Hasta que elijas, cuentan todas y también el movimiento.</p><div class="tcPairB tcPick">'+
+      x.opts.map(function(o){return'<button type="button" data-tcsame="'+esc(o.d.id+'|'+o.q.i+'|'+x.f.id)+'"><span>Cuota</span> '+(o.q.i+1)+'/'+o.d.n+' · <span data-noi18n>'+esc(o.d.name)+'</span></button>'}).join('')+
+      '<button type="button" data-tcnone="'+esc(x.f.id)+'">De ninguna</button></div></div>'}
+  if(p.length){x=p[0];var k=esc(x.d.id+'|'+x.q.i+'|'+x.f.id);
+    return'<div class="tcPair" data-tccheck="desc"><b>¿Es el mismo pago?</b><p><span>Cuota</span> '+(x.q.i+1)+'/'+x.d.n+' · <span data-noi18n>'+esc(x.d.name)+'</span></p>'+tcMovH(x.f)+
+      '<p>La cuota ahora se descuenta en nómina. El movimiento cuenta como gasto hasta que lo confirmes.</p><div class="tcPairB"><button type="button" class="pri" data-tcsame="'+k+'">Es el mismo pago</button><button type="button" data-tcdiff="'+k+'">Son pagos distintos</button></div></div>'}
+  return'';
+}
+function tcPayH(R){return tcPay(false).filter(function(x){return x.f.d>=R[0]&&x.f.d<R[1]}).map(function(x){
+  return'<div class="tcPair tcPaid"><b>Ya descontado en nómina</b>'+tcMovH(x.f)+'<p>No se resta otra vez.</p><button type="button" class="tcSplit" data-tcsplit="'+esc(x.d.id+'|'+x.q.i+'|'+x.f.id)+'">Separar</button></div>'}).join('')}
 function tcPairH(list){
   if(!list.length)return'';var x=list[0],k=esc(x.d.id+'|'+x.q.i+'|'+x.f.id);
   return'<div class="tcPair"><b>¿Es el mismo pago?</b>'+(list.length>1?' <small>1/'+list.length+'</small>':'')+
@@ -2338,14 +2365,24 @@ function tcPairH(list){
     '<p><b>'+esc(eur(x.q.amt))+'</b> · <span>Ahora cuentan los dos.</span></p>'+
     '<div class="tcPairB"><button type="button" class="pri" data-tcsame="'+k+'">Es el mismo pago</button><button type="button" data-tcdiff="'+k+'">Son pagos distintos</button></div></div>';
 }
+/* Quita un movimiento de todos los vínculos y dudas; keep = la cuota elegida */
+function tcFree(id,keep){
+  (S.debts||[]).forEach(function(d){['link','conf'].forEach(function(k){Object.keys(d[k]||{}).forEach(function(i){
+    if(d[k][i]!==id)return;delete d[k][i];if(d.ded)delete d.ded[i];
+    if(k==='conf'&&!(keep&&keep.d===d&&keep.i===+i)){d.diff=d.diff||{};d.diff[i]=(d.diff[i]||[]).concat(id)}})})});
+}
 $('tcResults').addEventListener('click',function(e){
-  var b=e.target.closest('[data-tcsame],[data-tcdiff],[data-tcsplit]');if(!b||!finVisible())return;
-  var same=b.dataset.tcsame,diff=b.dataset.tcdiff,p=(same||diff||b.dataset.tcsplit).split('|'),i=+p[1],id=p.slice(2).join('|'),d=(S.debts||[]).filter(function(x){return x.id===p[0]})[0];if(!d)return;
-  var old=snap();
-  if(same){d.link=d.link||{};d.link[i]=id}
-  else if(diff){d.diff=d.diff||{};d.diff[i]=(d.diff[i]||[]).concat(id)}
-  else if(d.link)delete d.link[i];
-  save();render();toast(same?'Vinculados: se cuenta una sola vez':diff?'Se cuentan como dos pagos':'Separados: vuelven a contarse los dos',function(){restore(old)});
+  var b=e.target.closest('[data-tcsame],[data-tcdiff],[data-tcsplit],[data-tcnone]');if(!b||!finVisible())return;
+  var old=snap(),none=b.dataset.tcnone,msg;
+  if(none){tcFree(none);msg='El movimiento cuenta como un gasto aparte'}
+  else{
+    var same=b.dataset.tcsame,diff=b.dataset.tcdiff,p=(same||diff||b.dataset.tcsplit).split('|'),i=+p[1],id=p.slice(2).join('|'),d=(S.debts||[]).filter(function(x){return x.id===p[0]})[0];if(!d)return;
+    var desc=d.mode==='desc';
+    if(same){tcFree(id,{d:d,i:i});d.link=d.link||{};d.link[i]=id;if(desc){d.ded=d.ded||{};d.ded[i]=true}}
+    else{if(d.link&&d.link[i]===id)delete d.link[i];if(d.ded)delete d.ded[i];if(diff){d.diff=d.diff||{};d.diff[i]=(d.diff[i]||[]).concat(id)}}
+    msg=desc?(same?'Confirmado: no se resta otra vez':'El movimiento cuenta como un gasto aparte'):same?'Vinculados: se cuenta una sola vez':diff?'Se cuentan como dos pagos':'Separados: vuelven a contarse los dos';
+  }
+  save();render();toast(msg,function(){restore(old)});
 });
 function tcTable(cost,Z){
   function cell(r){
@@ -2369,11 +2406,15 @@ function tcTable(cost,Z){
 var TC_SRC={real:'Salario registrado:',ref:'Salario de referencia:',prev:'Salario previsto:',tmp:'Salario temporal:'};
 function tcLeftH(Z){
   var h='';
-  function line(real,left,mins,sub,month){
-    return'<div class="tcLeft'+(real?'':' est')+'"><div class="tcLine'+(left<0?' tcOver':'')+'"><span>'+(left<0?'Exceso sobre el neto':'Neto restante')+(real?'':' estimado')+(month?' · '+esc(ymName(month)):'')+
+  function line(real,left,mins,sub,month,prev){
+    return'<div class="tcLeft'+(real?'':' est')+'"><div class="tcLine'+(left<0?' tcOver':'')+'"><span>'+(left<0?'Exceso sobre el neto':'Neto restante')+(prev?' previsto':real?'':' estimado')+(month?' · '+esc(ymName(month)):'')+
       '</span><b>'+esc(eur(Math.abs(left)))+(mins==null?'':' · '+esc(tcDuration(Math.abs(mins))))+'</b></div><small>'+sub+'</small>'+(mins==null?'<small class="tcPend">Tiempo pendiente: faltan las horas</small>':'')+'</div>';
   }
-  if(!Z.year)Z.parts.forEach(function(x){h+=line(x.real,x.left,x.mins,'<span>'+TC_SRC[x.src]+'</span> '+esc(eur(x.net)),Z.whole?'':x.m)});
+  /* Presupuesto: lo previsto nunca se presenta como registrado, aunque el salario sea real. Con salario real se añade el saldo registrado. */
+  if(Z.plan)Z.parts.forEach(function(x){
+    h+=line(false,x.left,x.mins,'<span>'+TC_SRC[x.src]+'</span> '+esc(eur(x.net))+'<br><span>Gastos previstos:</span> '+esc(eur(x.net-x.left)),'',true);
+    if(x.real)h+=line(true,x.net-x.spent,x.mins==null?null:(x.net-x.spent)*x.rate,'<span>'+TC_SRC.real+'</span> '+esc(eur(x.net))+'<br><span>Gastado:</span> '+esc(eur(x.spent)),'')});
+  else if(!Z.year)Z.parts.forEach(function(x){h+=line(x.real,x.left,x.mins,'<span>'+TC_SRC[x.src]+'</span> '+esc(eur(x.net)),Z.whole?'':x.m)});
   else[true,false].forEach(function(real){
     var L=Z.parts.filter(function(x){return x.real===real});if(!L.length)return;
     function sum(k){return L.reduce(function(t,x){return t+x[k]},0)}
@@ -2427,7 +2468,7 @@ function tcRender(){
   }
   var records=finOut().filter(function(f){return f.d>=R[0]&&f.d<R[1]}),quo=tcQuotas(ym,plan,R);
   var cost=tcCosts(ym,plan,base,records,quo),t=cost.total,Z=tcLeft(ym,plan,base,t.amount,R),h='';
-  if(!t.amount)h='<p class="hint">'+(plan?'Crea el desglose en Presupuesto y objetivo.':'Sin gastos en este periodo.')+'</p>'+(plan?'':tcSummary(t,Z));
+  if(!t.amount)h='<p class="hint">'+(plan?'Crea el desglose en Presupuesto y objetivo.':'Sin gastos en este periodo.')+'</p>'+tcSummary(t,Z);
   else{
     if(!t.missing)$('timeBrief').textContent=tcDuration(t.mins);
     else{
@@ -2436,12 +2477,12 @@ function tcRender(){
     }
     h+=tcSummary(t,Z);
   }
-  $('tcPair').innerHTML=plan?'':tcPairH(tcPairs(R));
+  $('tcPair').innerHTML=tcCheckH()||(plan?'':tcPairH(tcPairs(R))+tcPayH(R));
   if($('tcTot').innerHTML!==h)$('tcTot').innerHTML=h;
   $('tcTab').innerHTML=t.amount?tcTable(cost,Z):'';$('tcMore').innerHTML=tcMore(ym,plan,base,R,tcSum0(Z));
-  var ids=plan?tcCosts(ym,false,base,records,[]).byId:cost.byId,lk=linkMap()||{};
+  var ids=plan?tcCosts(ym,false,base,records,[]).byId:cost.byId,lk=linkMap()||{},rev={};tcConf(S).concat(tcPay(true)).forEach(function(x){rev[x.f.id]=1});
   document.querySelectorAll('#fList [data-fin]').forEach(function(el){
-    var value=lk[el.dataset.fin]?'Vinculado a una cuota':ids[el.dataset.fin]?'≈ '+ids[el.dataset.fin]:'';if(!value)return;
+    var value=rev[el.dataset.fin]?'Vínculo por revisar':lk[el.dataset.fin]?'Vinculado a una cuota':ids[el.dataset.fin]?'≈ '+ids[el.dataset.fin]:'';if(!value)return;
     var tag=document.createElement('small');tag.className='workCost';tag.textContent=value;el.querySelector('.tx').appendChild(tag);
   });
 }
@@ -3049,9 +3090,9 @@ $('fImp').onchange=function(){var f=$('fImp').files[0];if(!f)return;if(f.size>20
 function doImport(txt){var o;try{o=JSON.parse(txt)}catch(e){$('eBak').textContent='El archivo no es un JSON válido.';return}
   var c=clean(o);if(!c){$('eBak').textContent='Esta copia no tiene el formato de ADS 360.';return}
   var ns=c.jor.reduce(function(s,j){return s+j.seg.length},0),ds=c.jor.map(function(j){return j.sd}).sort();
-  $('eBak').textContent='';
-  confirmDlg('¿Sustituir tu historial'+(MODE==='sim'?' del simulador':'')+'?','La copia contiene '+c.jor.length+' jornada'+(c.jor.length===1?'':'s')+', '+ns+' tramo'+(ns===1?'':'s')+' y '+c.fin.length+' movimiento'+(c.fin.length===1?'':'s')+(ds.length?' (del '+ddmm(ds[0])+' al '+ddmm(ds[ds.length-1])+')':'')+(c.bad?'. Se descartarán '+c.bad+' registros no válidos':'')+'. Sustituirá tus datos actuales ('+S.jor.length+' jornadas).','Importar copia',function(){
-    var old=snap(),oldCfg=JSON.parse(JSON.stringify(CFG));delete c.bad;if(MODE==='sim')SIM=c;else REAL=c;S=c;if(o.photos)importPhotos(o.photos);if(MODE!=='sim'&&o.cfg)cfgRestore(o.cfg);save();render();toast('Copia importada: '+S.jor.length+' jornadas',function(){CFG=oldCfg;saveCfg();restore(old)})})}
+  $('eBak').textContent='';var nc=tcConf(c).length;
+  confirmDlg('¿Sustituir tu historial'+(MODE==='sim'?' del simulador':'')+'?','La copia contiene '+c.jor.length+' jornada'+(c.jor.length===1?'':'s')+', '+ns+' tramo'+(ns===1?'':'s')+' y '+c.fin.length+' movimiento'+(c.fin.length===1?'':'s')+(ds.length?' (del '+ddmm(ds[0])+' al '+ddmm(ds[ds.length-1])+')':'')+(c.bad?'. Se descartarán '+c.bad+' registros no válidos':'')+'. Sustituirá tus datos actuales ('+S.jor.length+' jornadas).'+(nc?' Atención: hay movimientos vinculados a varias cuotas ('+nc+'). No se pierde nada: elige la cuota correcta en «Gastos en horas».':''),'Importar copia',function(){
+    var old=snap(),oldCfg=JSON.parse(JSON.stringify(CFG));delete c.bad;if(MODE==='sim')SIM=c;else REAL=c;S=c;if(o.photos)importPhotos(o.photos);if(MODE!=='sim'&&o.cfg)cfgRestore(o.cfg);save();render();toast('Copia importada: '+S.jor.length+' jornadas'+(nc?'. Revisa los vínculos en «Gastos en horas».':''),function(){CFG=oldCfg;saveCfg();restore(old)})})}
 $('bShow').onclick=function(){$('tCopy').value=backupText();$('tCopy').select()};
 $('bCopyTxt').onclick=function(){var t=$('tCopy');if(!t.value)t.value=backupText();t.select();
   try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t.value).then(function(){toast('Texto copiado')},function(){$('eBak').textContent='Selecciónalo y cópialo a mano.'});return}if(document.execCommand('copy')){toast('Texto copiado');return}}catch(e){}
@@ -3344,14 +3385,26 @@ function cleanPro(o,out){
   out.nights=[];(Array.isArray(o.nights)?o.nights:[]).forEach(function(n){if(!n||!reD.test(n.d))return;out.nights.push({id:s(n.id||uid(),40),d:n.d,plate:s(n.plate,20),town:s(n.town,60),prov:s(n.prov,40),country:s(n.country||'España',40),spot:s(n.spot,80),kind:{camion:1,casa:1,hotel:1,otro:1,pend:1}[n.kind]?n.kind:'pend',status:n.status==='conf'?'conf':'prev',obs:s(n.obs,200)})});
   out.veh=[];(Array.isArray(o.veh)?o.veh:[]).forEach(function(v){if(!v||!v.plate)return;out.veh.push({id:s(v.id||uid(),40),plate:s(v.plate,20).toUpperCase(),kind:{tractora:1,remolque:1,rigido:1,otro:1}[v.kind]?v.kind:'tractora',num:s(v.num,20),model:s(v.model,60),notes:s(v.notes,200)})});
   out.comp={};if(o.comp&&typeof o.comp==='object')Object.keys(o.comp).forEach(function(k){if(o.comp[k])out.comp[String(k).slice(0,40)]=true});
-  out.debts=[];(Array.isArray(o.debts)?o.debts:[]).forEach(function(d){d=cleanDebt(d);if(d)out.debts.push(d)});
+  var dids=Object.create(null);out.debts=[];(Array.isArray(o.debts)?o.debts:[]).forEach(function(d){d=cleanDebt(d);if(!d)return;if(dids[d.id])d.id=uid();dids[d.id]=1;out.debts.push(d)});linkUnique(out.debts);
+}
+/* Un movimiento, una sola cuota. Si una copia trae varias, ninguna queda vinculada: pasan a `conf`, sin perder nada, y la app pregunta cuál es.
+   Si solo una de ellas está pagada, esa es la buena: el vínculo de una cuota sin pagar no tiene efecto. */
+function linkUnique(debts){
+  var by=Object.create(null);
+  debts.forEach(function(d){['link','conf'].forEach(function(k){Object.keys(d[k]||{}).forEach(function(i){var id=d[k][i];(by[id]=by[id]||[]).push({d:d,i:i,k:k})})})});
+  Object.keys(by).forEach(function(id){var L=by[id];if(L.length<2)return;
+    var paid=L.filter(function(x){return x.d.paid[x.i]}),one=paid.length===1&&paid[0].k==='link'?paid[0]:null;
+    L.forEach(function(x){if(x===one)return;delete x.d[x.k][x.i];if(!one){x.d.conf=x.d.conf||{};x.d.conf[x.i]=id;if(x.d.ded)delete x.d.ded[x.i]}})});
+  debts.forEach(function(d){['link','conf','ded'].forEach(function(k){if(d[k]&&!Object.keys(d[k]).length)delete d[k]})});
 }
 /* ---------- Deudas y cuotas (privado: nunca entra en partes ni documentos de empresa) ---------- */
 function cleanDebt(d){if(!d||typeof d!=='object')return null;var t=Math.round(+d.total),n=Math.round(+d.n);if(!(t>0&&t<1e10&&n>=1&&n<=360)||!reYM.test(d.start||''))return null;
   var paid={};if(d.paid&&typeof d.paid==='object')Object.keys(d.paid).forEach(function(k){var i=+k;if(i>=0&&i<n&&reD.test(d.paid[k]||''))paid[i]=d.paid[k]});
-  var lk={},df={},o;if(d.link&&typeof d.link==='object')Object.keys(d.link).forEach(function(k){var i=+k;if(i>=0&&i<n&&typeof d.link[k]==='string'&&d.link[k])lk[i]=d.link[k].slice(0,40)});
+  function ids(x){var out={};if(x&&typeof x==='object')Object.keys(x).forEach(function(k){var i=+k;if(Number.isInteger(i)&&i>=0&&i<n&&typeof x[k]==='string'&&x[k])out[i]=x[k].slice(0,40)});return out}
+  var lk=ids(d.link),cf=ids(d.conf),dd={},df={},o;Object.keys(cf).forEach(function(i){if(lk[i])delete cf[i]});
+  if(d.mode==='desc'&&d.ded&&typeof d.ded==='object')Object.keys(lk).forEach(function(i){if(d.ded[i]===true)dd[i]=true});
   if(d.diff&&typeof d.diff==='object')Object.keys(d.diff).forEach(function(k){var i=+k;if(i>=0&&i<n&&Array.isArray(d.diff[k])){var a=d.diff[k].filter(function(x){return typeof x==='string'&&x}).slice(-20);if(a.length)df[i]=a}});
-  o={id:String(d.id||uid()).slice(0,40),name:String(d.name||'Deuda').slice(0,60),total:t,n:n,start:d.start,day:Number.isInteger(d.day)&&d.day>=1&&d.day<=31?d.day:0,prov:!!d.prov,mode:d.mode==='desc'?'desc':'aparte',paid:paid,note:String(d.note||'').slice(0,200)};if(Object.keys(lk).length)o.link=lk;if(Object.keys(df).length)o.diff=df;return o}
+  o={id:String(d.id||uid()).slice(0,40),name:String(d.name||'Deuda').slice(0,60),total:t,n:n,start:d.start,day:Number.isInteger(d.day)&&d.day>=1&&d.day<=31?d.day:0,prov:!!d.prov,mode:d.mode==='desc'?'desc':'aparte',paid:paid,note:String(d.note||'').slice(0,200)};if(Object.keys(lk).length)o.link=lk;if(Object.keys(cf).length)o.conf=cf;if(Object.keys(dd).length)o.ded=dd;if(Object.keys(df).length)o.diff=df;return o}
 function ymAdd(ym,k){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1)}
 function ymName(ym){return cap(MESL[+ym.slice(5,7)-1])+' '+ym.slice(0,4)}
 /* Cuotas iguales redondeadas al céntimo; la última ajusta la diferencia para que la suma sea exacta (p. ej. 100,00 € en 3 → 33,33 + 33,33 + 33,34). */
@@ -3384,8 +3437,9 @@ function debtPeriod(range){
   return {left:left,next:next,paid:paid,pending:pending,net:net,unknown:unknown};
 }
 /* Cuota y movimiento confirmados como el MISMO pago. Donde se suman gastos y cuotas cuenta la cuota, y del movimiento solo lo que pase de ella.
-   El vínculo se guarda en la deuda; si se borra el movimiento, se desmarca la cuota o se elimina la deuda, deja de tener efecto. */
-function linkMap(){var L=null;(S.debts||[]).forEach(function(d){if(d.link)quotas(d).forEach(function(q){var id=d.link[q.i];if(id&&q.paid){L=L||Object.create(null);if(!L[id])L[id]=q.amt}})});return L}
+   El vínculo se guarda en la deuda; si se borra el movimiento, se desmarca la cuota o se elimina la deuda, deja de tener efecto.
+   Si la deuda pasa a descontarse en nómina, su cuota ya no suma: el movimiento vuelve a contar hasta que se confirma otra vez (`ded`). */
+function linkMap(){var L=null;(S.debts||[]).forEach(function(d){if(d.link)quotas(d).forEach(function(q){var id=d.link[q.i];if(id&&q.paid&&(d.mode!=='desc'||d.ded&&d.ded[q.i])){L=L||Object.create(null);if(!L[id])L[id]=q.amt}})});return L}
 function finOut(){var L=linkMap();if(!L)return S.fin;var out=[];S.fin.forEach(function(f){if(f.kind!=='out'||!L[f.id])out.push(f);else if(f.amt>L[f.id])out.push(Object.assign({},f,{amt:f.amt-L[f.id]}))});return out}
 function debtSum(d){var qs=quotas(d),p=0,np=0;qs.forEach(function(x){if(x.paid){p+=x.amt;np++}});return{qs:qs,paid:p,np:np,left:d.total-p,nl:d.n-np}}
 /* ---------- Plan mensual: ingreso neto y gastos base por categoría, SOLO del mes en que se define (nunca se copia a otros meses) ---------- */
@@ -4137,11 +4191,14 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     if(!(f.total>0)){$('eDb').textContent='Escribe el importe total.';return}if(!Number.isInteger(f.n)||!(f.n>=1&&f.n<=360)){$('eDb').textContent='Escribe el número de meses (1 a 360).';return}if(!reYM.test(f.start)){$('eDb').textContent='Elige el mes de la primera cuota.';return}
     if(f.total>=1e10||f.total<f.n){$('eDb').textContent='Revisa el importe. Cada cuota debe ser de al menos un céntimo.';return}
     if(DBF.id&&!old)return;
-    var nd=cleanDebt({id:old?old.id:uid(),name:f.name,total:f.total,n:f.n,start:f.start,day:f.day,prov:f.prov,mode:f.mode,paid:old?old.paid:{},note:old?old.note:'',link:old&&old.link,diff:old&&old.diff});
-    if(!nd)return;if(!S.debts)S.debts=[];if(old)S.debts[S.debts.indexOf(old)]=nd;else S.debts.push(nd);DBF=null;save();render();toast(old?'Deuda actualizada':'Deuda añadida. No se ha registrado ningún pago.');return}
+    var nd=cleanDebt({id:old?old.id:uid(),name:f.name,total:f.total,n:f.n,start:f.start,day:f.day,prov:f.prov,mode:f.mode,paid:old?old.paid:{},note:old?old.note:'',link:old&&old.link,diff:old&&old.diff,conf:old&&old.conf,ded:old&&old.ded});
+    if(!nd)return;
+    if(old&&old.mode!=='desc'&&nd.mode==='desc'&&Object.keys(nd.link||{}).some(function(i){return nd.paid[i]&&S.fin.some(function(x){return x.kind==='out'&&x.id===nd.link[i]})})){
+      confirmDlg('Hay pagos vinculados a esta deuda','Sus cuotas dejarán de sumarse porque ya vienen descontadas de tu ingreso. Los movimientos vinculados volverán a contar como gasto hasta que confirmes en «Gastos en horas» si son el mismo pago.','Guardar cambios',function(){if(S.debts.indexOf(old)<0)return;S.debts[S.debts.indexOf(old)]=nd;DBF=null;save();render();toast('Deuda actualizada. Revisa el vínculo en «Gastos en horas».')});return}
+    if(!S.debts)S.debts=[];if(old)S.debts[S.debts.indexOf(old)]=nd;else S.debts.push(nd);DBF=null;save();render();toast(old?'Deuda actualizada':'Deuda añadida. No se ha registrado ningún pago.');return}
   if(dd.dbdel){var d=(S.debts||[]).filter(function(x){return x.id===dd.dbdel})[0];if(!d)return;confirmDlg('¿Eliminar la deuda «'+d.name+'»?','Se borrarán la deuda y el registro de sus cuotas pagadas. Tus movimientos de Finanzas no cambian.','Eliminar deuda',function(){var old=snap();S.debts=S.debts.filter(function(x){return x!==d});DBF=null;save();render();toast('Deuda eliminada',function(){restore(old)})});return}
   if(dd.dbpay){var p=dd.dbpay.split('|'),d2=(S.debts||[]).filter(function(x){return x.id===p[0]})[0],i=+p[1];if(!d2||!Number.isInteger(i)||i<0||i>=d2.n)return;
-    if(d2.paid[i]){confirmDlg('¿Desmarcar la cuota '+(i+1)+'?','Volverá a figurar como pendiente.','Desmarcar',function(){delete d2.paid[i];if(d2.link)delete d2.link[i];save();render()});return}
+    if(d2.paid[i]){confirmDlg('¿Desmarcar la cuota '+(i+1)+'?','Volverá a figurar como pendiente.','Desmarcar',function(){delete d2.paid[i];['link','conf','ded'].forEach(function(k){if(d2[k])delete d2[k][i]});save();render()});return}
     var q=quotas(d2)[i],date=todayK();
     function payNow(){
       if(d2.paid[i]||!finVisible()||S.debts.indexOf(d2)<0)return;
@@ -4684,7 +4741,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.15',$=function(i){return document.getElementById(i)};
+var VER='2027.3.16',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

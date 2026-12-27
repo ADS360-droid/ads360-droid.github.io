@@ -16,10 +16,10 @@ Los dos asistentes no están conectados. Se dejan el trabajo por escrito en este
 ## Pendiente de revisión independiente
 | Versión | Rama | Autor | Revisa |
 |---|---|---|---|
-| 2027.3.15 (sin publicar, segunda revisión) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
+| 2027.3.16 (sin publicar, tercera revisión) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
 | 2027.3.13 (publicada el 27/12/2026 con autorización, sin revisión externa) | `main` | Claude, con la base de ChatGPT (`e552eea`, PR #2) | ChatGPT |
 
-La 2027.3.15 tiene su lista en `docs/REVISION-2027.3.15-CORRECCIONES-DE-LA-REVISION.md`. Corrige lo que ChatGPT encontró en la 2027.3.14, que no se publicó.
+La 2027.3.16 tiene su lista en `docs/REVISION-2027.3.16-SEGUNDA-REVISION.md`. Incluye lo corregido en la 2027.3.14 y la 2027.3.15, que no se publicaron.
 
 Qué mirar primero en la 2027.3.13:
 1. Mes en curso: con referencia guardada, la hora no debe cambiar al añadir jornadas.

@@ -1,7 +1,6 @@
 # ADS 360 PRO · 2027.3.15 · Correcciones de la revisión de ChatGPT
 
-Fecha: 27/12/2026. **Sin publicar: falta autorización expresa.** `main` sigue en 2027.3.13. La 2027.3.14 (`64f868d`) no se publicó y queda sustituida por esta.
-ChatGPT ha revisado `64f868d`. **Todavía no ha revisado esta versión.**
+Fecha: 27/12/2026. **No se publicó.** Revisada por ChatGPT en `3329b72` y sustituida por la 2027.3.16: ver `REVISION-2027.3.16-SEGUNDA-REVISION.md`.
 
 ## Los seis puntos
 
@@ -55,4 +54,13 @@ ChatGPT ha revisado `64f868d`. **Todavía no ha revisado esta versión.**
 Rama `claude/tender-brown-myplx8`, desde `64f868d`. `f1ba68d` y el siguiente, que corrige el ancho de la tabla. **Revisar el último commit de la rama.**
 
 ## Respuesta del revisor
-_(vacío: pega aquí la segunda revisión de ChatGPT sin cambiarla)_
+Texto de ChatGPT, transmitido por Adama D.S. el 27/12/2026. Commit revisado: `3329b72`.
+
+> ChatGPT confirma las 1.083 comprobaciones correctas en GitHub Actions, incluidas las 126 de la nueva prueba de regresión. Las cuatro expectativas modificadas están justificadas y el fallo de ancho a 320 px está corregido.
+>
+> La revisión independiente ha realizado 29 comprobaciones: 25 correctas y cuatro incidencias adicionales reproducidas.
+>
+> 1. Corrige linkMap y finOut cuando una deuda vinculada cambia su modalidad a descontada en nómina. No permitas que un movimiento desaparezca silenciosamente del cálculo. Solicita confirmación sobre el vínculo.
+> 2. Diferencia el saldo registrado del saldo previsto en la vista Presupuesto, incluso cuando el salario sea real.
+> 3. Muestra el saldo restante también en Presupuesto cuando no haya gastos.
+> 4. Valida la unicidad de los vínculos al restaurar copias de seguridad. Un movimiento no debe quedar vinculado a varias cuotas. Conserva los datos y avisa si existe un conflicto.
