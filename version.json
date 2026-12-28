@@ -1,24 +1,18 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.18",
-  "date": "2026-12-27",
+  "version": "2027.3.19",
+  "date": "2026-12-28",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · nuevo panel «Valor de mi tiempo»: escribe tu salario mensual una sola vez y cámbialo cuando quieras.",
-      "Un día vale tu salario entre los días del mes (28, 29, 30 o 31). Una hora, ese valor entre 24.",
-      "Cada gasto se muestra en meses, días y horas. Se actualiza solo al cambiar el salario o el mes.",
-      "Ya no hace falta indicar horas de trabajo: Finanzas y Jornada quedan separadas.",
-      "Si cambia tu salario, eliges si vale desde ese mes o corrige también los anteriores.",
-      "Tus jornadas, movimientos y deudas no cambian."
+      "Finanzas · Tarjetas bancarias: organiza tus tarjetas con un alias y su tipo.",
+      "Asocia los movimientos que ya tienes a una tarjeta y filtra gastos por año, mes, semana o día. No se crea otro pago ni se cambia el presupuesto.",
+      "La gestión es local, sin conexión bancaria ni números completos de tarjeta; se incluye en la copia personal."
     ],
     "fr": [
-      "Finances · nouveau panneau « Valeur de mon temps » : saisissez votre salaire mensuel une seule fois et modifiez-le quand vous voulez.",
-      "Un jour vaut votre salaire divisé par les jours du mois (28, 29, 30 ou 31). Une heure, cette valeur divisée par 24.",
-      "Chaque dépense s’affiche en mois, jours et heures. Tout se met à jour quand le salaire ou le mois change.",
-      "Plus besoin d’indiquer des heures de travail : Finances et Journée sont séparées.",
-      "Si votre salaire change, vous choisissez s’il vaut à partir de ce mois ou corrige aussi les précédents.",
-      "Vos journées, vos opérations et vos dettes ne changent pas."
+      "Finances · Cartes bancaires : organisez vos cartes par nom et type.",
+      "Associez vos opérations existantes à une carte et filtrez par année, mois, semaine ou jour. Aucun paiement supplémentaire et aucun changement de budget.",
+      "Gestion locale, sans connexion bancaire ni numéro complet de carte ; incluse dans la sauvegarde personnelle."
     ]
   }
 }

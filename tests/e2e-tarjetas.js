@@ -1,0 +1,104 @@
+/* Tarjetas bancarias: datos exclusivamente ficticios. Usa tests/mock-supabase.js (localhost). */
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const APP='http://localhost:8090/';
+(async()=>{
+ const browser=await chromium.launch();
+ let n=0;
+ const ok=(b,msg)=>{assert(b,msg);console.log('✔ '+msg);n++};
+ try{
+  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:360,height:800},reducedMotion:'reduce',locale:'es-ES'});
+  await ctx.addInitScript(()=>{localStorage.setItem('ads360-pwa-welcome','1');if(!localStorage.getItem('ads360-config-v3'))localStorage.setItem('ads360-config-v3',JSON.stringify({lang:'es'}));});
+  await ctx.clock.install({time:new Date('2027-03-10T10:00:00+01:00')});
+  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  // Nunca se consulta la conexión bancaria ni el Supabase real.
+  await p.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
+  await p.goto(APP);await p.waitForFunction(()=>window.ADS360_core&&window.ADS360_test);
+  const data=()=>p.evaluate(()=>JSON.parse(JSON.stringify(ADS360_core.getReal())));
+  const state=()=>p.evaluate(()=>JSON.stringify(ADS360_core.getReal().fin));
+  const balance=()=>p.locator('#fpAmt').innerText();
+  const go=()=>p.evaluate(()=>ADS360_core.go('finanzas'));
+  const box=()=>p.evaluate(()=>document.getElementById('bcBox').open=true);
+  const add=async(name,type)=>{
+   await box();await p.click('#bcAdd');await p.fill('#bcName',name);await p.selectOption('#bcType',type);await p.click('#bcForm button[type=submit]');
+  };
+  await p.evaluate(()=>{ADS360_core.setReal({jor:[],free:{},fin:[{id:'m1',d:'2027-03-10',kind:'out',cat:'alimentacion',amt:4250,note:'Ficticio A'},{id:'m2',d:'2027-03-09',kind:'out',cat:'moto',amt:2500,note:'Ficticio B'},{id:'m3',d:'2027-03-10',kind:'in',cat:'otrosin',amt:10000,note:'Ficticio C'}]});ADS360_core.setCfg({budget:60000});ADS360_core.go('finanzas')});
+  const base=await state(), before=await balance();
+  ok((await data()).cards.length===0,'una copia antigua abre sin tarjetas y sin modificar movimientos');
+  await add('Compras ficticias','debit');await add('Viajes ficticios','credit');
+  let d=await data(),a=d.cards[0].id,b=d.cards[1].id;
+  ok(d.cards.length===2&&await state()===base&&await balance()===before,'crear tarjetas no crea gastos ni cambia saldo');
+  await add('Compras ficticias','debit');
+  ok((await data()).cards.length===2&&await p.locator('#bcErr').innerText()!=='','alias duplicado rechazado');
+  await p.click('#bcCancel');await add('1111 2222 3333 4444','debit');
+  ok((await data()).cards.length===2&&await p.locator('#bcErr').innerText()!=='','se rechaza un número completo de tarjeta en el alias');
+  await p.click('#bcCancel');
+  async function assign(id,card){await p.click('#fList [data-fin="'+id+'"]');await p.selectOption('#mCard',card);await p.click('#fM button[type=submit]')}
+  await assign('m1',a);
+  ok((await data()).cardLinks.m1===a&&await state()===base&&await balance()===before,'asignar un movimiento existente conserva importe, ID y saldo');
+  await assign('m1',b);
+  ok((await data()).cardLinks.m1===b&&await state()===base&&await balance()===before,'reasignar cambia solo la asociación');
+  await assign('m2',a);
+  ok((await p.locator('#bcList').innerText()).includes('42,50')&&(await p.locator('#bcList').innerText()).includes('25,00'),'cada tarjeta muestra sus gastos registrados');
+  await p.selectOption('#bcFilter',b);
+  ok(await p.locator('#fList [data-fin]').count()===1&&await p.locator('#fList [data-fin="m1"]').count()===1&&await balance()===before,'filtrar movimientos no altera el presupuesto');
+  await p.selectOption('#bcFilter','!');
+  ok(await p.locator('#fList [data-fin="m3"]').count()===1&&await p.locator('#fList [data-fin]').count()===1,'también filtra sin tarjeta');
+  await p.selectOption('#bcFilter','');
+  await p.click('#fModeB [data-fm=dia]');ok((await p.locator('#bcList .bc-item').first().innerText()).includes('0,00'),'día: excluye un pago del día anterior');
+  await p.click('#fModeB [data-fm=semana]');ok((await p.locator('#bcList .bc-item').first().innerText()).includes('25,00'),'semana: suma los pagos del periodo');
+  await p.click('#fModeB [data-fm=ano]');ok((await p.locator('#bcList .bc-item').first().innerText()).includes('25,00'),'año: usa los movimientos del año');
+  await p.click('#fModeB [data-fm=mes]');
+  await p.click('[data-bcedit="'+a+'"]');await p.fill('#bcName','Compras renombradas');await p.click('#bcForm button[type=submit]');
+  ok((await data()).cards.find(c=>c.id===a).name==='Compras renombradas'&&(await data()).cardLinks.m2===a,'editar alias conserva la asociación');
+  await p.click('[data-bcarchive="'+a+'"]');
+  ok((await data()).cards.find(c=>c.id===a).archived&&(await data()).cardLinks.m2===a&&await state()===base,'archivar conserva pagos e historial');
+  await p.click('#fList [data-fin="m2"]');
+  ok(await p.locator('#mCard').inputValue()===a,'el movimiento antiguo conserva su tarjeta archivada');
+  await p.click('#fM [data-close]');
+  await p.click('[data-addfin="out"]');
+  ok(await p.locator('#mCard option[value="'+a+'"]').count()===0,'no se propone una tarjeta archivada para nuevos gastos');
+  await p.fill('#mAmt','8,20');await p.selectOption('#mCard',b);await p.click('#fM button[type=submit]');
+  d=await data();const newId=d.fin.find(f=>f.amt===820).id;
+  ok(d.fin.length===4&&d.cardLinks[newId]===b,'nuevo pago: exactamente un movimiento');
+  await p.reload();await p.waitForFunction(()=>window.ADS360_core);await go();await box();
+  ok((await data()).cardLinks[newId]===b&&(await data()).cards.length===2,'persistencia después de recargar');
+  // Las etiquetas no viajan ni se mezclan entre cuentas; los movimientos siguen en su estructura previa.
+  const R=await data();ok(!R.fin.some(f=>f.card||f.cardId||f.cardLinks),'la estructura de movimientos sincronizados sigue intacta');
+  await p.evaluate(()=>{ADS360_core.go('copias');document.getElementById('bShow').click()});
+  const copy=await p.locator('#tCopy').inputValue(),backup=JSON.parse(copy);
+  ok(backup.cards.length===2&&backup.cardLinks[newId]===b,'copia personal incluye tarjetas y vínculos');
+  await p.evaluate(()=>ADS360_core.reset());
+  ok((await data()).cards.length===0&&(await data()).fin.length===0,'el cambio de cuenta limpia las tarjetas locales');
+  await p.evaluate(t=>{ADS360_core.go('copias');document.getElementById('tCopy').value=t;document.getElementById('bPaste').click();document.getElementById('cOk').click()},copy);
+  ok((await data()).fin.length===4&&(await data()).cardLinks[newId]===b,'restaurar copia recupera movimientos y asociaciones sin duplicar');
+  await go();await p.click('#fList [data-fin="'+newId+'"]');await p.click('#bMDel');await p.click('#cOk');
+  ok((await data()).fin.length===3&&!(newId in (await data()).cardLinks),'eliminar movimiento retira únicamente su vínculo');
+  await p.evaluate(()=>{const R=ADS360_core.getReal();R.fin.push({...R.fin[0]});ADS360_core.setReal(R)});
+  d=await data();ok(d.fin.length===4&&!(d.fin[0].id in d.cardLinks),'una copia con ID repetido no atribuye movimientos ambiguos');
+  await box();ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'360 px: sin desbordamiento horizontal');
+  await p.evaluate(()=>{ADS360_test.cfg.pinHash='prueba';ADS360_core.go('finanzas')});
+  ok(!(await p.locator('#bcBox').isVisible()),'el PIN existente oculta el panel');
+  ok(!errs.length,'sin errores JavaScript: '+errs.join('; '));
+  // Segundo dispositivo, francés y sin datos del primero.
+  const fr=await browser.newContext({serviceWorkers:'block',viewport:{width:320,height:780},locale:'fr-FR'});
+  await fr.addInitScript(()=>{localStorage.setItem('ads360-pwa-welcome','1');localStorage.setItem('ads360-config-v3',JSON.stringify({lang:'fr'}))});
+  const f=await fr.newPage();await f.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());await f.goto(APP);await f.waitForFunction(()=>window.ADS360_core);await f.evaluate(()=>{ADS360_core.go('finanzas');document.getElementById('bcBox').open=true});await f.waitForTimeout(150);
+  ok((await f.locator('#bcBox summary').innerText()).includes('Cartes bancaires')&&(await f.evaluate(()=>ADS360_core.getReal().cards.length))===0,'francés y dispositivo nuevo sin tarjetas ajenas');
+  await f.click('#bcAdd');ok((await f.locator('label[for=bcName]').innerText()).includes('Nom de la carte'),'formulario traducido al francés');
+  ok(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'320 px: formulario sin desbordamiento horizontal');
+  const syncContext=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
+  await syncContext.addInitScript(()=>{localStorage.setItem('ads360-pwa-welcome','1');localStorage.setItem('ads360-sb-config',JSON.stringify({url:'http://localhost:8091',key:'sb_publishable_test'}))});
+  const sp=await syncContext.newPage();await sp.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
+  await sp.goto(APP);await sp.waitForFunction(()=>window.ADS360_core&&window.ADS360_sync);
+  await sp.evaluate(()=>{ADS360_core.setReal({jor:[],fin:[{id:'prueba-tarjetas-sync',d:'2027-03-10',kind:'out',cat:'cafe',amt:330,note:'Ficticio'}],cards:[{id:'privada',name:'CARD_LOCAL_FICTICIA',type:'debit'}],cardLinks:{'prueba-tarjetas-sync':'privada'}});ADS360_core.go('cuenta')});
+  await sp.fill('#acEmail','c@test.es');await sp.fill('#acPw','secreto123');await sp.click('#acGo');
+  await sp.waitForFunction(()=>ADS360_sync.status().signedIn&&ADS360_sync.status().init);
+  await sp.evaluate(()=>ADS360_sync.sync(true));await sp.waitForFunction(()=>ADS360_sync.status().pending===0);
+  const remote=(await(await fetch('http://localhost:8091/__state')).json()).rows;
+  ok(remote.some(r=>r.kind==='fin'&&r.rid==='prueba-tarjetas-sync'&&r.data.amt===330),'el mismo movimiento se sincroniza por el mecanismo existente');
+  ok(!JSON.stringify(remote).includes('CARD_LOCAL_FICTICIA')&&!remote.some(r=>r.kind==='cards'||r.kind==='cardLinks'||(r.rid==='prueba-tarjetas-sync'&&(r.data.cardId||r.data.card))),'tarjetas y asociaciones nunca se envían a Supabase');
+  ok(await sp.evaluate(()=>ADS360_core.getReal().cardLinks['prueba-tarjetas-sync']==='privada'),'la sincronización no borra el vínculo local');
+  console.log('TODO CORRECTO: '+n);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

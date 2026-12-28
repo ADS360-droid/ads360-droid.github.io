@@ -247,6 +247,20 @@ html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab{backg
 .kpi small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .kpi b{font-size:clamp(19px,5.6vw,24px);font-weight:800;overflow-wrap:anywhere}
 .kpi b.neg{color:var(--bad)}
+/* Tarjetas bancarias: registro local, sin otro libro de movimientos. */
+.bc-list{display:grid;gap:8px;margin:10px 0}
+.bc-item{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.bc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bc-head>div{min-width:0;overflow-wrap:anywhere}
+.bc-head small,.bc-item small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.bc-head>b{flex:none;font-variant-numeric:tabular-nums}
+.bc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bc-actions button{min-height:44px;flex:0 1 auto;padding:7px 13px;border-radius:10px}
+#bcForm{border:1px solid var(--line);padding:12px;border-radius:14px;margin:10px 0;background:var(--soft)}
+#bcForm[hidden],#bcFilterRow[hidden],#mCardRow[hidden]{display:none!important}
+#bcFilterRow{margin:8px 0 12px}
+#bcFilterRow select,#mCard{max-width:100%}
+.bc-item.archived{opacity:.82}
 /* Deudas y cuotas (2027.3.0): mismo estilo oscuro y verde que la tarjeta principal */
 .debtc{background:linear-gradient(150deg,var(--night) 0%,var(--night2) 70%,#0b3a2c 140%);color:#eef1f5;border-color:transparent}
 .debtc .ch h2{color:#fff}.debtc .ch span,.debtc .hint,.debtc small,.debtc .m{color:#aab6c6}
@@ -986,7 +1000,19 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
       <p class="hint">«Neto restante» parte del salario que has registrado. «Estimado» parte de tu salario mensual o del previsto: no es dinero registrado.</p>
     </details>
   </details>
-  <details class="card fpd" id="fpMovs" open><summary>Movimientos<span id="fCount"></span></summary><div id="fList"></div><button type="button" class="fpall" id="fpAll" hidden></button></details>
+  <details class="card fpd" id="bcBox"><summary>Tarjetas bancarias<span id="bcBrief"></span></summary>
+    <p class="hint">Solo en este dispositivo y en tu copia personal. No se conecta al banco ni ejecuta pagos.</p>
+    <div id="bcList" class="bc-list"></div>
+    <button type="button" class="pri" id="bcAdd">Añadir tarjeta</button>
+    <form id="bcForm" hidden novalidate>
+      <label for="bcName">Alias de la tarjeta</label><input id="bcName" maxlength="40" autocomplete="off" placeholder="Ej.: Compras personales">
+      <label for="bcType">Tipo de tarjeta</label><select id="bcType"><option value="debit">Débito</option><option value="credit">Crédito</option><option value="prepaid">Prepago</option></select>
+      <p class="hint">Usa un nombre, nunca el número completo, PIN, CVV ni contraseña.</p>
+      <p class="err" id="bcErr" role="alert"></p>
+      <div class="btns"><button type="button" id="bcCancel">Cancelar</button><button type="submit" class="pri">Guardar tarjeta</button></div>
+    </form>
+  </details>
+  <details class="card fpd" id="fpMovs" open><summary>Movimientos<span id="fCount"></span></summary><div id="bcFilterRow" hidden><label for="bcFilter">Filtrar por tarjeta</label><select id="bcFilter"></select></div><div id="fList"></div><button type="button" class="fpall" id="fpAll" hidden></button></details>
   <details class="card fpd" id="fpMore"><summary>Más información</summary>
     <div id="fpCalc"></div>
     <h3 class="fph">Balance privado</h3><p class="hint" style="margin-top:0">Nunca se incluye en los documentos de empresa</p><div class="kpis" id="fKpis"></div><div id="fBudget"></div><div id="fExtra"></div>
@@ -1004,7 +1030,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.18</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.19</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1292,6 +1318,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
     <div id="wFine" hidden><label class="q" style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="mFineOk" style="width:22px;min-height:22px;accent-color:var(--acc)"><span>Confirmo que es una multa real y notificada. Las posibles infracciones y las multas simuladas nunca se descuentan solas.</span></label></div>
     <label for="mDate">Fecha</label><input type="date" id="mDate">
     <label for="mNote">Nota (opcional)</label><input id="mNote" maxlength="120">
+    <div id="mCardRow" hidden><label for="mCard">Tarjeta (opcional)</label><select id="mCard"></select></div>
     <div class="err" id="eM"></div>
     <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Guardar</button></div>
     <div class="btns" id="wMDel" hidden><button type="button" class="del" id="bMDel">Eliminar movimiento</button></div>
@@ -1494,7 +1521,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 /* ================= Datos ================= */
 var canStore=false;
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canStore=true}catch(e){}
-function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{},debts:[]}}
+function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{},debts:[],cards:[],cardLinks:{}}}
 var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,tcRef:null,tcPay:null,mplan:{},th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
 function cleanJ(j){
   if(!j||!reD.test(j.sd)||!reT.test(j.st))return null;
@@ -1525,7 +1552,20 @@ function clean(o){
   var fids=Object.create(null);(Array.isArray(o.fin)?o.fin:[]).forEach(function(f){if(!f||!reD.test(f.d)||(f.kind!=='in'&&f.kind!=='out'))return;var cats=f.kind==='in'?FIN_IN:FIN_OUT;if(!cats[f.cat])return;var a=Math.round(+f.amt);if(!(a>0&&a<1e9))return;
     var id=String(f.id||uid()).slice(0,40);var id0=id;if(fids[id]){dup++;id=uid()}fids[id]=1;(same[id0]=same[id0]||[]).push({id:id,out:f.kind==='out'});out.fin.push({id:id,d:f.d,kind:f.kind,cat:f.cat,amt:a,note:String(f.note||'').slice(0,120)})});
   Object.keys(same).forEach(function(k){if(same[k].length<2)delete same[k]});
-  dup+=cleanPro(o,out,same);out.bad=bad;out.dup=dup;return out;
+  dup+=cleanPro(o,out,same);cleanCards(o,out,same);out.bad=bad;out.dup=dup;return out;
+}
+/* Tarjetas locales. La asociación es un mapa separado: fin y los importes siguen intactos.
+   Si al importar un ID de movimiento aparece repetido, no se puede atribuir a una tarjeta sin ambigüedad. */
+function validCardAlias(v){return typeof v==='string'&&v.trim().length>0&&v.trim().length<=40&&v.replace(/\D/g,'').length<12}
+function cardType(v){return ['debit','credit','prepaid'].indexOf(v)>=0?v:null}
+function cleanCards(o,out,same){
+  var ids=new Set(),a=[];out.cardLinks=Object.create(null);
+  (Array.isArray(o.cards)?o.cards:[]).forEach(function(c){
+    if(!c||typeof c.id!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(c.id)||ids.has(c.id)||!validCardAlias(c.name)||!cardType(c.type))return;
+    ids.add(c.id);a.push({id:c.id,name:c.name.trim(),type:c.type,archived:c.archived===true});
+  });out.cards=a;
+  var links=o.cardLinks;if(!links||typeof links!=='object'||Array.isArray(links))return;
+  out.fin.forEach(function(f){if(!same[f.id]&&Object.prototype.hasOwnProperty.call(links,f.id)&&ids.has(links[f.id]))out.cardLinks[f.id]=links[f.id]});
 }
 var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;delete o.dup;return o}}}catch(e){}if(r){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
 var REAL=load(KEY),SIM=load(SIMKEY),MODE='real',S=REAL;
@@ -2568,6 +2608,55 @@ $('lifeCard').addEventListener('click',function(e){
   var old=CFG.tcPay,L=lfPays().filter(function(x){return x.m!==b.dataset.lfdel}).map(function(x){return{m:x.m,net:x.net}});if(L.length&&L[0].m)L[0].m='';CFG.tcPay=L.length?{list:L}:{};lfDone('Salario quitado',old);
 });
 
+/* ----- Tarjetas: una clasificación, nunca un pago nuevo ----- */
+var bcEdit=null,bcFilter='',BC_TYPES={debit:'Débito',credit:'Crédito',prepaid:'Prepago'};
+function bcFind(id){return (S.cards||[]).find(function(c){return c.id===id})||null}
+function bcLinked(id){var l=S.cardLinks||{};return Object.prototype.hasOwnProperty.call(l,id)?bcFind(l[id]):null}
+function bcLink(id,card){
+  var links=Object.assign(Object.create(null),S.cardLinks||{});
+  if(card&&bcFind(card))links[id]=card;else delete links[id];S.cardLinks=links;
+}
+function bcSpend(id,R){return S.fin.reduce(function(sum,f){var c=bcLinked(f.id);return f.kind==='out'&&c&&c.id===id&&f.d>=R[0]&&f.d<R[1]?sum+f.amt:sum},0)}
+function bcOptions(selected,filter){
+  var base=filter?'<option value="">Todas las tarjetas</option><option value="!">Sin tarjeta asignada</option>':'<option value="">Sin tarjeta asignada</option>';
+  return base+(S.cards||[]).filter(function(c){return filter||!c.archived||c.id===selected}).map(function(c){
+    return '<option data-noi18n value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
+  }).join('');
+}
+function bcClose(){bcEdit=null;$('bcForm').hidden=true;$('bcName').value='';$('bcErr').textContent=''}
+function bcOpen(c){if(!finVisible())return;bcEdit=c?c.id:null;$('bcName').value=c?c.name:'';$('bcType').value=c?c.type:'debit';$('bcErr').textContent='';$('bcForm').hidden=false;$('bcName').focus()}
+function bcRender(R){
+  var cards=S.cards||[];
+  if(bcFilter!=='!'&&!bcFind(bcFilter))bcFilter='';
+  $('bcFilterRow').hidden=!cards.length;$('bcFilter').innerHTML=bcOptions(bcFilter,true);$('bcFilter').value=bcFilter;
+  $('bcBrief').textContent=String(cards.filter(function(c){return !c.archived}).length);
+  $('bcList').innerHTML=cards.length?cards.map(function(c){
+    return '<div class="bc-item'+(c.archived?' archived':'')+'"><div class="bc-head"><div><strong data-noi18n>'+esc(c.name)+'</strong><small>'+BC_TYPES[c.type]+'</small>'+(c.archived?'<small>Archivada</small>':'')+'</div><div><b>'+esc(eur(bcSpend(c.id,R)))+'</b><small>Gastos registrados</small></div></div><div class="bc-actions"><button type="button" data-bcview="'+esc(c.id)+'">Ver movimientos</button><button type="button" data-bcedit="'+esc(c.id)+'">Editar</button><button type="button" data-bcarchive="'+esc(c.id)+'">'+(c.archived?'Reactivar':'Archivar')+'</button></div></div>';
+  }).join(''):'<p class="hint">Añade una tarjeta para identificar tus pagos en Movimientos.</p>';
+}
+$('bcAdd').onclick=function(){bcOpen(null)};
+$('bcCancel').onclick=bcClose;
+$('bcForm').onsubmit=function(e){
+  e.preventDefault();if(!finVisible())return;
+  var name=$('bcName').value.trim(),type=cardType($('bcType').value),old=bcEdit?bcFind(bcEdit):null;
+  if(!validCardAlias(name)||!type){$('bcErr').textContent='Escribe un alias válido, sin datos bancarios sensibles.';return}
+  if(bcEdit&&!old){bcClose();return}
+  if((S.cards||[]).some(function(c){return c!==old&&c.name.toLowerCase()===name.toLowerCase()})){$('bcErr').textContent='Ya existe una tarjeta con ese alias.';return}
+  var prev=snap();if(old){old.name=name;old.type=type}else{S.cards=S.cards||[];var id=uid();while(bcFind(id))id=uid();S.cards.push({id:id,name:name,type:type,archived:false})}
+  save();bcClose();render();toast('Tarjeta guardada',function(){restore(prev)});
+};
+$('bcList').onclick=function(e){
+  if(!finVisible())return;var b=e.target.closest('button');if(!b)return;
+  var id=b.dataset.bcview||b.dataset.bcedit||b.dataset.bcarchive,c=bcFind(id);if(!c)return;
+  if(b.dataset.bcview){bcFilter=id;FPALL=false;$('fpMovs').open=true;render();try{$('fpMovs').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}}
+  else if(b.dataset.bcedit)bcOpen(c);
+  else if(b.dataset.bcarchive){var prev=snap();c.archived=!c.archived;bcClose();save();render();toast(c.archived?'Tarjeta archivada. Sus movimientos se conservan.':'Tarjeta reactivada',function(){restore(prev)})}
+};
+$('bcFilter').onchange=function(){if(!finVisible())return;bcFilter=this.value;FPALL=false;render()};
+function bcMovementForm(f){
+  var card=f?bcLinked(f.id):null,show=finVisible()&&((S.cards||[]).some(function(c){return !c.archived})||!!card);
+  $('mCardRow').hidden=!show;$('mCard').innerHTML=show?bcOptions(card?card.id:'',false):'';$('mCard').value=card?card.id:'';
+}
 function renderFin(){
   document.querySelectorAll('#fModeB button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fm===F0.mode)});
   var R=finRange(),a=periodAgg(R[0],R[1]);$('fLab').textContent=R[2];
@@ -2582,8 +2671,9 @@ function renderFin(){
   var byC={};L.forEach(function(f){var k2=f.kind+'|'+f.cat;byC[k2]=(byC[k2]||0)+f.amt});
   var keys=Object.keys(byC).sort(function(x,y){return byC[y]-byC[x]}),mx=Math.max.apply(null,keys.map(function(k){return byC[k]}).concat([1]));
   $('fCats').innerHTML=keys.length?keys.map(function(k2){var p2=k2.split('|');return'<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+(p2[0]==='in'?'↑ ':'↓ ')+esc((p2[0]==='in'?FIN_IN:FIN_OUT)[p2[1]])+'</span><b>'+esc(eur(byC[k2]))+'</b></div><div class="bar"><i style="width:'+(byC[k2]/mx*100)+'%;background:'+(p2[0]==='in'?'var(--acc)':'var(--k-otros)')+'"></i></div></div>'}).join(''):'<p class="line m">Sin movimientos en este periodo.</p>';
+  bcRender(R);if(bcFilter)L=L.filter(function(f){var c=bcLinked(f.id);return bcFilter==='!'?!c:c&&c.id===bcFilter});
   $('fCount').textContent=L.length+' movimiento'+(L.length===1?'':'s');
-  $('fList').innerHTML=L.length?L.map(function(f){return'<button type="button" class="sgl" data-fin="'+esc(f.id)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:'+(f.kind==='in'?'var(--acc)':'var(--k-otros)')+'">'+ic('eur')+'</span><span class="tx"><b>'+esc((f.kind==='in'?FIN_IN:FIN_OUT)[f.cat])+'</b><small>'+esc(fmtDay(f.d))+(f.note?' · '+esc(f.note):'')+'</small></span><span class="d" style="color:'+(f.kind==='in'?'var(--acc)':'var(--ink)')+'">'+(f.kind==='in'?'+':'−')+esc(eur(f.amt))+'</span></button>'}).join(''):'<div class="empty">Sin movimientos. Pulsa «Añadir gasto» o «Añadir ingreso».</div>';
+  $('fList').innerHTML=L.length?L.map(function(f){return'<button type="button" class="sgl" data-fin="'+esc(f.id)+'"><span class="sw" style="width:34px;height:34px;border-radius:10px;background:'+(f.kind==='in'?'var(--acc)':'var(--k-otros)')+'">'+ic('eur')+'</span><span class="tx"><b>'+esc((f.kind==='in'?FIN_IN:FIN_OUT)[f.cat])+'</b><small>'+esc(fmtDay(f.d))+(f.note?' · '+esc(f.note):'')+(bcLinked(f.id)?' · <span data-noi18n>'+esc(bcLinked(f.id).name)+'</span>':'')+'</small></span><span class="d" style="color:'+(f.kind==='in'?'var(--acc)':'var(--ink)')+'">'+(f.kind==='in'?'+':'−')+esc(eur(f.amt))+'</span></button>'}).join('') :'<div class="empty">'+(bcFilter?'Sin movimientos para esta tarjeta en el periodo.':'Sin movimientos. Pulsa «Añadir gasto» o «Añadir ingreso».')+'</div>';
 }
 
 /* ---- Estadísticas ---- */
@@ -2663,7 +2753,7 @@ window.ADS360_core={getReal:function(){return REAL},
   getCfg:function(){return CFG},
   setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();saveCfg();render()},
   activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
-  reset:function(){tcClear(true);REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=null;saveCfg();try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
+  reset:function(){tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=null;saveCfg();try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
@@ -3122,16 +3212,18 @@ function setMK(k){mKind=k;document.querySelectorAll('#mKind button').forEach(fun
   $('mCats').innerHTML=Object.keys(cats).map(function(c){return'<button type="button" data-mc="'+c+'" aria-pressed="'+(c===mCat)+'">'+cats[c]+'</button>'}).join('');$('wFine').hidden=!(k==='out'&&mCat==='multa');$('tM').textContent=(mEdit?'Editar ':'Añadir ')+(k==='in'?'ingreso':'gasto');tcForm()}
 $('mKind').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){e.stopPropagation();setMK(b.dataset.k)}});
 $('mCats').addEventListener('click',function(e){var b=e.target.closest('[data-mc]');if(b){e.stopPropagation();mCat=b.dataset.mc;setMK(mKind)}});
-function openM(f,kind){mEdit=f;$('eM').textContent='';mCat=f?f.cat:null;setMK(f?f.kind:kind||'out');$('mAmt').value=f?(f.amt/100).toFixed(2).replace('.',','):'';$('mDate').value=f?f.d:(UI.tab==='finanzas'&&F0.mode==='dia'?F0.day:todayK());$('mNote').value=f?f.note:'';$('mFineOk').checked=!!f;$('wMDel').hidden=!f;tcForm();openS('sM');if(!f)setTimeout(function(){$('mAmt').focus()},60)}
+function openM(f,kind){mEdit=f;$('eM').textContent='';mCat=f?f.cat:null;setMK(f?f.kind:kind||'out');$('mAmt').value=f?(f.amt/100).toFixed(2).replace('.',','):'';$('mDate').value=f?f.d:(UI.tab==='finanzas'&&F0.mode==='dia'?F0.day:todayK());$('mNote').value=f?f.note:'';$('mFineOk').checked=!!f;$('wMDel').hidden=!f;bcMovementForm(f);tcForm();openS('sM');if(!f)setTimeout(function(){$('mAmt').focus()},60)}
 $('fM').onsubmit=function(ev){ev.preventDefault();var E=$('eM'),a=parseEur($('mAmt').value);
   if(!(a>0)){E.textContent='Escribe un importe mayor que 0.';return}
   if(!reD.test($('mDate').value)){E.textContent='Elige una fecha.';return}
   if(mKind==='out'&&mCat==='multa'&&!$('mFineOk').checked){E.textContent='Confirma que es una multa real y notificada.';return}
   var old=snap(),rec={d:$('mDate').value,kind:mKind,cat:mCat,amt:a,note:$('mNote').value.trim().slice(0,120)};
-  if(mEdit)Object.assign(mEdit,rec);else{rec.id=uid();S.fin.push(rec)}
+  var mid;if(mEdit){var actual=S.fin.find(function(f){return f.id===mEdit.id});if(!actual){E.textContent='Ese movimiento ya no está disponible.';return}Object.assign(actual,rec);mid=actual.id}
+  else{rec.id=uid();S.fin.push(rec);mid=rec.id}
+  if(finVisible()&&!$('mCardRow').hidden)bcLink(mid,$('mCard').value);
   var w=mKind==='out'?tcOne(a,rec.d):null;if(mKind==='out')tcPlanned=false;
   save();closeS('sM');render();toast((mEdit?'Actualizado: ':'Guardado: ')+eur(a)+' · '+(mKind==='in'?FIN_IN:FIN_OUT)[mCat]+(w&&w.time?' · '+w.time:''),function(){restore(old)})};
-$('bMDel').onclick=function(){var f=mEdit;confirmDlg('¿Eliminar este movimiento?',eur(f.amt)+' · '+(f.kind==='in'?FIN_IN:FIN_OUT)[f.cat]+' · '+sd(f.d),'Eliminar',function(){var old=snap();S.fin=S.fin.filter(function(x){return x!==f});save();closeS('sM');render();toast('Movimiento eliminado',function(){restore(old)})})};
+$('bMDel').onclick=function(){var f=mEdit;confirmDlg('¿Eliminar este movimiento?',eur(f.amt)+' · '+(f.kind==='in'?FIN_IN:FIN_OUT)[f.cat]+' · '+sd(f.d),'Eliminar',function(){var old=snap();S.fin=S.fin.filter(function(x){return x.id!==f.id});bcLink(f.id,'');save();closeS('sM');render();toast('Movimiento eliminado',function(){restore(old)})})};
 
 /* ---- Ajustes: perfil y avisos ---- */
 $('cThs').addEventListener('change',function(e){var t=+e.target.dataset.th2;if(!t)return;var i=CFG.th.indexOf(t);if(e.target.checked&&i<0)CFG.th.push(t);if(!e.target.checked&&i>=0)CFG.th.splice(i,1);CFG.th.sort(function(a,b){return b-a});saveCfg();schedSig=''});
@@ -3144,7 +3236,7 @@ function b64(u8){var s='',i,c=0x8000;for(i=0;i<u8.length;i+=c)s+=String.fromChar
 function download(name,data,type){
   try{if(AB&&AB.saveFile){var u8=typeof data==='string'?new TextEncoder().encode(data):data;AB.saveFile(name,type,b64(u8));return true}
     var blob=new Blob([data],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},5000);return true}catch(e){return false}}
-function backupText(){return JSON.stringify({app:'ADS 360',version:3,autor:'Adama D. S.',zona:'Europe/Madrid (hora peninsular)',exportado:new Date().toISOString(),simulador:MODE==='sim',jor:S.jor,free:S.free,fin:S.fin,fuel:S.fuel,trips:S.trips,nights:S.nights,veh:S.veh,comp:S.comp,debts:S.debts||[],cfg:cfgBackup()},null,1)}
+function backupText(){return JSON.stringify({app:'ADS 360',version:3,autor:'Adama D. S.',zona:'Europe/Madrid (hora peninsular)',exportado:new Date().toISOString(),simulador:MODE==='sim',jor:S.jor,free:S.free,fin:S.fin,fuel:S.fuel,trips:S.trips,nights:S.nights,veh:S.veh,comp:S.comp,debts:S.debts||[],cards:S.cards||[],cardLinks:S.cardLinks||{},cfg:cfgBackup()},null,1)}
 function cfgBackup(){var o={};Object.keys(CFG).forEach(function(k){if(k!=='pinHash')o[k]=CFG[k]});return o}
 function cfgRestore(c){if(!c||typeof c!=='object')return false;Object.keys(c).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=c[k]});saveCfg();return true}
 $('bExp').onclick=function(){if(download('ADS360_copia_'+(MODE==='sim'?'simulador_':'')+todayK()+'.json',backupText(),'application/json')){$('eBak').textContent='';toast('Copia exportada'+(AB?' en Descargas.':'. Búscala en Descargas.'))}else $('eBak').textContent='No se pudo descargar. Usa «Copiar o pegar la copia como texto».'};
@@ -4148,7 +4240,7 @@ document.querySelectorAll('[data-back]').forEach(function(b){b.innerHTML=ic('bac
 
 /* ---------- Finanzas protegidas ---------- */
 function renderFinPro(){var v=$('v-finanzas'),locked=!finVisible();Array.prototype.forEach.call(v.children,function(c){if(c.id==='finLock')c.hidden=!locked;else c.hidden=locked});
-  if(locked){tcClear(true);$('debtCard').open=false;return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
+  if(locked){tcClear(true);$('debtCard').open=false;$('bcBox').open=false;bcClose();bcFilter='';return}renderFin();var R=finRange(),a=periodAgg(R[0],R[1]);$('fExtra').innerHTML=finExtra(R,a);
   if(document.activeElement!==$('fBud'))$('fBud').value=CFG.budget!=null?eurIn(CFG.budget):'';if(document.activeElement!==$('fGoal'))$('fGoal').value=CFG.saveGoal!=null?eurIn(CFG.saveGoal):'';$('fLockB').hidden=!CFG.pinHash;
   $('fMLab').textContent=ymName(F0.day.slice(0,7));renderMPlan();renderBudSum();renderDebts();tcRender()}
 /* 2027.3.11 · Presupuesto y objetivo: mes en español con ‹ ›, resumen calculado solo con lo que ya está registrado. */
@@ -4484,7 +4576,7 @@ var core=window.ADS360_core;if(!core)return;
 var $=function(i){return document.getElementById(i)};
 var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
 var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
-/* El desglose y las deudas son locales; no se envían a Supabase. */
+/* El desglose, las deudas, las tarjetas y sus vínculos son locales; no se envían a Supabase. */
 var CFG_SYNC=['prof','name','nameSet','budget','saveGoal','tcRef','tcPay'];
 /* La firma manuscrita no sale del móvil (minimización de datos, RGPD art. 5.1.c). */
 function cfgOut(){var c=pick(core.getCfg(),CFG_SYNC);if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);delete c.prof.sign}['tcRef','tcPay'].forEach(function(k){if(!c[k])delete c[k]});/* nunca usada: no se envía, para no pisar los ajustes de otro móvil al actualizar */return c}
@@ -4596,7 +4688,7 @@ function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.
         else if(+r.client_ts<ts[key]&&S[r.rid]&&S[r.rid][1]===ts[key])S[r.rid][1]=+r.client_ts});
       part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);return batch(i+BATCH)})}
   return batch(0)}
-function backupLocal(why){var R=core.getReal(),m=core.getCfg().mplan||{},n=(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length+(R.debts||[]).length+Object.keys(m).length;if(!n)return false;
+function backupLocal(why){var R=core.getReal(),m=core.getCfg().mplan||{},n=(R.jor||[]).length+(R.fin||[]).length+(R.fuel||[]).length+(R.trips||[]).length+(R.nights||[]).length+(R.debts||[]).length+(R.cards||[]).length+Object.keys(m).length;if(!n)return false;
   try{var cfg=cfgOut();cfg.mplan=m;var copy=JSON.stringify(Object.assign({app:'ADS 360',version:3,why:why,date:new Date().toISOString(),cfg:cfg},R));ls(KBACK,copy);return ls(KBACK)===copy}catch(e){return false}}
 function firstSync(){backupLocal('primera sincronización');ST.shadow={};ST.out={};ST.cursor='1970-01-01T00:00:00Z';
   return pull().then(function(n){ST.init=true;saveST();detect();return push()}).then(function(){ST.last=now();saveST()})}
@@ -4617,7 +4709,7 @@ function sync(manual){if(!C.ok){status('off');return Promise.resolve()}if(!A){st
 var asked=false;
 function ownerMsg(){return'Este móvil tiene registros de la cuenta '+(ST.email||'anterior')+'. Para usar '+(A&&A.user.email)+', guardaré y descargaré una copia de los registros actuales y cargaré los de la nueva cuenta.'}
 function askOwner(){status('err','Este móvil tiene registros de otra cuenta ('+(ST.email||'anterior')+'). Confírmalo en Cuenta y sincronización.');renderUI();if(asked)return;asked=true;core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)}
-function switchOwner(){if(!A)return;var r=core.getReal(),hasPrivate=(r.debts||[]).length||Object.keys(core.getCfg().mplan||{}).length;if(!backupLocal('cambio de cuenta')&&hasPrivate){asked=false;status('err','No se pudo guardar la copia previa. Exporta una copia personal antes de cambiar de cuenta.');renderUI(true);return}dlBackup();applying=true;try{core.reset()}finally{applying=false}blankST(A.user.id,A.user.email);asked=false;renderUI(true);sync(true)}
+function switchOwner(){if(!A)return;var r=core.getReal(),hasPrivate=(r.debts||[]).length||(r.cards||[]).length||Object.keys(core.getCfg().mplan||{}).length;if(!backupLocal('cambio de cuenta')&&hasPrivate){asked=false;status('err','No se pudo guardar la copia previa. Exporta una copia personal antes de cambiar de cuenta.');renderUI(true);return}dlBackup();applying=true;try{core.reset()}finally{applying=false}blankST(A.user.id,A.user.email);asked=false;renderUI(true);sync(true)}
 function dlBackup(){var t=ls(KBACK);if(!t)return;try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ADS360_copia_previa_sincronizacion.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}}
 var deb=null;
 window.ADS360_onSave=function(){if(applying)return;var n=detect();if(n){paintChip();clearTimeout(deb);deb=setTimeout(function(){sync()},2500)}};
@@ -4820,7 +4912,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.18',$=function(i){return document.getElementById(i)};
+var VER='2027.3.19',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
