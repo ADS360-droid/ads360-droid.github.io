@@ -31,3 +31,5 @@ Ejecutadas en Chromium con servidor Supabase simulado en localhost, sin datos re
 La nueva prueba queda incorporada a `tests/run-all.sh`. Pendiente del circuito completo de GitHub y prueba en el teléfono del usuario; sin publicación.
 
 La política de privacidad existente no se modifica en esta rama. El propio panel informa expresamente de que los alias y vínculos son locales, que no hay conexión bancaria ni pagos reales y de que los datos bancarios sensibles no deben introducirse.
+
+Primera ejecución de GitHub: seguridad, base de datos y 30 primeras comprobaciones de tarjetas correctas. La última prueba reutilizaba la cuenta ficticia C, que e2e-sync elimina antes; por eso agotó el tiempo de inicio de sesión. Se aísla la cuenta de prueba de tarjetas. No se modifica la aplicación ni se desactiva ninguna prueba.

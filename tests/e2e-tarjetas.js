@@ -92,7 +92,7 @@ const APP='http://localhost:8090/';
   const sp=await syncContext.newPage();await sp.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
   await sp.goto(APP);await sp.waitForFunction(()=>window.ADS360_core&&window.ADS360_sync);
   await sp.evaluate(()=>{ADS360_core.setReal({jor:[],fin:[{id:'prueba-tarjetas-sync',d:'2027-03-10',kind:'out',cat:'cafe',amt:330,note:'Ficticio'}],cards:[{id:'privada',name:'CARD_LOCAL_FICTICIA',type:'debit'}],cardLinks:{'prueba-tarjetas-sync':'privada'}});ADS360_core.go('cuenta')});
-  await sp.fill('#acEmail','c@test.es');await sp.fill('#acPw','secreto123');await sp.click('#acGo');
+  await sp.fill('#acEmail','tarjetas@test.invalid');await sp.fill('#acPw','secreto123');await sp.click('#acGo');
   await sp.waitForFunction(()=>ADS360_sync.status().signedIn&&ADS360_sync.status().init);
   await sp.evaluate(()=>ADS360_sync.sync(true));await sp.waitForFunction(()=>ADS360_sync.status().pending===0);
   const remote=(await(await fetch('http://localhost:8091/__state')).json()).rows;
