@@ -45,4 +45,5 @@ echo '== Conflictos y puentes del calendario laboral' && node tests/e2e-conflict
 echo '== Cierre forzado durante el guardado: dos ventanas, sin conexión, cambio de cuenta y recuperación (ficticio)' && node tests/e2e-cierre-forzado.js || rc=1
 echo '== Dos y tres ventanas: deshacer, misma jornada, ajustes, sin turnos y sin espacio (ficticio)' && node tests/e2e-ventanas.js || rc=1
 echo '== Dos ventanas y otro móvil con la misma cuenta, sincronizando a la vez (ficticio)' && node tests/e2e-dos-ventanas-cuenta.js || rc=1
+echo '== Reloj atrasado, almacenamiento lleno y cambio de cuenta interrumpido (ficticio)' && node tests/e2e-reloj-y-sitio.js || rc=1
 exit $rc

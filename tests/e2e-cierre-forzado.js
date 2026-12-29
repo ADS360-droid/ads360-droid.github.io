@@ -32,7 +32,7 @@ const guarda=(p,limite=5000)=>p.evaluate(limite=>new Promise(r=>{const v=[],t=do
  d=dir();c=await abre(d);await c.addInitScript(()=>{const put=IDBObjectStore.prototype.put;window.frena=0;const tr=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(n,m,o){const t=tr.call(this,n,m,o);if(window.frena){const fin=performance.now()+window.frena;const s=t.objectStore(Array.isArray(n)?n[0]:n);(function sigue(){if(performance.now()<fin)s.get('x').onsuccess=sigue})()}return t}});
  p=await pag(c);await espera(400);await prepara(p,'lento');await p.evaluate(()=>{window.frena=700});r=await guarda(p);ok(r.ms>=600&&r.v.includes('Guardando…'),'con el disco lento dice «Guardando…» y confirma después ('+r.ms+' ms)',r);await c.close();
  d=dir();c=await abre(d);await c.addInitScript(()=>{IDBFactory.prototype.open=function(){throw new Error('no disponible')}});p=await pag(c);await prepara(p,'sincopia');r=await guarda(p,1500);
- ok(r.ms===null&&r.v.some(x=>/sin confirmar en el disco/.test(x)),'si el disco no lo confirma, no dice «Guardado»: avisa',r);await espera(300);await p.reload();ok((await fin(p)).join()==='sincopia','y aun así el registro está',await fin(p));await c.close();
+ ok(r.ms===null&&r.v.some(x=>/sin confirmar en el disco/i.test(x)),'si el disco no lo confirma, no dice «Guardado»: avisa',r);await espera(300);await p.reload();ok((await fin(p)).join()==='sincopia','y aun así el registro está',await fin(p));await c.close();
 
  console.log('== Editar, borrar, deshacer e importar: muerte tras confirmarse');
  d=dir();c=await abre(d);p=await pag(c);for(const x of ['a','b','c'])await mete(p,x);await espera(6000);/* deja que localStorage llegue al disco con a, b y c */

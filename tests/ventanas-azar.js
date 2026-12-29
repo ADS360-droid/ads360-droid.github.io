@@ -6,10 +6,10 @@ const fs=require('fs'),vm=require('vm'),h=fs.readFileSync(__dirname+'/../index.h
 const a=h.indexOf('/*<almacen>*/'),z=h.indexOf('/*</almacen>*/');if(a<0||z<0){console.log('✘ no se encuentra el código');process.exit(1)}
 const code=new vm.Script(h.slice(a,z)),N=+process.argv[2]||20000;let s=(+process.argv[3]||1)*7919+13;const az=n=>{s=(Math.imul(s,1103515245)+12345)&0x7fffffff;return(s>>8)%n};
 const cp=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify,vacio=()=>({jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{},debts:[],cards:[],cardLinks:{}});
-const LS=['jor','fin','debts'],MP=['free','cardLinks'];let mal=0,ops=0,cierres=0,muertes=0,imports=0,nid=0,reloj=1e6;
-function ventana(D){let LSo={get length(){return Object.keys(D.ls).length},key:i=>Object.keys(D.ls)[i],getItem:k=>k in D.ls?D.ls[k]:null,setItem:(k,v)=>{D.ls[k]=String(v)},removeItem:k=>{delete D.ls[k]}};
+const LS=['jor','fin','debts'],MP=['free','cardLinks'];let mal=0,ops=0,cierres=0,muertes=0,imports=0,prontos=0,llenos=0,nid=0,reloj=1e6;
+function ventana(D){let LSo={get length(){return Object.keys(D.ls).length},key:i=>Object.keys(D.ls)[i],getItem:k=>k in D.ls?D.ls[k]:null,setItem:(k,v)=>{if(D.lleno&&String(v).length>(D.ls[k]||'').length)throw Error('lleno');D.ls[k]=String(v)},removeItem:k=>{delete D.ls[k]}};
  const w={cola:[],form:false};
- const c={localStorage:LSo,KEY:'K',SIMKEY:'S',CFGKEY:'C',CFG:{},MODE:'real',canStore:true,undoFn:null,cFn:null,LOADFAIL:false,navigator:{},Date:{now:()=>reloj+=az(3)},uid:()=>typeof c.UIDF==='function'?c.UIDF():'u'+nid++,
+ const c={localStorage:LSo,KEY:'K',SIMKEY:'S',CFGKEY:'C',CFG:{},MODE:'real',canStore:true,undoFn:null,cFn:null,LOADFAIL:false,navigator:{},Date:{now:()=>reloj+=az(3)-(az(40)?0:az(500000))},muestra(){},addEventListener(){},performance:{now:()=>0},saveCfg(){},saveAc(){},uid:()=>typeof c.UIDF==='function'?c.UIDF():'u'+nid++,
   emptyData:vacio,clean:o=>{if(!o||!Array.isArray(o.jor))return null;const x=Object.assign(vacio(),cp(o));delete x._;return x},cleanJ:x=>x,cleanDebt:x=>x,snap:()=>'',render(){},toast(){},buildAll(){},
   setTimeout:f=>w.cola.push(f),clearTimeout(){},location:{},document:{querySelector:()=>w.form?{}:null,createElement:()=>({appendChild(){},setAttribute(){}}),body:{appendChild(){}}}};
  vm.createContext(c);code.runInContext(c);
@@ -34,8 +34,10 @@ for(let g=0;g<N&&mal<3;g++){
   if(q===6){w.form=!w.form;pasos.push('form '+vi);if(!w.form)c.alDia();continue}
   if(q===7&&az(3)===0){/* muere el navegador: localStorage vuelve a un momento anterior */
     muertes++;const de=Math.max(0,hist.length-1-az(5)),hasta=Math.max(de,commit);pasos.push('muere '+de+'/'+commit);D.ls=Object.assign({},hist[de].ls);D.turnos=[];D.act=null;D.jq=[];Object.keys(real).forEach(k=>delete real[k]);Object.assign(real,cp(hist[hasta].real));
-    V=[0,1,2].map(()=>ventana(D));for(let k=0;k<40&&(D.act||D.turnos.length||V.some(w=>w.cola.length));k++){turno();V.forEach(w=>{const f=w.cola.shift();if(f)f()})}
-    V.forEach(w=>w.c.alDia());hist=[];foto();commit=0;bien=compara(V[0].c.REAL,'tras morir');continue}
+    V=[0,1,2].map(()=>ventana(D));
+    if(az(2)){const c=V[az(3)].c,R=c.REAL,q='n'+nid++;prontos++;R.fin.push({id:q,v:1,u:2});const x=R.jor[0];if(x){x.v=5000+nid;if(real['jor'+x.id])real['jor'+x.id].v=x.v}real['fin'+q]={id:q,v:1,u:2};c.guarda('K');pasos.push('guarda antes de recuperar')}
+    for(let k=0;k<40&&(D.act||D.turnos.length||V.some(w=>w.cola.length));k++){turno();V.forEach(w=>{const f=w.cola.shift();if(f)f()})}
+    V.forEach(w=>w.c.alDia());hist=[];foto();commit=0;D.jq.forEach(x=>x.i=0);bien=compara(V[0].c.REAL,'tras morir');continue}
   if(q===8&&az(4)===0){/* importar: sustituye todo; las demás ventanas quedan bloqueadas y se recargan */
     imports++;const id='i'+nid++,n=vacio();n.fin.push({id,v:7,u:0});c.alDia();if(!c.nuevaRevision()){mal++;break}pasos.push('importa '+vi);c.REAL=n;c.S=n;c.guarda('K');Object.keys(real).forEach(k=>delete real[k]);real['fin'+id]={id,v:7,u:0};
     V.forEach((o,k)=>{if(o!==w){const antes=J(o.c.lectura('K').o)+Object.keys(D.ls).length;o.c.REAL.fin.push({id:'viejo'+k,v:1,u:1});o.c.guarda('K');if(J(o.c.lectura('K').o)+Object.keys(D.ls).length!==antes){mal++;console.log('✘ escribe una ventana anterior a la importación')}cierra(k)}});foto();continue}
@@ -47,10 +49,11 @@ for(let g=0;g<N&&mal<3;g++){
   else{const q=ids[az(ids.length)];
    if(o===2){const f=az(2)?'v':'u',n=1000+ops;pasos.push(vi+'~'+k+q+f);if(lista){ve[q][f]=n;if(real[k+q])real[k+q][f]=n}else{R[k][q]='v'+n;if(real[k+q]!==undefined)real[k+q]='v'+n}}
    else{pasos.push(vi+'-'+k+q);if(real[k+q]!==undefined&&J(real[k+q])===J(ve[q]))delete real[k+q];if(lista)R[k]=R[k].filter(x=>x.id!==q);else delete R[k][q]}}
-  c.guarda('K');foto();bien=compara(c.REAL,'paso '+i)}
+  if(az(12)===0){/* sin sitio: tiene que decir que no, no tocar nada y conservarlo para el reintento */llenos++;pasos.push('lleno');const antes=J(D.ls);D.lleno=1;const r=c.guarda('K');D.lleno=0;if(r!==false&&J(D.ls)===antes&&c.cambios(c.BP.K,c.plano(c.REAL)).length){mal++;console.log('✘ dice que guarda sin guardar')}if(r===false&&(J(D.ls)!==antes||!c.hayFalta())){mal++;console.log('✘ sin sitio: estado a medias')}}
+  if(c.guarda('K')!==true){mal++;console.log('✘ no guarda habiendo sitio')}foto();bien=compara(c.REAL,'paso '+i)}
  if(!bien)continue;
  for(let k=0;k<200&&(D.act||D.turnos.length||V.some(w=>w.cola.length));k++){turno();V.forEach(w=>{const f=w.cola.shift();if(f)f()})}V.forEach(w=>{w.form=false;w.c.alDia()});
  for(let k=0;k<200&&(D.act||D.turnos.length||V.some(w=>w.cola.length));k++){turno();V.forEach(w=>{const f=w.cola.shift();if(f)f()})}
  if(Object.keys(D.ls).some(q=>q.startsWith('K~'))){mal++;console.log('✘ quedan anotaciones sin consolidar',Object.keys(D.ls))}
  if(compara(JSON.parse(D.ls.K||J(vacio())),'al final en disco'))V.forEach((w,i)=>compara(w.c.REAL,'al final, ventana '+i))}
-console.log(mal?'FALLOS: '+mal:'TODO CORRECTO: '+N+' partidas, '+ops+' guardados, '+cierres+' cierres de ventana, '+muertes+' muertes del navegador, '+imports+' importaciones; 0 pérdidas, 0 duplicados, 0 reaparecidos');process.exit(mal?1:0);
+console.log(mal?'FALLOS: '+mal:'TODO CORRECTO: '+N+' partidas, '+ops+' guardados, '+cierres+' cierres de ventana, '+muertes+' muertes del navegador, '+imports+' importaciones, '+prontos+' guardados antes de recuperar, '+llenos+' veces sin sitio, reloj atrasándose al azar; 0 pérdidas, 0 duplicados, 0 reaparecidos');process.exit(mal?1:0);

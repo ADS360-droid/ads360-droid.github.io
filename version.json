@@ -1,17 +1,19 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.22",
+  "version": "2027.3.23",
   "date": "2026-12-29",
   "critical": false,
   "notes": {
     "es": [
-      "Cada cambio se guarda al instante, aunque cierres la aplicación en ese momento, y hay una copia interna si el sistema la cierra a la fuerza.",
+      "«Guardado» solo aparece cuando el cambio está en el disco, aunque el reloj del móvil se atrase o el sistema cierre la aplicación a la fuerza.",
+      "Si falta espacio, la aplicación avisa, conserva lo escrito y lo guarda en cuanto puede. Un problema en el móvil nunca borra tus registros de la nube.",
       "Con la aplicación abierta en varias ventanas no se pierde ni se repite nada. Tras importar o cambiar de cuenta, recarga las demás ventanas.",
       "«Deshacer» quita solo esa acción y conserva lo que hayas guardado después.",
       "Los puentes excluyen jornadas registradas, también si cruzan la medianoche. Un festivo no confirma un descanso."
     ],
     "fr": [
-      "Chaque modification est enregistrée aussitôt, même si vous fermez l’application à cet instant, avec une copie interne en cas de fermeture forcée par le système.",
+      "« Enregistré » n’apparaît que lorsque la modification est sur le disque, même si l’horloge du téléphone recule ou si le système ferme l’application de force.",
+      "S’il manque de la place, l’application vous prévient, garde votre saisie et l’enregistre dès que possible. Un problème sur le téléphone n’efface jamais vos données dans le cloud.",
       "Avec l’application ouverte dans plusieurs fenêtres, rien ne se perd ni ne se répète. Après un import ou un changement de compte, rechargez les autres fenêtres.",
       "« Annuler » ne retire que cette action et conserve ce que vous avez enregistré ensuite.",
       "Les ponts excluent les journées travaillées, même à cheval sur deux dates. Un jour férié ne confirme pas un repos."

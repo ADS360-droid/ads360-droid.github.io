@@ -12,7 +12,11 @@ var LANG=detect();
 
 var FR={
 "Guardando…":"Enregistrement…",
-"Guardado sin confirmar en el disco. No cierres la aplicación todavía.":"Enregistré, sans confirmation du disque. Ne fermez pas encore l’application.",
+"Sin confirmar en el disco. No cierres la aplicación todavía y exporta una copia.":"Sans confirmation du disque. Ne fermez pas encore l’application et exportez une copie.",
+"El repostaje está guardado, pero la foto no: el navegador no ha podido guardarla.":"Le plein est enregistré, mais pas la photo : le navigateur n’a pas pu l’enregistrer.",
+"Los registros se han importado, pero alguna foto no se ha podido guardar.":"Les données sont importées, mais une photo n’a pas pu être enregistrée.",
+"Los cambios pendientes ya están guardados.":"Les modifications en attente sont maintenant enregistrées.",
+"El navegador no tiene sitio para guardar. Libera espacio y vuelve a intentarlo. No se ha perdido nada en tu cuenta.":"Le navigateur n’a plus de place pour enregistrer. Libérez de l’espace et réessayez. Rien n’est perdu dans votre compte.",
 "Datos cambiados en otra ventana":"Données modifiées dans une autre fenêtre",
 "Tu historial se sustituyó en otra ventana. Recarga para ver los datos actuales.":"Votre historique a été remplacé dans une autre fenêtre. Rechargez pour voir les données actuelles.",
 "Tu historial se sustituyó en otra ventana. Lo último que has cambiado aquí no se ha guardado. Recarga y vuelve a anotarlo.":"Votre historique a été remplacé dans une autre fenêtre. Votre dernière modification ici n’a pas été enregistrée. Rechargez et saisissez-la de nouveau.",
