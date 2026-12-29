@@ -7,6 +7,7 @@ function mkUser(email,pw,confirmed,meta){const id='u'+(++seq)+'-0000-0000-0000-'
 mkUser('a@test.es','secreto123',true,{});mkUser('c@test.es','secreto123',true,{full_name:'Claire Martin'});mkUser('horas@test.es','secreto123',true,{});mkUser('vida@test.es','secreto123',true,{});
 // Cuenta ficticia exclusiva de e2e-tarjetas; e2e-sync elimina la cuenta C.
 mkUser('tarjetas@test.invalid','secreto123',true,{});
+mkUser('calendario@test.invalid','secreto123',true,{});// exclusiva de e2e-calendario
 function session(u){const exp=Math.floor(Date.now()/1000)+3600,at=[b64({alg:'HS256'}),b64({sub:u.id,email:u.email,exp,role:'authenticated',user_metadata:u.meta}),'sig'].join('.'),rt='r'+Math.random().toString(36).slice(2);tokens[at]=u;tokens[rt]=u;
   return{access_token:at,refresh_token:rt,expires_in:3600,expires_at:exp,user:{id:u.id,email:u.email,app_metadata:{provider:'email'},user_metadata:u.meta}}}
 function send(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'});res.end(obj===undefined?'':JSON.stringify(obj))}

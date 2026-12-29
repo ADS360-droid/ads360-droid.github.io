@@ -220,6 +220,20 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .cal button.sel{outline:3px solid var(--k-pausa);outline-offset:1px}
 .cal button i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 .cal button[data-festivo]::after{content:"";position:absolute;bottom:4px;left:calc(50% - 6px);width:12px;height:3px;border-radius:4px;background:currentColor}
+.calleg u.fe{height:3px;width:12px;background:currentColor}
+.mini .g i.fe{box-shadow:inset 0 0 0 2px var(--k-pausa);opacity:1}
+.lab>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-weight:700;list-style:none}
+.lab>summary::-webkit-details-marker{display:none}
+.lab>summary::after{content:"›";font-size:20px;color:var(--mute);transition:transform .15s}.lab[open]>summary::after{transform:rotate(90deg)}
+.lab>summary b{margin-left:auto;font-size:14px;color:var(--mute);font-weight:600;text-align:right}
+.lrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.lrow .tx{flex:1;min-width:0}.lrow .tx b{display:block;font-size:15px}.lrow .tx small{display:block;font-size:13px;color:var(--mute)}
+.lrow button{flex:none;min-height:44px;font-size:14px;padding:0 12px}
+.ltab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}
+.ltab th,.ltab td{text-align:right;padding:9px 2px;border-top:1px solid var(--line)}.ltab th{color:var(--mute);font-weight:600;font-size:12px;border-top:0}.ltab th:first-child,.ltab td:first-child{text-align:left}
+.ltab tr.tot td{font-weight:750}
+.sem7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.sem7 button{padding:0;min-height:46px}.sem7 button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.fst{font-weight:650;font-size:14px;margin:8px 0 0}
 .cal button i.p{background:var(--k-pausa)}
 .calleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
 .calleg span{display:flex;align-items:center;gap:6px}
@@ -1031,7 +1045,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.19</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.20</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1330,6 +1344,22 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <div class="sheet" id="sI" role="dialog" aria-modal="true" aria-labelledby="tI"><div class="pan"><h2 id="tI"></h2><div id="iBody"></div><div class="btns"><button type="button" class="pri" data-close>Cerrar</button></div></div></div>
 
 <!-- Confirmación -->
+<div class="sheet" id="sO" role="dialog" aria-modal="true" aria-labelledby="tO">
+  <form class="pan" id="fO" novalidate><h2 id="tO">Añadir vacaciones</h2>
+    <label for="oA">Primer día</label><input type="date" id="oA">
+    <label for="oB">Último día</label><input type="date" id="oB">
+    <div id="oTxt" aria-live="polite" style="margin-top:10px"></div><div class="err" id="eO"></div>
+    <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Guardar</button></div></form>
+</div>
+<div class="sheet" id="sL" role="dialog" aria-modal="true" aria-labelledby="tL">
+  <form class="pan" id="fL" novalidate><h2 id="tL">Ajustes laborales</h2>
+    <span class="lb">Días que trabajas normalmente</span><div class="sem7" id="lSem"></div>
+    <label for="lDias">Días de vacaciones al año</label><input id="lDias" inputmode="numeric" maxlength="2" placeholder="Mira tu convenio">
+    <p class="hint">El mínimo legal son 30 días naturales al año (Estatuto de los Trabajadores, art. 38). Tu convenio puede mejorarlo.</p>
+    <span class="lb">Cómo se cuentan</span><div class="seg" id="lModo"><button type="button" data-lm="nat">Naturales</button><button type="button" data-lm="lab">Laborables</button></div>
+    <div class="err" id="eL"></div>
+    <div class="btns"><button type="button" data-close>Cancelar</button><button type="submit" class="pri">Guardar</button></div></form>
+</div>
 <div class="sheet" id="sC" role="alertdialog" aria-modal="true" aria-labelledby="tC">
   <div class="pan"><h2 id="tC"></h2><p id="cTxt"></p>
     <div class="btns"><button type="button" data-close>Cancelar</button><button type="button" class="pri" id="cOk"></button></div></div>
@@ -1523,7 +1553,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 var canStore=false;
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canStore=true}catch(e){}
 function emptyData(){return{jor:[],free:{},fin:[],fuel:[],trips:[],nights:[],veh:[],comp:{},debts:[],cards:[],cardLinks:{}}}
-var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,tcRef:null,tcPay:null,mplan:{},th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
+var CFG={pinHash:'',saveGoal:null,prof:{},padExtra:0,name:'',nameSet:false,lang:'',budget:null,tcRef:null,tcPay:null,lab:null,mplan:{},th:[60,30,15,10,5],voice:true,sound:true,vib:true,theme:'auto',smetric:'cond',smode:'mes',sview:'mes',cmp:false};
 function cleanJ(j){
   if(!j||!reD.test(j.sd)||!reT.test(j.st))return null;
   function km(v){return(typeof v==='number'&&isFinite(v)&&v>=0&&v<1e8)?v:null}
@@ -1568,7 +1598,24 @@ function cleanCards(o,out,same){
   var links=o.cardLinks;if(!links||typeof links!=='object'||Array.isArray(links))return;
   out.fin.forEach(function(f){if(!same[f.id]&&Object.prototype.hasOwnProperty.call(links,f.id)&&ids.has(links[f.id]))out.cardLinks[f.id]=links[f.id]});
 }
-var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;delete o.dup;return o}}}catch(e){}if(r){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
+/* 2027.3.20 · Dos ventanas abiertas a la vez: antes la última que guardaba borraba lo de la otra.
+   Se recuerda lo último leído (CRUDO) y cómo quedó aquí (BASE). Si otra ventana ha escrito, se unen registro a registro:
+   lo cambiado aquí se conserva, lo cambiado allí se incorpora. Si las dos cambian el mismo registro, vale el último guardado. */
+var CRUDO={},BASE={};
+function junta(T,b,o){var J=JSON.stringify,own=function(m,k){return Object.prototype.hasOwnProperty.call(m,k)};
+  function ix(a){var m=Object.create(null);(a||[]).forEach(function(x){m[x.id]=x});return m}
+  ['jor','fin','fuel','trips','nights','veh','debts','cards'].forEach(function(k){var B=ix(b[k]),O=ix(o[k]),M0=ix(T[k]),out=[];
+    (T[k]||[]).forEach(function(x){var y=B[x.id],z=O[x.id];if(!y||J(y)!==J(x))out.push(x);else if(z)out.push(J(z)===J(y)?x:z)});
+    (o[k]||[]).forEach(function(z){if(!M0[z.id]&&(!B[z.id]||J(B[z.id])!==J(z)))out.push(z)});T[k]=out});
+  ['free','comp','cardLinks'].forEach(function(k){var B=b[k]||{},O=o[k]||{},A=T[k]||(T[k]={});
+    Object.keys(A).forEach(function(q){if(own(B,q)&&J(B[q])===J(A[q])){if(own(O,q))A[q]=O[q];else delete A[q]}});
+    Object.keys(O).forEach(function(q){if(!own(A,q)&&(!own(B,q)||J(B[q])!==J(O[q])))A[q]=O[q]})});
+  T.jor.sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:(a.sd+a.st)>(b.sd+b.st)?1:0});
+  var ac=T.jor.filter(function(j){return j.active});if(ac.length>1)ac.slice(0,-1).forEach(function(j){j.active=false})}
+function absorbe(k){var T=k===SIMKEY?SIM:REAL,t=null;try{t=localStorage.getItem(k);if(!t||t===CRUDO[k]||!BASE[k])return false;
+    var o=clean(JSON.parse(t));if(!o)return false;junta(T,JSON.parse(BASE[k]),o);CRUDO[k]=t;BASE[k]=JSON.stringify(o);return true}catch(e){return false}}
+function guarda(k){absorbe(k);var t=JSON.stringify(k===SIMKEY?SIM:REAL);localStorage.setItem(k,t);CRUDO[k]=BASE[k]=t}
+var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;BASE[k]=JSON.stringify(emptyData());try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;delete o.dup;CRUDO[k]=r;BASE[k]=JSON.stringify(o);return o}}}catch(e){}if(r){LOADFAIL=true;BASE[k]='';try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
 var REAL=load(KEY),SIM=load(SIMKEY),MODE='real',S=REAL;
 if(canStore){try{var c0=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c0&&typeof c0==='object')Object.keys(CFG).forEach(function(k){if(c0[k]!==undefined&&typeof c0[k]===typeof CFG[k]||(k==='budget'||k==='saveGoal')&&(c0[k]===null||typeof c0[k]==='number'))CFG[k]=c0[k]})}catch(e){}
   try{var u0=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u0&&!localStorage.getItem(CFGKEY)){['theme','smetric','smode'].forEach(function(k){if(typeof u0[k]==='string')CFG[k]=u0[k]})}}catch(e){}}
@@ -1580,8 +1627,10 @@ function normName(){var n=String(CFG.name||'').trim(),drv=String(CFG.prof&&CFG.p
 normName();
 function who(){return CFG.name||(CFG.lang==='fr'?'chauffeur':'conductor')}
 var AC={};try{AC=JSON.parse(localStorage.getItem(ACKEY)||'{}')||{}}catch(e){AC={}}
-function save(){if(!canStore)return;try{localStorage.setItem(MODE==='sim'?SIMKEY:KEY,JSON.stringify(S))}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
-function saveCfg(){if(!canStore)return;try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+function save(){if(!canStore)return;try{guarda(MODE==='sim'?SIMKEY:KEY)}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+var CFGB=JSON.stringify(CFG),CFGT=null;try{CFGT=localStorage.getItem(CFGKEY)}catch(e){}/* igual que con los registros: un ajuste que aquí no se ha tocado no pisa el de otra ventana */
+function saveCfg(){if(!canStore)return;try{var t=localStorage.getItem(CFGKEY);if(t&&t!==CFGT){var b=JSON.parse(CFGB),o=JSON.parse(t);Object.keys(CFG).forEach(function(k){if(o&&o[k]!==undefined&&JSON.stringify(b[k])===JSON.stringify(CFG[k]))CFG[k]=o[k]})}}catch(e){}
+  try{localStorage.setItem(CFGKEY,CFGT=CFGB=JSON.stringify(CFG))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
 function saveAc(){if(!canStore)return;try{localStorage.setItem(ACKEY,JSON.stringify(AC))}catch(e){}}
 var persisted=null;
 if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){persisted=p},function(){})}
@@ -2201,41 +2250,85 @@ function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2],side=q[3
   save();render();toast('Hueco de '+fmtD((b-a)/MIN)+' unido a '+TYPES[g.type]+'.',function(){restore(old)})}
 /* ---- Calendario e historial ---- */
 function jRow(r){var J=r.J;return'<button type="button" class="jl" data-openj="'+esc(J.id)+'"><span class="sw k-cond" style="width:38px;height:38px;border-radius:12px">'+ic('jor')+'</span><span class="tx"><b>'+esc(fmtDay(J.sd))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'en curso':r.open?'pendiente':esc(sw(r.e)))+' · '+esc(fmtD(r.elapsed))+'</small><small>'+esc([J.plate,J.veh,(J.from||J.to)?(J.from||'¿?')+' → '+(J.to||'¿?'):''].filter(Boolean).join(' · '))+'</small></span><span class="d"><b>'+esc(fmtD(r.tot.cond))+'</b><small>'+esc(kmF(r.km))+'</small></span></button>'}
-// Calendario laboral de referencia. No cambia S.free ni los cálculos de jornada.
-// BOE-A-2026-21254, Decreto 84/2026 y BOJA 210 de 29/10/2026.
-function calendarioSevilla2027(){
-  return [
-    ['01-01','Año Nuevo'],['01-06','Reyes'],
-    ['03-01','Día de Andalucía',1],['03-25','Jueves Santo',1],
-    ['03-26','Viernes Santo'],['04-14','Feria de Abril',2],
-    ['05-01','Fiesta del Trabajo'],['05-27','Corpus Christi',2],
-    ['08-16','Asunción',1],['10-12','Fiesta Nacional'],
-    ['11-01','Todos los Santos'],['12-06','Constitución'],
-    ['12-08','Inmaculada Concepción'],['12-25','Navidad']
-  ];
-}
-function nombreFestivo(d){
-  if(d.slice(0,5)!=='2027-')return '';
-  var f=calendarioSevilla2027().find(function(x){return x[0]===d.slice(5)});
-  return f?f[1]:'';
-}
-function festivosPeriodo(mode,dk){
-  var inicio=mode==='semana'?monday(dk):dk;
-  var fin=mode==='semana'?addDays(inicio,6):dk;
-  var lista=calendarioSevilla2027().filter(function(f){
-    var d='2027-'+f[0];
-    if(mode==='ano')return dk.slice(0,4)==='2027';
-    if(mode==='mes')return dk.slice(0,7)===d.slice(0,7);
-    return d>=inicio&&d<=fin;
-  });
-  if(!lista.length)return '';
-  return '<details class="card" id="festivos2027"'+(mode==='ano'||mode==='mes'?'':' open')+'>'+
-    '<summary style="cursor:pointer;font-weight:700">Festivos · Sevilla capital ('+lista.length+')</summary>'+
-    lista.map(function(f){
-      var d='2027-'+f[0];
-      return '<p class="line"><b>'+esc(fmtDay(d))+'</b><br>'+f[1]+' · '+['Toda España','Andalucía','Sevilla capital'][f[2]||0]+'</p>';
-    }).join('')+'<p class="line m">Consulta tu cuadrante. Un festivo no marca descanso ni modifica tu jornada.</p></details>';
-}
+/* ---- Calendario laboral (2027.3.20) ----
+   Festivos: BOE-A-2026-21254, Decreto 84/2026 (BOJA 84) y resolución de fiestas locales (BOJA 210 de 29/10/2026; la corrección del BOJA 241 no cambia Sevilla).
+   Un festivo es una referencia: no marca descanso ni cambia la jornada. Las vacaciones se guardan donde siempre (S.free, una marca por fecha),
+   así que no pueden duplicarse y las versiones anteriores las entienden. */
+var F_AMB=['Nacional','Andalucía','Sevilla capital'],FESTIVOS={2027:[['01-01','Año Nuevo'],['01-06','Reyes'],['03-01','Día de Andalucía',1],['03-25','Jueves Santo',1],['03-26','Viernes Santo'],['04-14','Feria de Abril',2],['05-01','Fiesta del Trabajo'],['05-27','Corpus Christi',2],['08-16','Asunción de la Virgen'],['10-12','Fiesta Nacional'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Navidad']]};
+var FMAP=Object.create(null);Object.keys(FESTIVOS).forEach(function(y){FESTIVOS[y].forEach(function(f){FMAP[y+'-'+f[0]]={n:f[1],a:F_AMB[f[2]||0]}})});
+function festivo(dk){return FMAP[dk]||null}
+function labCfg(){var c=CFG.lab&&typeof CFG.lab==='object'?CFG.lab:{},s=(Array.isArray(c.sem)?c.sem:[]).filter(function(x,i,a){return x>=0&&x<7&&x===Math.floor(x)&&a.indexOf(x)===i});
+  return{sem:s.length?s:[0,1,2,3,4],dias:c.dias>=1&&c.dias<=99?Math.floor(c.dias):null,modo:c.modo==='lab'?'lab':'nat'}}
+function esLab(dk,c){return c.sem.indexOf(dow(dk))>=0&&!festivo(dk)}
+function fechaOk(d){return reD.test(d)&&addDays(d,0)===d&&d>='2000'&&d<'2101'}
+var LABO={},DIAL=['lun','mar','mié','jue','vie','sáb','dom'];
+function dcor(dk){return DIAL[dow(dk)]+' '+sd(dk)}
+function nd(n){return n+(n===1?' día':' días')}
+/* Vacaciones del año: solo las marcas de «Vacaciones». Si ese día hay una jornada registrada, cuenta como trabajado y se avisa. */
+function vacInfo(y){var c=labCfg(),tk=todayK(),r={hechas:0,previstas:0,choque:[],per:[],c:c},L=Object.keys(S.free).filter(function(d){return S.free[d]==='vacaciones'&&d.slice(0,4)===String(y)}).sort();
+  L.forEach(function(d){var tr=dayStatus(d).s==='trab',v=!tr&&(c.modo==='nat'||esLab(d,c))?1:0;if(tr)r.choque.push(d);if(d<=tk)r.hechas+=v;else r.previstas+=v;
+    var u=r.per[r.per.length-1],x=u&&addDays(u.b,1);while(x&&x<d&&!esLab(x,c)&&!S.free[x])x=addDays(x,1);
+    if(u&&x===d){u.b=d;u.n+=v}else r.per.push({a:d,b:d,n:v})});
+  r.tot=r.hechas+r.previstas;return r}
+/* Qué se marcaría: nunca encima de una jornada ni de otra marca. */
+function vacPlan(L){var r={nuevos:[],ya:0,otros:0,jor:0};L.forEach(function(d){if(S.free[d]==='vacaciones')r.ya++;else if(S.free[d])r.otros++;else if(dayStatus(d).s==='trab')r.jor++;else r.nuevos.push(d)});return r}
+function rango(a,b){var L=[];for(var d=a;d<=b;d=addDays(d,1))L.push(d);return L}
+function vacPon(L){absorbe(MODE==='sim'?SIMKEY:KEY);buildAll();var p=vacPlan(L),T=S;if(!p.nuevos.length)return p;p.nuevos.forEach(function(d){S.free[d]='vacaciones'});save();render();
+  toast('Vacaciones marcadas: '+nd(p.nuevos.length),function(){if(S!==T&&MODE==='sim')return;p.nuevos.forEach(function(d){if(S.free[d]==='vacaciones')delete S.free[d]});save();render()});return p}
+function vacQuita(a,b){var L=Object.keys(S.free).filter(function(d){return d>=a&&d<=b&&S.free[d]==='vacaciones'});if(!L.length)return;
+  confirmDlg('¿Quitar estas vacaciones?',sd(a)+' → '+sd(b)+' · '+nd(L.length),'Quitar',function(){L=L.filter(function(d){return S.free[d]==='vacaciones'});L.forEach(function(d){delete S.free[d]});save();render();
+    toast('Vacaciones quitadas: '+nd(L.length),function(){L.forEach(function(d){if(!S.free[d])S.free[d]='vacaciones'});save();render()})})}
+/* Puentes: tramos de días sin trabajo que contienen un festivo en día laborable, uniendo huecos de hasta 4 días de trabajo.
+   Se ofrecen los que rinden al menos un 25 % más que una semana normal (de lunes a viernes: 9 días por 5; de lunes a sábado: 8 por 6)
+   y no los que otro mejora con los mismos festivos y el mismo gasto. */
+function puentes(y){if(!FESTIVOS[y])return null;var c=labCfg(),tk=todayK(),w=c.sem.length,min=w<6?4:3,rin=1.25*(14-w)/w,R=[],O=[],d0=addDays(y+'-01-01',-9),d1=addDays(y+'-12-31',9),u=null;
+  for(var d=d0;d<=d1;d=addDays(d,1)){if(esLab(d,c)&&!S.free[d]){u=null;continue}if(!u){u={a:d,b:d};R.push(u)}else u.b=d}
+  var fe=Object.keys(FMAP).filter(function(f){return f.slice(0,4)===String(y)&&c.sem.indexOf(dow(f))>=0});
+  R.forEach(function(x,i){for(var j=i,pide=[];j<R.length;j++){if(j>i)pide=pide.concat(rango(addDays(R[j-1].b,1),addDays(R[j].a,-1)));if(pide.length>4)break;
+    var a=x.a,b=R[j].b,F=fe.filter(function(f){return f>=a&&f<=b}),n=Math.round((dayMs(b)-dayMs(a))/864e5)+1,k=pide.length;
+    if(!F.length||a<tk||(k?n<min||n/k<rin:n<3)||pide.some(function(p){return dayStatus(p).s==='trab'}))continue;O.push({a:a,b:b,n:n,pide:pide,F:F})}});
+  return O.filter(function(o){return!O.some(function(z){return z!==o&&z.pide.length<=o.pide.length&&z.n>=o.n&&(z.pide.length<o.pide.length||z.n>o.n)&&o.F.join()===z.F.join()})})}
+function hFestivos(L,id,tit,abierto){return L.length?'<details class="card lab" data-lab="'+id+'"'+(LABO[id]===undefined?abierto?' open':'':LABO[id]?' open':'')+'><summary><span>'+tit+'</span><b>'+L.length+'</b></summary>'+L.map(function(d){var f=festivo(d);return'<div class="lrow"><span class="tx"><b>'+f.n+'</b><small>'+esc(fmtDay(d))+'</small><small>'+f.a+'</small></span><button type="button" data-day="'+d+'">Ver día</button></div>'}).join('')+'<p class="hint">Un festivo no marca descanso ni cambia tu jornada. Manda tu cuadrante.</p></details>':''}
+function festEn(a,b){return Object.keys(FMAP).filter(function(d){return d>=a&&d<=b}).sort()}
+function hVacaciones(y){var v=vacInfo(y),c=v.c,q=c.dias==null?null:c.dias-v.tot;
+  return'<details class="card lab" data-lab="vac"'+(LABO.vac?' open':'')+'><summary><span>Vacaciones</span><b>'+(c.dias==null?nd(v.tot):v.tot+' de '+c.dias+' días')+'</b></summary>'+
+    '<div class="kpis"><div class="kpi"><small>Disfrutadas</small><b>'+v.hechas+'</b></div><div class="kpi"><small>Previstas</small><b>'+v.previstas+'</b></div>'+(q==null?'':'<div class="kpi"><small>'+(q<0?'De más':'Quedan')+'</small><b'+(q<0?' class="neg"':'')+'>'+Math.abs(q)+'</b></div>')+'</div>'+
+    '<p class="hint">'+(c.modo==='lab'?'Se cuentan solo los días laborables.':'Se cuentan todos los días marcados, también fines de semana y festivos.')+'</p>'+
+    (v.choque.length?'<div class="nt pd">Marcados como vacaciones, pero con jornada registrada (cuentan como trabajados): <b>'+v.choque.map(sd).join(', ')+'</b></div>':'')+
+    v.per.map(function(p){return'<div class="lrow"><span class="tx"><b>'+(p.a===p.b?dcor(p.a):sd(p.a)+' → '+sd(p.b))+'</b><small>'+nd(p.n)+'</small></span><button type="button" data-vacq="'+p.a+'|'+p.b+'">Quitar</button></div>'}).join('')+
+    '<div class="rowb"><button type="button" class="pri" data-labx="vac">Añadir vacaciones</button><button type="button" data-labx="cfg">Ajustes laborales</button></div></details>'}
+function hPuentes(y){var P=puentes(y);if(!P)return'<p class="hint">Los festivos solo están cargados para 2027. Se añadirán cuando se publique el calendario oficial de cada año.</p>';
+  return'<details class="card lab" data-lab="pue"'+(LABO.pue?' open':'')+'><summary><span>Puentes</span><b>'+P.length+'</b></summary><p class="hint">Son cálculos con tus días de trabajo habituales. Tu empresa tiene que aprobar las vacaciones.</p>'+(labCfg().modo==='nat'?'<p class="hint">Si tu empresa cuenta días naturales, puede descontarte también los fines de semana y festivos de en medio.</p>':'')+
+    (P.length?P.map(function(o){var k=o.pide.length;return'<div class="lrow"><span class="tx"><b>'+sd(o.a)+' → '+sd(o.b)+'</b><small>'+(k?o.n+' días seguidos con '+k+' de vacaciones':o.n+' días seguidos sin gastar vacaciones')+'</small>'+
+      o.F.map(function(f){return'<small>'+festivo(f).n+'</small>'}).join('')+(k?'<small>Pedir: '+o.pide.map(dcor).join(', ')+'</small>':'')+'</span>'+(k?'<button type="button" data-pue="'+o.pide.join(',')+'">Apuntar</button>':'')+'</div>'}).join(''):'<div class="empty">No quedan puentes este año con tus días de trabajo.</div>')+'</details>'}
+/* Resumen del mes: mismo criterio que «Días trabajados» (una jornada que pasa la medianoche toca dos días). */
+function labMes(y,m){var c=labCfg(),r={lab:0,fest:0,ft:[],dt:0,trab:0,vac:0},k=y+'-'+pad(m)+'-';for(var d=1;d<=daysIn(y,m);d++){var dk=k+pad(d),s=dayStatus(dk).s,f=festivo(dk);if(esLab(dk,c))r.lab++;if(f)r.fest++;if(s==='trab'){r.trab++;if(f)r.ft.push(dk);if(dow(dk)===6)r.dt++}else if(s==='vac')r.vac++}return r}
+function hResumen(y,m,a){var r=labMes(y,m),k=function(t,v){return'<div class="kpi"><small>'+t+'</small><b>'+esc(v)+'</b></div>'};
+  return'<div class="card labx"><h3 style="margin:0 0 10px">Resumen laboral</h3><div class="kpis">'+k('Días laborables',FESTIVOS[y]?r.lab:'—')+k('Festivos',FESTIVOS[y]?r.fest:'—')+k('Festivos trabajados',FESTIVOS[y]?r.ft.length:'—')+k('Domingos trabajados',r.dt)+k('Trabajo efectivo',fmtD(a.work))+k('Duración media de la jornada',a.durN?fmtD(a.dur/a.durN):'—')+'</div>'+
+    '<p class="hint">Trabajo efectivo = conducción + otros trabajos. Una jornada que pasa la medianoche cuenta en los dos días.</p><div class="rowb"><button type="button" data-labx="plan">Planificar vacaciones y puentes</button></div></div>'}
+function hMeses(y){var B=[],T={trab:0,cond:0,work:0,vac:0,ft:0},rows='',m;for(m=1;m<=13;m++)B.push(dayMs(m===13?(y+1)+'-01-01':y+'-'+pad(m)+'-01'));
+  var C=B.map(function(){return{cond:0,otros:0}});M.A.forEach(function(r){if(r.end<B[0]||r.s>=B[12])return;r.pieces.forEach(function(p){if(p.k!=='cond'&&p.k!=='otros')return;for(var i=0;i<12;i++){var a=Math.max(p.a,B[i]),b=Math.min(p.b,B[i+1]);if(b>a)C[i][p.k]+=(b-a)/MIN}})});
+  for(m=1;m<=12;m++){var l=labMes(y,m),x=C[m-1],w=x.cond+x.otros;T.trab+=l.trab;T.cond+=x.cond;T.work+=w;T.vac+=l.vac;T.ft+=l.ft.length;
+    rows+='<tr><td>'+cap(MES[m-1])+'</td><td>'+l.trab+'</td><td>'+fmtHM(x.cond)+'</td><td>'+fmtHM(w)+'</td><td>'+l.vac+'</td><td>'+(FESTIVOS[y]?l.ft.length:'—')+'</td></tr>'}
+  return'<details class="card lab" data-lab="mes"'+(LABO.mes?' open':'')+'><summary><span>Mes a mes</span><b>'+nd(T.trab)+'</b></summary><table class="ltab"><thead><tr><th>Mes</th><th>Días</th><th>Cond.</th><th>Trab.</th><th>Vac.</th><th>Fest.</th></tr></thead><tbody>'+rows+
+    '<tr class="tot"><td>Total</td><td>'+T.trab+'</td><td>'+fmtHM(T.cond)+'</td><td>'+fmtHM(T.work)+'</td><td>'+T.vac+'</td><td>'+(FESTIVOS[y]?T.ft:'—')+'</td></tr></tbody></table><p class="hint">Días trabajados · horas de conducción · horas de trabajo efectivo · vacaciones · festivos trabajados.</p></details>'}
+$('hView').addEventListener('toggle',function(e){var k=e.target.dataset&&e.target.dataset.lab;if(k)LABO[k]=e.target.open},true);
+function calcO(){var a=$('oA').value,b=$('oB').value,h='';$('eO').textContent='';if(fechaOk(a)&&fechaOk(b)&&b>=a&&addDays(a,92)>b){var p=vacPlan(rango(a,b));
+    h='<p class="line"><b>Se marcarán: '+nd(p.nuevos.length)+'</b></p>'+(p.jor?'<p class="line">Con jornada registrada, no se tocan: '+p.jor+'</p>':'')+(p.otros?'<p class="line">Ya marcados como descanso o libre, se conservan: '+p.otros+'</p>':'')+(p.ya?'<p class="line">Ya estaban como vacaciones: '+p.ya+'</p>':'')}$('oTxt').innerHTML=h}
+function labAbre(x){if(x==='plan'){LABO.vac=LABO.pue=true;H0.mode='ano';H0.day=H0.day.slice(0,4)+'-01-01';render();var v=document.querySelector('[data-lab=vac]');if(v)v.scrollIntoView({block:'start'});return}
+  if(x==='vac'){var y=H0.day.slice(0,4),t=todayK();$('oA').value=$('oB').value=t.slice(0,4)===y?t:y+'-01-01';calcO();openS('sO');return}
+  var c=labCfg();$('lSem').innerHTML=DIAS.map(function(d,i){return'<button type="button" data-ls="'+i+'" aria-label="'+['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]+'" aria-pressed="'+(c.sem.indexOf(i)>=0)+'">'+d+'</button>'}).join('');
+  $('lDias').value=c.dias==null?'':c.dias;$('lModo').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lm===c.modo)});$('eL').textContent='';openS('sL')}
+$('oA').addEventListener('change',function(){if($('oB').value<$('oA').value)$('oB').value=$('oA').value;calcO()});$('oB').addEventListener('change',calcO);
+$('fO').onsubmit=function(e){e.preventDefault();var a=$('oA').value,b=$('oB').value;
+  if(!fechaOk(a)||!fechaOk(b)){$('eO').textContent='Indica las dos fechas.';return}if(b<a){$('eO').textContent='El último día es anterior al primero.';return}if(addDays(a,92)<=b){$('eO').textContent='Máximo 92 días de una vez. Revisa las fechas.';return}
+  if(!vacPon(rango(a,b)).nuevos.length){$('eO').textContent='No hay ningún día nuevo que marcar.';return}closeS('sO')};
+$('sL').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ls)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');if(b.dataset.lm)$('lModo').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
+$('fL').onsubmit=function(e){e.preventDefault();var s=[],t=$('lDias').value.trim();$('lSem').querySelectorAll('[aria-pressed=true]').forEach(function(b){s.push(+b.dataset.ls)});
+  if(!s.length){$('eL').textContent='Elige al menos un día de trabajo.';return}if(t&&!(/^\d{1,2}$/.test(t)&&+t>0)){$('eL').textContent='Escribe un número entre 1 y 99, o déjalo vacío.';return}
+  CFG.lab={sem:s,dias:t?+t:null,modo:$('lModo').querySelector('[aria-pressed=true]').dataset.lm};saveCfg();closeS('sL');render();toast('Ajustes laborales guardados')};
+/* Otra ventana ha guardado: se incorpora sin tocar lo que se está escribiendo aquí. */
+addEventListener('storage',function(e){if(!canStore||(e.key!==KEY&&e.key!==SIMKEY))return;if(absorbe(e.key)&&!document.querySelector('.sheet.on'))render()});
 function renderHist(){
   var mode=H0.mode,dk=H0.day,h='',lab='';
   document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.h===mode)});
@@ -2247,30 +2340,30 @@ function renderHist(){
     $('hView').innerHTML=R.length?R.map(jRow).join(''):'<div class="empty">Sin resultados para «'+esc(H0.q)+'».</div>';return}
   $('hPrev').style.visibility=$('hNext').style.visibility='';
   if(mode==='dia'){lab=fmtDay(dk);var st=dayStatus(dk),J=dayJ(dk);
-    h='<div class="card"><span class="st '+st.s+'">'+(st.mark?FREE[st.mark]:ST_L[st.s])+'</span>'+(J.length?J.map(jRow).join(''):'<p class="line m">'+(st.s==='trab'?'Forma parte de una jornada iniciada antes.':'No hay jornadas iniciadas este día.')+'</p>')+
+    h='<div class="card"><span class="st '+st.s+'">'+(st.mark?FREE[st.mark]:ST_L[st.s])+'</span>'+(festivo(dk)?'<p class="fst">Festivo · '+festivo(dk).n+' · '+festivo(dk).a+'</p>':'')+(J.length?J.map(jRow).join(''):'<p class="line m">'+(st.s==='trab'?'Forma parte de una jornada iniciada antes.':'No hay jornadas iniciadas este día.')+'</p>')+
       '<div class="rowb"><button type="button" class="pri" data-newjd="'+dk+'">'+ic('plus')+' Añadir jornada este día</button>'+(!J.length&&st.s!=='trab'?'<button type="button" data-freepick="'+dk+'">'+(S.free[dk]?'Quitar '+FREE[S.free[dk]].toLowerCase():'Descanso, libre o vacaciones')+'</button>':'')+'</div></div>'}
   else if(mode==='semana'){var mon=monday(dk),ev=weekEval(mon);lab='Semana del '+sd(mon)+' al '+sd(addDays(mon,6));
     h='<div class="card"><div class="wrow" style="font-weight:650;color:var(--mute);font-size:12px;min-height:0"><span>Día</span><span>Conducción</span><span>Km</span></div>'+ev.w.days.map(function(x){
       var d0=dayMs(x.dk),d1=dayMs(addDays(x.dk,1)),c=0,k=0,kp=false;
       M.A.forEach(function(r){r.pieces.forEach(function(p){if(p.k==='cond'){var a=Math.max(p.a,d0),b=Math.min(p.b,d1);if(b>a)c+=(b-a)/MIN}});if(r.J.sd===x.dk){if(r.km!=null)k+=r.km;else kp=true}});
-      return'<button type="button" class="wrow" data-day="'+x.dk+'"><span><b>'+DIAS[dow(x.dk)]+' '+sd(x.dk)+'</b>'+(nombreFestivo(x.dk)?'<br><small>Festivo</small>':'')+'<br><span class="st '+x.st.s+'">'+(x.st.mark?FREE[x.st.mark]:ST_L[x.st.s])+'</span></span><span>'+esc(fmtD(c))+'</span><span>'+(kp&&!k?'Pendiente':esc(kmF(k)))+'</span></button>'}).join('')+
+      return'<button type="button" class="wrow" data-day="'+x.dk+'"><span><b>'+DIAS[dow(x.dk)]+' '+sd(x.dk)+'</b>'+(festivo(x.dk)?'<br><small>'+festivo(x.dk).n+'</small>':'')+'<br><span class="st '+x.st.s+'">'+(x.st.mark?FREE[x.st.mark]:ST_L[x.st.s])+'</span></span><span>'+esc(fmtD(c))+'</span><span>'+(kp&&!k?'Pendiente':esc(kmF(k)))+'</span></button>'}).join('')+
       '<div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline"><b class="n" style="font-size:28px">'+esc(fmtD(ev.w.drive))+'</b><span class="m">Referencia 56 h · Km '+esc(kmF(ev.w.km))+'</span></div><div class="bar"><i class="'+(ev.w.drive>3360?'over':'')+'" style="width:'+Math.min(100,ev.w.drive/3360*100)+'%"></i></div>'+notes(ev.n)+
       '<p class="line" style="font-weight:650;margin-top:12px">Dos semanas: '+esc(fmtD(ev.tot2))+' de 90 h</p><div class="bar"><i class="'+(ev.tot2>5400?'over':'')+'" style="width:'+Math.min(100,ev.tot2/5400*100)+'%"></i></div>'+notes(ev.n2)+'</div>'}
   else if(mode==='mes'){var y=+dk.slice(0,4),m=+dk.slice(5,7),mk=dk.slice(0,7);lab=cap(MESL[m-1])+' '+y;
     var first=mk+'-01',lead=dow(first),cells='';
     DIAS.forEach(function(d){cells+='<span class="h">'+d+'</span>'});
     for(var i=0;i<lead;i++)cells+='<span></span>';
-    for(var d=1;d<=daysIn(y,m);d++){var k=mk+'-'+pad(d),s=dayStatus(k),fiesta=nombreFestivo(k);cells+='<button type="button" data-day="'+k+'" '+(fiesta?'data-festivo title="'+esc(fiesta)+'" ':'')+'class="'+s.s+(k===sel?' sel':'')+'" aria-label="'+esc(fmtDay(k)+(fiesta?', festivo de Sevilla capital, '+fiesta:'')+': '+(s.mark?FREE[s.mark]:ST_L[s.s]))+'">'+d+(s.inc?'<i></i>':s.pd?'<i class="p"></i>':'')+'</button>'}
+    for(var d=1;d<=daysIn(y,m);d++){var k=mk+'-'+pad(d),s=dayStatus(k),fe=festivo(k);cells+='<button type="button" data-day="'+k+'" '+(fe?'data-festivo ':'')+'class="'+s.s+(k===sel?' sel':'')+'" aria-label="'+esc(fmtDay(k)+': '+(fe?'Festivo · '+fe.n+' · ':'')+(s.mark?FREE[s.mark]:ST_L[s.s]))+'">'+d+(s.inc?'<i></i>':s.pd?'<i class="p"></i>':'')+'</button>'}
     var a=monthAgg(y,m),JM=M.A.filter(function(r){return r.J.sd.slice(0,7)===mk}).reverse();
-    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg">'+(mk.slice(0,4)==='2027'?'<span><u style="background:currentColor;height:3px;width:12px"></u>Festivo en Sevilla capital</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
+    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg">'+(FESTIVOS[y]?'<span><u class="fe"></u>Festivo (Sevilla capital)</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
       '<div class="card"><div class="kpis"><div class="kpi"><small>Conducción</small><b>'+esc(fmtD(a.tot.cond))+'</b></div><div class="kpi"><small>Km</small><b>'+esc(kmF(a.km))+'</b></div><div class="kpi"><small>Días trabajados</small><b>'+a.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+a.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+a.vac+'</b></div><div class="kpi"><small>Sin información</small><b>'+a.sin+'</b></div><div class="kpi"><small>Gastos</small><b>'+esc(fv(a.gas))+'</b></div><div class="kpi"><small>Ingresos</small><b>'+esc(fv(a.ing))+'</b></div></div></div>'+
-      (JM.length?JM.map(jRow).join(''):'<div class="empty">No hay jornadas en '+MESL[m-1]+'.</div>')}
+      hFestivos(festEn(mk+'-01',mk+'-31'),'fm','Festivos del mes',true)+hResumen(y,m,a)+(JM.length?JM.map(jRow).join(''):'<div class="empty">No hay jornadas en '+MESL[m-1]+'.</div>')}
   else{var y2=+dk.slice(0,4);lab='Año '+y2;
-    var grid='';for(var mm=1;mm<=12;mm++){var f=y2+'-'+pad(mm)+'-01',ld=dow(f),g='';for(var z=0;z<ld;z++)g+='<i class="x"></i>';for(var dd=1;dd<=daysIn(y2,mm);dd++)g+='<i class="'+dayStatus(y2+'-'+pad(mm)+'-'+pad(dd)).s+'"></i>';
+    var grid='';for(var mm=1;mm<=12;mm++){var f=y2+'-'+pad(mm)+'-01',ld=dow(f),g='';for(var z=0;z<ld;z++)g+='<i class="x"></i>';for(var dd=1;dd<=daysIn(y2,mm);dd++){var ky=y2+'-'+pad(mm)+'-'+pad(dd);g+='<i class="'+dayStatus(ky).s+(festivo(ky)?' fe':'')+'"></i>'}
       grid+='<button type="button" class="mini" data-month="'+y2+'-'+pad(mm)+'"><b>'+cap(MESL[mm-1])+'</b><span class="g">'+g+'</span></button>'}
     var ya=periodAgg(y2+'-01-01',(y2+1)+'-01-01');
-    h='<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Días trabajados</small><b>'+ya.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+ya.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+ya.vac+'</b></div><div class="kpi"><small>Días sin información</small><b>'+ya.sin+'</b></div></div><div class="yr">'+grid+'</div><div class="calleg"><span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc)"></u>Descanso o libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span></div>'}
-  $('hLab').textContent=lab;$('hView').innerHTML=festivosPeriodo(mode,dk)+h;
+    h='<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Días trabajados</small><b>'+ya.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+ya.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+ya.vac+'</b></div><div class="kpi"><small>Días sin información</small><b>'+ya.sin+'</b></div></div><div class="labx">'+hVacaciones(y2)+hPuentes(y2)+hMeses(y2)+hFestivos(festEn(y2+'-01-01',y2+'-12-31'),'fa','Festivos de Sevilla capital',false)+'</div><div class="yr">'+grid+'</div><div class="calleg">'+(FESTIVOS[y2]?'<span><u style="box-shadow:inset 0 0 0 2px var(--k-pausa)"></u>Festivo (Sevilla capital)</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc)"></u>Descanso o libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span></div>'}
+  $('hLab').textContent=lab;$('hView').innerHTML=h;
 }
 
 /* ---- Finanzas ---- */
@@ -2785,11 +2878,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.que
 function snap(){return JSON.stringify(S)}
 function restore(t){var o=JSON.parse(t);if(MODE==='sim')SIM=o;else REAL=o;S=o;save();render()}
 window.ADS360_core={getReal:function(){return REAL},
-  setReal:function(d){var c=clean(d);if(!c)return false;delete c.bad;delete c.dup;REAL=c;if(MODE!=='sim')S=c;try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
+  setReal:function(d){var c=clean(d);if(!c)return false;delete c.bad;delete c.dup;REAL=c;if(MODE!=='sim')S=c;try{guarda(KEY)}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
   getCfg:function(){return CFG},
   setCfg:function(o){Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();saveCfg();render()},
   activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
-  reset:function(){tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=null;saveCfg();try{localStorage.setItem(KEY,JSON.stringify(REAL))}catch(e){}render()},
+  reset:function(){tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=CFG.lab=null;saveCfg();try{localStorage.setItem(KEY,CRUDO[KEY]=BASE[KEY]=JSON.stringify(REAL))}catch(e){}render()},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
@@ -2913,6 +3006,9 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(d.freeset){var old=snap();S.free[d.dk]=d.freeset;save();closeS('sC');render();toast(FREE[d.freeset]+' confirmado el '+sd(d.dk),function(){restore(old)});return}
   if(d.freepick){freePick(d.freepick);return}
+  if(d.labx){labAbre(d.labx);return}
+  if(d.vacq){vacQuita.apply(null,d.vacq.split('|'));return}
+  if(d.pue){var pL=d.pue.split(',');confirmDlg('¿Marcar como vacaciones?',pL.map(dcor).join(', '),'Marcar',function(){vacPon(pL)});return}
   if(d.gfix){gapFix(d.gfix);return}
   if(d.yrev){var q=d.yrev.split('|'),Jq=findJ(q[1]),yq=Jq&&(Jq.tray||[]).filter(function(x){return x.id===q[2]})[0];if(!yq)return;var oldq=snap();yq.rev=q[0]+':'+q[3];save();render();toast(q[0]==='same'?'Es el mismo viaje: se cuenta una vez.':'Son viajes distintos: se cuentan los dos.',function(){restore(oldq)});return}
   if(d.start){openJ(null,todayK(),'start');return}
@@ -4579,7 +4675,7 @@ function liveGrid(L,r,now,gastHoy){function c(l,v,raw,cls){return'<div'+(cls?' c
 })();
 /* ================= Arranque ================= */
 document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
-window.ADS360_test={fuelInfo:fuelInfo,fuelAgg:fuelAgg,tripAgg:tripAgg,nightAgg:nightAgg,buildDocs:buildDocs,makePdf:makePdf,makeXlsx:makeXlsx,docCsv:docCsv,DL:DL,prof:prof,finVisible:finVisible,quick:quick,toUTC:toUTC,wall:wall,analyze:analyze,buildAll:buildAll,weekEval:weekEval,dayStatus:dayStatus,parseKm:parseKm,fmtD:fmtD,live:live,checks:checks,iaParse:iaParse,words2num:words2num,xlsx:xlsx,periodAgg:periodAgg,
+window.ADS360_test={festivo:festivo,puentes:puentes,vacInfo:vacInfo,labMes:labMes,fuelInfo:fuelInfo,fuelAgg:fuelAgg,tripAgg:tripAgg,nightAgg:nightAgg,buildDocs:buildDocs,makePdf:makePdf,makeXlsx:makeXlsx,docCsv:docCsv,DL:DL,prof:prof,finVisible:finVisible,quick:quick,toUTC:toUTC,wall:wall,analyze:analyze,buildAll:buildAll,weekEval:weekEval,dayStatus:dayStatus,parseKm:parseKm,fmtD:fmtD,live:live,checks:checks,iaParse:iaParse,words2num:words2num,xlsx:xlsx,periodAgg:periodAgg,
   data:function(){return S},mode:function(){return MODE},setData:function(d){var c=clean(d);delete c.bad;delete c.dup;if(MODE==='sim')SIM=c;else REAL=c;S=c;save();render()},cfg:CFG};
 render();
 })();
@@ -4613,9 +4709,9 @@ var $=function(i){return document.getElementById(i)};
 var KCONF='ads360-sb-config',KAUTH='ads360-auth',KSTATE='ads360-sync-state',KDEV='ads360-device-id',KBACK='ads360-presync-backup';
 var ARR=['jor','fin','fuel','trips','nights','veh'],MAPS=['free','comp'],KINDS=ARR.concat(MAPS,['cfg']);
 /* El desglose, las deudas, las tarjetas y sus vínculos son locales; no se envían a Supabase. */
-var CFG_SYNC=['prof','name','nameSet','budget','saveGoal','tcRef','tcPay'];
+var CFG_SYNC=['prof','name','nameSet','budget','saveGoal','tcRef','tcPay','lab'];
 /* La firma manuscrita no sale del móvil (minimización de datos, RGPD art. 5.1.c). */
-function cfgOut(){var c=pick(core.getCfg(),CFG_SYNC);if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);delete c.prof.sign}['tcRef','tcPay'].forEach(function(k){if(!c[k])delete c[k]});/* nunca usada: no se envía, para no pisar los ajustes de otro móvil al actualizar */return c}
+function cfgOut(){var c=pick(core.getCfg(),CFG_SYNC);if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);delete c.prof.sign}['tcRef','tcPay','lab'].forEach(function(k){if(!c[k])delete c[k]});/* nunca usada: no se envía, para no pisar los ajustes de otro móvil al actualizar */return c}
 function cfgIn(r){var c=pick(r||{},CFG_SYNC),loc=core.getCfg().prof||{};if(c.prof&&typeof c.prof==='object'){c.prof=Object.assign({},c.prof);if(loc.sign)c.prof.sign=loc.sign;else delete c.prof.sign}
   if(c.nameSet!==true&&c.name==='Sanogo')delete c.name;if(!c.name&&core.getCfg().name)delete c.name;return c}
 var TABLE='ads360_records',BATCH=200,PAGE=500;
@@ -4948,7 +5044,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.19',$=function(i){return document.getElementById(i)};
+var VER='2027.3.20',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

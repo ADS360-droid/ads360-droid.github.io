@@ -38,5 +38,7 @@ echo "== Inicio y Jornada: datos mostrados = datos calculados (ficticios)" && no
 echo "== Inicio y Jornada a 360, 390 y 412 px (sin jornada, activa, finalizada): nada tapado ni cortado" && node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas" && IDIOMA=fr ANCHA=1 node tests/ui/capturas.js http://localhost:8090/ "${TMPDIR:-/tmp}/ads360-capturas-fr" || rc=1
 echo "== Finanzas con historial largo: mismas cifras sin recalcular los viajes, e interruptores con nombre (ficticio, ES y FR)" && node tests/e2e-rendimiento.js || rc=1
 echo "== Tarjetas bancarias: movimientos sin duplicar, copia, privacidad y ES/FR (ficticio)" && node tests/e2e-tarjetas.js || rc=1
+echo "== Calendario laboral: festivos, vacaciones, puentes, estadísticas, dos ventanas y dos móviles (ficticio, ES y FR)" && node tests/e2e-calendario.js || rc=1
+echo "== Ventanas a la vez: 20.000 partidas al azar" && node tests/ventanas-azar.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 exit $rc

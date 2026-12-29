@@ -1,18 +1,20 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.19",
-  "date": "2026-12-28",
+  "version": "2027.3.20",
+  "date": "2026-12-29",
   "critical": false,
   "notes": {
     "es": [
-      "Finanzas · Tarjetas bancarias: organiza tus tarjetas con un alias y su tipo.",
-      "Asocia los movimientos que ya tienes a una tarjeta y filtra gastos por año, mes, semana o día. No se crea otro pago ni se cambia el presupuesto.",
-      "La gestión es local, sin conexión bancaria ni números completos de tarjeta; se incluye en la copia personal."
+      "Calendario laboral: festivos de Sevilla capital 2027 en día, semana, mes y año.",
+      "Vacaciones por periodos, con los días que te quedan, y puentes calculados con tus días de trabajo. Nunca se marca encima de una jornada ni de un descanso ya apuntado.",
+      "Resumen laboral del mes y tabla mes a mes.",
+      "Corregido: con la aplicación abierta en dos ventanas, una ya no borra lo guardado en la otra."
     ],
     "fr": [
-      "Finances · Cartes bancaires : organisez vos cartes par nom et type.",
-      "Associez vos opérations existantes à une carte et filtrez par année, mois, semaine ou jour. Aucun paiement supplémentaire et aucun changement de budget.",
-      "Gestion locale, sans connexion bancaire ni numéro complet de carte ; incluse dans la sauvegarde personnelle."
+      "Calendrier de travail : jours fériés 2027 de Séville (ville) par jour, semaine, mois et année.",
+      "Congés par périodes, avec les jours restants, et ponts calculés selon vos jours de travail. Rien n’est marqué sur une journée ou un repos déjà enregistrés.",
+      "Bilan de travail du mois et tableau mois par mois.",
+      "Corrigé : avec l’application ouverte dans deux fenêtres, l’une n’efface plus ce que l’autre a enregistré."
     ]
   }
 }
