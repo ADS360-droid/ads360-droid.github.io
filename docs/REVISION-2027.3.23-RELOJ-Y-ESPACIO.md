@@ -21,7 +21,8 @@ Reproducción antes de corregir (2027.3.22, `tests/e2e-reloj-y-sitio.js`): con e
 5. Cambio de cuenta y «cerrar sesión y borrar» interrumpidos a medias o sin sitio: la cuenta dueña queda anotada hasta terminar.
 6. Una anotación hecha al abrir, antes de recuperar la copia, se descartaba si la copia incluía una importación.
 7. Foto sin sitio: el formulario se quedaba sin respuesta. Deshacer un repostaje eliminado no devolvía la foto.
-8. Con el reloj atrasado, el servidor descartaba envíos nuevos de este móvil por tener hora anterior.
+
+Prevención, sin fallo demostrado: si el servidor ya tiene de este mismo móvil una hora mayor, el envío se repite con lo actual. El caso probado también pasaba en la 2027.3.22.
 
 ## Pruebas
 
