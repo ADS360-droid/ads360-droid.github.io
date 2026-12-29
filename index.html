@@ -219,6 +219,7 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .cal button.fut{background:transparent;color:var(--mute);border-color:transparent}
 .cal button.sel{outline:3px solid var(--k-pausa);outline-offset:1px}
 .cal button i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.cal button[data-festivo]::after{content:"";position:absolute;bottom:4px;left:calc(50% - 6px);width:12px;height:3px;border-radius:4px;background:currentColor}
 .cal button i.p{background:var(--k-pausa)}
 .calleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
 .calleg span{display:flex;align-items:center;gap:6px}
@@ -2202,10 +2203,8 @@ function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2],side=q[3
 function jRow(r){var J=r.J;return'<button type="button" class="jl" data-openj="'+esc(J.id)+'"><span class="sw k-cond" style="width:38px;height:38px;border-radius:12px">'+ic('jor')+'</span><span class="tx"><b>'+esc(fmtDay(J.sd))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'en curso':r.open?'pendiente':esc(sw(r.e)))+' · '+esc(fmtD(r.elapsed))+'</small><small>'+esc([J.plate,J.veh,(J.from||J.to)?(J.from||'¿?')+' → '+(J.to||'¿?'):''].filter(Boolean).join(' · '))+'</small></span><span class="d"><b>'+esc(fmtD(r.tot.cond))+'</b><small>'+esc(kmF(r.km))+'</small></span></button>'}
 // Calendario laboral de referencia. No cambia S.free ni los cálculos de jornada.
 // BOE-A-2026-21254, Decreto 84/2026 y BOJA 210 de 29/10/2026.
-function festivosPeriodo(mode,dk){
-  var inicio=mode==='semana'?monday(dk):dk;
-  var fin=mode==='semana'?addDays(inicio,6):dk;
-  var lista=[
+function calendarioSevilla2027(){
+  return [
     ['01-01','Año Nuevo'],['01-06','Reyes'],
     ['03-01','Día de Andalucía',1],['03-25','Jueves Santo',1],
     ['03-26','Viernes Santo'],['04-14','Feria de Abril',2],
@@ -2213,14 +2212,24 @@ function festivosPeriodo(mode,dk){
     ['08-16','Asunción',1],['10-12','Fiesta Nacional'],
     ['11-01','Todos los Santos'],['12-06','Constitución'],
     ['12-08','Inmaculada Concepción'],['12-25','Navidad']
-  ].filter(function(f){
+  ];
+}
+function nombreFestivo(d){
+  if(d.slice(0,5)!=='2027-')return '';
+  var f=calendarioSevilla2027().find(function(x){return x[0]===d.slice(5)});
+  return f?f[1]:'';
+}
+function festivosPeriodo(mode,dk){
+  var inicio=mode==='semana'?monday(dk):dk;
+  var fin=mode==='semana'?addDays(inicio,6):dk;
+  var lista=calendarioSevilla2027().filter(function(f){
     var d='2027-'+f[0];
     if(mode==='ano')return dk.slice(0,4)==='2027';
     if(mode==='mes')return dk.slice(0,7)===d.slice(0,7);
     return d>=inicio&&d<=fin;
   });
   if(!lista.length)return '';
-  return '<details class="card" id="festivos2027"'+(mode==='ano'?'':' open')+'>'+
+  return '<details class="card" id="festivos2027"'+(mode==='ano'||mode==='mes'?'':' open')+'>'+
     '<summary style="cursor:pointer;font-weight:700">Festivos · Sevilla capital ('+lista.length+')</summary>'+
     lista.map(function(f){
       var d='2027-'+f[0];
@@ -2244,16 +2253,16 @@ function renderHist(){
     h='<div class="card"><div class="wrow" style="font-weight:650;color:var(--mute);font-size:12px;min-height:0"><span>Día</span><span>Conducción</span><span>Km</span></div>'+ev.w.days.map(function(x){
       var d0=dayMs(x.dk),d1=dayMs(addDays(x.dk,1)),c=0,k=0,kp=false;
       M.A.forEach(function(r){r.pieces.forEach(function(p){if(p.k==='cond'){var a=Math.max(p.a,d0),b=Math.min(p.b,d1);if(b>a)c+=(b-a)/MIN}});if(r.J.sd===x.dk){if(r.km!=null)k+=r.km;else kp=true}});
-      return'<button type="button" class="wrow" data-day="'+x.dk+'"><span><b>'+DIAS[dow(x.dk)]+' '+sd(x.dk)+'</b><br><span class="st '+x.st.s+'">'+(x.st.mark?FREE[x.st.mark]:ST_L[x.st.s])+'</span></span><span>'+esc(fmtD(c))+'</span><span>'+(kp&&!k?'Pendiente':esc(kmF(k)))+'</span></button>'}).join('')+
+      return'<button type="button" class="wrow" data-day="'+x.dk+'"><span><b>'+DIAS[dow(x.dk)]+' '+sd(x.dk)+'</b>'+(nombreFestivo(x.dk)?'<br><small>Festivo</small>':'')+'<br><span class="st '+x.st.s+'">'+(x.st.mark?FREE[x.st.mark]:ST_L[x.st.s])+'</span></span><span>'+esc(fmtD(c))+'</span><span>'+(kp&&!k?'Pendiente':esc(kmF(k)))+'</span></button>'}).join('')+
       '<div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline"><b class="n" style="font-size:28px">'+esc(fmtD(ev.w.drive))+'</b><span class="m">Referencia 56 h · Km '+esc(kmF(ev.w.km))+'</span></div><div class="bar"><i class="'+(ev.w.drive>3360?'over':'')+'" style="width:'+Math.min(100,ev.w.drive/3360*100)+'%"></i></div>'+notes(ev.n)+
       '<p class="line" style="font-weight:650;margin-top:12px">Dos semanas: '+esc(fmtD(ev.tot2))+' de 90 h</p><div class="bar"><i class="'+(ev.tot2>5400?'over':'')+'" style="width:'+Math.min(100,ev.tot2/5400*100)+'%"></i></div>'+notes(ev.n2)+'</div>'}
   else if(mode==='mes'){var y=+dk.slice(0,4),m=+dk.slice(5,7),mk=dk.slice(0,7);lab=cap(MESL[m-1])+' '+y;
     var first=mk+'-01',lead=dow(first),cells='';
     DIAS.forEach(function(d){cells+='<span class="h">'+d+'</span>'});
     for(var i=0;i<lead;i++)cells+='<span></span>';
-    for(var d=1;d<=daysIn(y,m);d++){var k=mk+'-'+pad(d),s=dayStatus(k);cells+='<button type="button" data-day="'+k+'" class="'+s.s+(k===sel?' sel':'')+'" aria-label="'+esc(fmtDay(k)+': '+(s.mark?FREE[s.mark]:ST_L[s.s]))+'">'+d+(s.inc?'<i></i>':s.pd?'<i class="p"></i>':'')+'</button>'}
+    for(var d=1;d<=daysIn(y,m);d++){var k=mk+'-'+pad(d),s=dayStatus(k),fiesta=nombreFestivo(k);cells+='<button type="button" data-day="'+k+'" '+(fiesta?'data-festivo title="'+esc(fiesta)+'" ':'')+'class="'+s.s+(k===sel?' sel':'')+'" aria-label="'+esc(fmtDay(k)+(fiesta?', festivo de Sevilla capital, '+fiesta:'')+': '+(s.mark?FREE[s.mark]:ST_L[s.s]))+'">'+d+(s.inc?'<i></i>':s.pd?'<i class="p"></i>':'')+'</button>'}
     var a=monthAgg(y,m),JM=M.A.filter(function(r){return r.J.sd.slice(0,7)===mk}).reverse();
-    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg"><span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
+    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg">'+(mk.slice(0,4)==='2027'?'<span><u style="background:currentColor;height:3px;width:12px"></u>Festivo en Sevilla capital</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
       '<div class="card"><div class="kpis"><div class="kpi"><small>Conducción</small><b>'+esc(fmtD(a.tot.cond))+'</b></div><div class="kpi"><small>Km</small><b>'+esc(kmF(a.km))+'</b></div><div class="kpi"><small>Días trabajados</small><b>'+a.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+a.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+a.vac+'</b></div><div class="kpi"><small>Sin información</small><b>'+a.sin+'</b></div><div class="kpi"><small>Gastos</small><b>'+esc(fv(a.gas))+'</b></div><div class="kpi"><small>Ingresos</small><b>'+esc(fv(a.ing))+'</b></div></div></div>'+
       (JM.length?JM.map(jRow).join(''):'<div class="empty">No hay jornadas en '+MESL[m-1]+'.</div>')}
   else{var y2=+dk.slice(0,4);lab='Año '+y2;
