@@ -1,20 +1,18 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.20",
+  "version": "2027.3.21",
   "date": "2026-12-29",
   "critical": false,
   "notes": {
     "es": [
-      "Calendario laboral: festivos de Sevilla capital 2027 en día, semana, mes y año.",
-      "Vacaciones por periodos, con los días que te quedan, y puentes calculados con tus días de trabajo. Nunca se marca encima de una jornada ni de un descanso ya apuntado.",
-      "Resumen laboral del mes y tabla mes a mes.",
-      "Corregido: con la aplicación abierta en dos ventanas, una ya no borra lo guardado en la otra."
+      "Los guardados simultáneos se coordinan entre ventanas compatibles. Tras importar o cambiar de cuenta, recarga las demás ventanas.",
+      "Deshacer una marca de día conserva los movimientos añadidos después.",
+      "Los puentes excluyen jornadas registradas, también si cruzan la medianoche. Un festivo no confirma un descanso."
     ],
     "fr": [
-      "Calendrier de travail : jours fériés 2027 de Séville (ville) par jour, semaine, mois et année.",
-      "Congés par périodes, avec les jours restants, et ponts calculés selon vos jours de travail. Rien n’est marqué sur une journée ou un repos déjà enregistrés.",
-      "Bilan de travail du mois et tableau mois par mois.",
-      "Corrigé : avec l’application ouverte dans deux fenêtres, l’une n’efface plus ce que l’autre a enregistré."
+      "Les fenêtres compatibles coordonnent leurs enregistrements. Après un import ou un changement de compte, rechargez les autres fenêtres.",
+      "Annuler le marquage d’un jour conserve les opérations ajoutées ensuite.",
+      "Les ponts excluent les journées travaillées, même à cheval sur deux dates. Un jour férié ne confirme pas un repos."
     ]
   }
 }

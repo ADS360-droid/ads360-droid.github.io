@@ -41,4 +41,5 @@ echo "== Tarjetas bancarias: movimientos sin duplicar, copia, privacidad y ES/FR
 echo "== Calendario laboral: festivos, vacaciones, puentes, estadísticas, dos ventanas y dos móviles (ficticio, ES y FR)" && node tests/e2e-calendario.js || rc=1
 echo "== Ventanas a la vez: 20.000 partidas al azar" && node tests/ventanas-azar.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
+echo '== Conflictos y puentes del calendario laboral' && node tests/e2e-conflictos-calendario.js || rc=1
 exit $rc

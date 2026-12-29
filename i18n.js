@@ -11,6 +11,9 @@ function detect(){var c=cfg();if(c.lang==='es'||c.lang==='fr')return c.lang;retu
 var LANG=detect();
 
 var FR={
+"Los datos o la cuenta cambiaron en otra ventana. Recarga antes de continuar.":"Les données ou le compte ont changé dans une autre fenêtre. Rechargez avant de continuer.",
+"Recargar":"Recharger",
+"Hay cambios posteriores. Revisa los datos y vuelve a intentarlo.":"Les données ont changé. Vérifiez-les puis réessayez.",
 /* Calendario laboral (2027.3.20) */
 "Descanso, libre o vacaciones":"Repos, jour libre ou congés",
 "Añadir jornada este día":"Ajouter une journée ce jour-là",
