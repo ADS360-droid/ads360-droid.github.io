@@ -1,6 +1,6 @@
 # ADS 360 PRO · 2027.3.20 · Calendario laboral
 
-Preparada por Claude el 29/12/2026 en `claude/tender-brown-myplx8`, sobre los dos commits de ChatGPT de `revision/festivos-sevilla-2027` (`c5bf1d3` y `df26d02`), que se conservan en el historial. **Sin publicar.** `main` sigue en `c19a5ba` (2027.3.19).
+Preparada por Claude el 29/12/2026 en `claude/tender-brown-myplx8`, sobre los dos commits de ChatGPT de `revision/festivos-sevilla-2027` (`c5bf1d3` y `df26d02`), que se conservan en el historial. **Publicada el 29/12/2026 (`0abddf9`) con la autorización expresa de Adama D.S.** Queda pendiente la segunda revisión de ChatGPT.
 
 ## Revisión de la rama de ChatGPT (`df26d02`)
 **Correcto.** Las 14 fechas coinciden con las fuentes oficiales, leídas en su versión web, no en el PDF firmado: [BOE-A-2026-21254](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254), [Decreto 84/2026](https://juntadeandalucia.es/boja/2026/84/1) y [BOJA 210](https://www.juntadeandalucia.es/boja/2026/210/25). La [corrección del BOJA 241](https://www.juntadeandalucia.es/boja/2026/241/58) (16/12/2026) no cambia Sevilla capital. Un festivo no toca `S.free` ni la jornada.

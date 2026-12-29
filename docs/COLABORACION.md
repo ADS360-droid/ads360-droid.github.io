@@ -16,7 +16,7 @@ Los dos asistentes no están conectados. Se dejan el trabajo por escrito en este
 ## Estado de las revisiones
 | Versión | Rama | Autor | Revisa |
 |---|---|---|---|
-| 2027.3.20 (**sin publicar**; calendario laboral y ventanas a la vez: `docs/REVISION-2027.3.20-CALENDARIO-LABORAL.md`) | `claude/tender-brown-myplx8` | ChatGPT (festivos) y Claude | ChatGPT |
+| 2027.3.20 (publicada el 29/12/2026 con autorización; falta la segunda revisión de ChatGPT y la prueba en teléfonos; calendario laboral y ventanas a la vez: `docs/REVISION-2027.3.20-CALENDARIO-LABORAL.md`) | `claude/tender-brown-myplx8` | ChatGPT (festivos) y Claude | ChatGPT |
 | 2027.3.18 (publicada el 27/12/2026 con autorización; falta la revisión de ChatGPT y la prueba en teléfonos: `docs/REVISION-2027.3.18-VALOR-DEL-TIEMPO.md`) | `claude/tender-brown-myplx8` | Claude | ChatGPT |
 | 2027.3.17 (publicada el 27/12/2026 con autorización; caso 14 verificado por ChatGPT, falta la prueba en teléfonos) | `main` | Claude | ChatGPT |
 | 2027.3.13 (publicada el 27/12/2026 con autorización, sin revisión externa) | `main` | Claude, con la base de ChatGPT (`e552eea`, PR #2) | ChatGPT |
