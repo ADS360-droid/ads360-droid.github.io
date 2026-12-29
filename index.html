@@ -2200,6 +2200,33 @@ function gapFix(key){var q=key.split('|'),J=findJ(q[0]),a=+q[1],b=+q[2],side=q[3
   save();render();toast('Hueco de '+fmtD((b-a)/MIN)+' unido a '+TYPES[g.type]+'.',function(){restore(old)})}
 /* ---- Calendario e historial ---- */
 function jRow(r){var J=r.J;return'<button type="button" class="jl" data-openj="'+esc(J.id)+'"><span class="sw k-cond" style="width:38px;height:38px;border-radius:12px">'+ic('jor')+'</span><span class="tx"><b>'+esc(fmtDay(J.sd))+'</b><small>'+esc(hm(r.s))+' → '+(r.active?'en curso':r.open?'pendiente':esc(sw(r.e)))+' · '+esc(fmtD(r.elapsed))+'</small><small>'+esc([J.plate,J.veh,(J.from||J.to)?(J.from||'¿?')+' → '+(J.to||'¿?'):''].filter(Boolean).join(' · '))+'</small></span><span class="d"><b>'+esc(fmtD(r.tot.cond))+'</b><small>'+esc(kmF(r.km))+'</small></span></button>'}
+// Calendario laboral de referencia. No cambia S.free ni los cálculos de jornada.
+// BOE-A-2026-21254, Decreto 84/2026 y BOJA 210 de 29/10/2026.
+function festivosPeriodo(mode,dk){
+  var inicio=mode==='semana'?monday(dk):dk;
+  var fin=mode==='semana'?addDays(inicio,6):dk;
+  var lista=[
+    ['01-01','Año Nuevo'],['01-06','Reyes'],
+    ['03-01','Día de Andalucía',1],['03-25','Jueves Santo',1],
+    ['03-26','Viernes Santo'],['04-14','Feria de Abril',2],
+    ['05-01','Fiesta del Trabajo'],['05-27','Corpus Christi',2],
+    ['08-16','Asunción',1],['10-12','Fiesta Nacional'],
+    ['11-01','Todos los Santos'],['12-06','Constitución'],
+    ['12-08','Inmaculada Concepción'],['12-25','Navidad']
+  ].filter(function(f){
+    var d='2027-'+f[0];
+    if(mode==='ano')return dk.slice(0,4)==='2027';
+    if(mode==='mes')return dk.slice(0,7)===d.slice(0,7);
+    return d>=inicio&&d<=fin;
+  });
+  if(!lista.length)return '';
+  return '<details class="card" id="festivos2027"'+(mode==='ano'?'':' open')+'>'+
+    '<summary style="cursor:pointer;font-weight:700">Festivos · Sevilla capital ('+lista.length+')</summary>'+
+    lista.map(function(f){
+      var d='2027-'+f[0];
+      return '<p class="line"><b>'+esc(fmtDay(d))+'</b><br>'+f[1]+' · '+['Toda España','Andalucía','Sevilla capital'][f[2]||0]+'</p>';
+    }).join('')+'<p class="line m">Consulta tu cuadrante. Un festivo no marca descanso ni modifica tu jornada.</p></details>';
+}
 function renderHist(){
   var mode=H0.mode,dk=H0.day,h='',lab='';
   document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.h===mode)});
@@ -2234,7 +2261,7 @@ function renderHist(){
       grid+='<button type="button" class="mini" data-month="'+y2+'-'+pad(mm)+'"><b>'+cap(MESL[mm-1])+'</b><span class="g">'+g+'</span></button>'}
     var ya=periodAgg(y2+'-01-01',(y2+1)+'-01-01');
     h='<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Días trabajados</small><b>'+ya.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+ya.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+ya.vac+'</b></div><div class="kpi"><small>Días sin información</small><b>'+ya.sin+'</b></div></div><div class="yr">'+grid+'</div><div class="calleg"><span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc)"></u>Descanso o libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span></div>'}
-  $('hLab').textContent=lab;$('hView').innerHTML=h;
+  $('hLab').textContent=lab;$('hView').innerHTML=festivosPeriodo(mode,dk)+h;
 }
 
 /* ---- Finanzas ---- */
