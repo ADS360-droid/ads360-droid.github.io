@@ -11,7 +11,15 @@ function detect(){var c=cfg();if(c.lang==='es'||c.lang==='fr')return c.lang;retu
 var LANG=detect();
 
 var FR={
-"Los datos o la cuenta cambiaron en otra ventana. Recarga antes de continuar.":"Les données ou le compte ont changé dans une autre fenêtre. Rechargez avant de continuer.",
+"Guardando…":"Enregistrement…",
+"Guardado sin confirmar en el disco. No cierres la aplicación todavía.":"Enregistré, sans confirmation du disque. Ne fermez pas encore l’application.",
+"Datos cambiados en otra ventana":"Données modifiées dans une autre fenêtre",
+"Tu historial se sustituyó en otra ventana. Recarga para ver los datos actuales.":"Votre historique a été remplacé dans une autre fenêtre. Rechargez pour voir les données actuelles.",
+"Tu historial se sustituyó en otra ventana. Lo último que has cambiado aquí no se ha guardado. Recarga y vuelve a anotarlo.":"Votre historique a été remplacé dans une autre fenêtre. Votre dernière modification ici n’a pas été enregistrée. Rechargez et saisissez-la de nouveau.",
+"No se pudo guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.":"Enregistrement impossible : le navigateur n’a plus de place. Exportez une copie et libérez de l’espace.",
+"Lo último no se ha podido guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.":"La dernière modification n’a pas pu être enregistrée : le navigateur n’a plus de place. Exportez une copie et libérez de l’espace.",
+"Ese registro cambió o se eliminó en otra ventana. Revísalo: tu último cambio no se ha aplicado.":"Cet enregistrement a été modifié ou supprimé dans une autre fenêtre. Vérifiez-le : votre dernière modification n’a pas été appliquée.",
+"Ese registro ha cambiado después. No se ha deshecho para no perder lo último.":"Cet enregistrement a changé depuis. L’annulation n’a pas été faite, pour ne pas perdre la dernière version.",
 "Recargar":"Recharger",
 "Hay cambios posteriores. Revisa los datos y vuelve a intentarlo.":"Les données ont changé. Vérifiez-les puis réessayez.",
 /* Calendario laboral (2027.3.20) */
@@ -714,6 +722,7 @@ function fecha(s){/* «Sábado, 19 de diciembre de 2026» → «Samedi 19 décem
 function sub(t){return FR[t]!==undefined?FR[t]:fecha(t)}
 /* Frases con datos variables */
 var PAT=[
+ [/^X (\d{1,2} [a-z]{3})$/,function(m){return'M '+fecha(m[1])}],/* miércoles en la vista Semana */
  /* Calendario laboral */
  [/^(.+ de \d{4}): Festivo · (.+?) · (.+)$/,function(m){return fecha(m[1])+' : Férié · '+sub(m[2])+' · '+sub(m[3])}],
  [/^Festivo · (.+?) · (.+)$/,function(m){return'Férié · '+sub(m[1])+' · '+sub(m[2])}],

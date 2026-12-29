@@ -245,7 +245,7 @@ i.k-sol,span.k-sol,.stack .k-sol{background:repeating-linear-gradient(135deg,var
 .mini .g{width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mini .g i{display:block;aspect-ratio:1;border-radius:3px;background:var(--line)}
 .mini .g i.trab{background:var(--night)}.mini .g i.desc{background:var(--acc)}.mini .g i.vac{background:var(--silver)}.mini .g i.sin{background:transparent;border:1px dashed var(--mute)}.mini .g i.fut{opacity:.35}.mini .g i.x{background:transparent}
-html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab{background:#3a5a8c;border-color:#3a5a8c}
+
 .jl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:8px;font-weight:400;min-height:64px}
 .jl .tx{flex:1}
 .jl .tx b{display:block;font-size:15px}
@@ -255,7 +255,9 @@ html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab{backg
 .jl .d small{color:var(--mute);font-size:13px}
 .wrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;font-size:14px;width:100%;text-align:left;background:transparent;border-radius:0;border:0;border-bottom:1px solid var(--line);min-height:52px;font-weight:400}
 .st{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px}
-.st.trab{background:var(--night);color:#fff}.st.desc{background:var(--acc-bg);color:var(--acc)}.st.vac{background:var(--silver);color:#121821}.st.sin{border:1px dashed var(--mute);color:var(--mute)}.st.fut{color:var(--mute)}
+.calleg u.tr{background:var(--night)}.st.trab{background:var(--night);color:#fff}.st.desc{background:var(--acc-bg);color:var(--acc)}.st.vac{background:var(--silver);color:#121821}.st.sin{border:1px dashed var(--mute);color:var(--mute)}.st.fut{color:var(--mute)}
+html[data-mode=dark] .mini .g i.trab,html[data-mode=dark] .cal button.trab,html[data-mode=dark] .st.trab,html[data-mode=dark] .calleg u.tr{background:#3a5a8c;border-color:#3a5a8c}
+@media (prefers-color-scheme:dark){html[data-mode=auto] .mini .g i.trab,html[data-mode=auto] .cal button.trab,html[data-mode=auto] .st.trab,html[data-mode=auto] .calleg u.tr{background:#3a5a8c;border-color:#3a5a8c}}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:560px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kpi{background:var(--soft);border-radius:14px;padding:10px 12px}
@@ -774,6 +776,7 @@ details.etapas>summary .trr::after{content:" ▾"}details.etapas[open]>summary .
 .pz-n .pzn{display:flex;align-items:center;gap:12px;text-align:left;margin-top:8px}.pz-n .pring{width:84px;flex:none;margin:0}
 .pz-n .pin{padding:0 4%}.pz-n .pin .big{font-size:19px!important;white-space:nowrap}.pz-n .pin .pfa,.pz-n .pin svg{display:none}
 .pz-n .pzn .psm{margin:0!important;text-align:left}.pz-n .hxbtn{min-height:44px;padding:0 14px}
+dialog.rev{max-width:360px;width:calc(100% - 40px);border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--card);color:var(--ink)}dialog.rev::backdrop{background:rgba(0,0,0,.6)}dialog.rev h2{margin:0 0 8px;font-size:19px}dialog.rev p{margin:0 0 16px;line-height:1.45}dialog.rev button{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--btn);color:var(--btn-ink);font-weight:650}
 </style>
 <style>
 #debtCard{background:#101615;color:#fff;border:1px solid #283731;color-scheme:dark}
@@ -1045,7 +1048,7 @@ body:has(#v-finanzas:not([hidden])){background:#050607}
 <!-- MÁS -->
 <section class="view" id="v-mas" aria-label="Más" hidden>
   <div class="menu" id="menu"></div>
-  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.21</span></div>
+  <div class="foot"><span id="logoFoot"></span><b>ADS 360 PRO</b>Cada kilómetro cuenta.<br>Creador: Adama D. S. · ADS 360 PRO 2027 · Versión <span id="verFoot">2027.3.22</span></div>
 </section>
 
 <!-- ESTADÍSTICAS -->
@@ -1547,7 +1550,7 @@ function parseEur(s){s=String(s==null?'':s).replace(/[\s€]|eur(os)?/gi,'');if(
   var m=s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/)||s.match(/^(\d+)(?:\.(\d{1,2}))?$/);if(!m)return NaN;
   return Math.round(parseFloat(m[1].replace(/\./g,'')+'.'+(m[2]||'0'))*100)}
 function plateN(p){return String(p||'').toUpperCase().replace(/[\s-]/g,'')}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function uid(){if(typeof UIDF==='function')return UIDF();return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* ================= Datos ================= */
 var canStore=false;
@@ -1598,101 +1601,184 @@ function cleanCards(o,out,same){
   var links=o.cardLinks;if(!links||typeof links!=='object'||Array.isArray(links))return;
   out.fin.forEach(function(f){if(!same[f.id]&&Object.prototype.hasOwnProperty.call(links,f.id)&&ids.has(links[f.id]))out.cardLinks[f.id]=links[f.id]});
 }
-/* 2027.3.20 · Dos ventanas abiertas a la vez: antes la última que guardaba borraba lo de la otra.
-   Se recuerda lo último leído (CRUDO) y cómo quedó aquí (BASE). Si otra ventana ha escrito, se unen registro a registro:
-   lo cambiado aquí se conserva, lo cambiado allí se incorpora. Si una edición llega después de un borrado, no se reconstruye el registro. Entre dos ediciones gana la última. */
-// Una sustitución completa invalida las ventanas anteriores, incluso si estaban suspendidas.
-var GENKEY=KEY+'-revision',generation='',blocked=false,ownerTab='';
-function sessionId(){try{var a=JSON.parse(localStorage.getItem('ads360-auth')||'null');return a&&a.user&&a.user.id||''}catch(e){return ''}}
-try{ownerTab=sessionId()}catch(e){}
+/*<almacen>*/
+/* 2027.3.22 · Guardado seguro.
+   1. Cada guardado se anota al instante, en el mismo toque, en una clave propia («diario»): KEY~hora~ventana. Aunque la aplicación se cierre
+      en ese momento, la anotación queda y se aplica al volver a abrir. Contiene solo lo cambiado: valor anterior y valor nuevo.
+   2. La misma anotación va a la vez a IndexedDB, sin esperar turno. localStorage puede tardar segundos en llegar al disco; IndexedDB avisa cuando
+      ya está escrito. Hasta ese aviso se muestra «Guardando…» y solo después el mensaje de guardado. Si el sistema mata la aplicación, se recupera de ahí.
+   3. Después, por turnos entre ventanas, las anotaciones pasan al historial (KEY) y a su copia completa en IndexedDB.
+   4. Lo que se lee es siempre historial + anotaciones pendientes, así que ninguna ventana trabaja con datos incompletos.
+   Reglas: campo a campo vale lo último guardado; editar un registro ya borrado no lo resucita; borrar con una vista antigua no elimina un cambio posterior.
+   Importar, borrar todo y cambiar de cuenta empiezan un historial nuevo (GENKEY): las ventanas abiertas antes deben recargar. */
+var GENKEY=KEY+'-revision',generation='',blocked=false,SUST='',W=uid(),UIDF=null;
 try{generation=localStorage.getItem(GENKEY)||''}catch(e){}
-function vigente(){
-  if(!canStore)return !blocked;
-  try{if(!blocked&&sessionId()===ownerTab&&(localStorage.getItem(GENKEY)||'')===generation)return true}catch(e){}
-  if(!blocked){
-    blocked=true;undoFn=null;cFn=null;
-    var box=document.createElement('dialog'),btn=document.createElement('button');
-    box.textContent='Los datos o la cuenta cambiaron en otra ventana. Recarga antes de continuar. ';
-    btn.textContent='Recargar';btn.onclick=function(){location.reload()};box.appendChild(btn);
-    document.body.appendChild(box);box.oncancel=function(e){e.preventDefault()};box.showModal();
-  }
+function vigente(alGuardar){
+  if(blocked)return false;if(!canStore)return true;
+  try{if((localStorage.getItem(GENKEY)||'')===generation)return true}catch(e){return true}
+  blocked=true;undoFn=null;cFn=null;
+  var d=document.createElement('dialog'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');
+  d.className='rev';h.textContent='Datos cambiados en otra ventana';
+  p.textContent=alGuardar?'Tu historial se sustituyó en otra ventana. Lo último que has cambiado aquí no se ha guardado. Recarga y vuelve a anotarlo.':'Tu historial se sustituyó en otra ventana. Recarga para ver los datos actuales.';
+  b.type='button';b.className='pri';b.textContent='Recargar';b.onclick=function(){location.reload()};d.appendChild(h);d.appendChild(p);d.appendChild(b);
+  document.body.appendChild(d);d.oncancel=function(e){e.preventDefault()};if(d.showModal)d.showModal();else d.setAttribute('open','');
   return false
 }
 function nuevaRevision(){
-  if(!vigente())return false;
-  if(canStore){var g=uid();try{localStorage.setItem(GENKEY,g);generation=g}catch(e){toast('No se pudo guardar en este navegador. Exporta una copia.');return false}}
+  if(!vigente(true))return false;
+  if(canStore){var g=uid();try{localStorage.setItem(GENKEY,g);generation=SUST=g}catch(e){sinSitio();return false}}
   undoFn=null;return true
 }
 function revisionActual(){return [generation,MODE,JSON.stringify(S),JSON.stringify(CFG),canStore?localStorage.getItem(CFGKEY):null]}
 function sinCambios(r){
-  if(!vigente())return false;
+  if(!vigente(true))return false;
   absorbe(MODE==='sim'?SIMKEY:KEY);
   if(r[0]!==generation||r[1]!==MODE||r[2]!==snap()||r[3]!==JSON.stringify(CFG)||canStore&&localStorage.getItem(CFGKEY)!==r[4]){
     render();toast('Hay cambios posteriores. Revisa los datos y vuelve a intentarlo.');return false}
   return true
 }
-var pendientes={},mezclado=false;
-addEventListener('beforeunload',function(e){
-  if(Object.keys(pendientes).length){e.preventDefault();e.returnValue=''}
-});
-var CRUDO={},BASE={};
-function junta(T,b,o){var J=JSON.stringify,own=function(m,k){return Object.prototype.hasOwnProperty.call(m,k)};
-  function ix(a){var m=Object.create(null);(a||[]).forEach(function(x){m[x.id]=x});return m}
-  ['jor','fin','fuel','trips','nights','veh','debts','cards'].forEach(function(k){var B=ix(b[k]),O=ix(o[k]),M0=ix(T[k]),out=[];
-    (T[k]||[]).forEach(function(x){var y=B[x.id],z=O[x.id];if(y&&!z)return;if(!y||J(y)!==J(x))out.push(x);else if(z)out.push(J(z)===J(y)?x:z)});
-    (o[k]||[]).forEach(function(z){if(!M0[z.id]&&(!B[z.id]||J(B[z.id])!==J(z)))out.push(z)});T[k]=out});
-  ['free','comp','cardLinks'].forEach(function(k){var B=b[k]||{},O=o[k]||{},A=T[k]||(T[k]={});
-    Object.keys(A).forEach(function(q){if(own(B,q)){if(!own(O,q))delete A[q];else if(J(B[q])===J(A[q]))A[q]=O[q]}});
-    Object.keys(O).forEach(function(q){if(!own(A,q)&&(!own(B,q)||J(B[q])!==J(O[q])))A[q]=O[q]})});
-  T.jor.sort(function(a,b){return(a.sd+a.st)<(b.sd+b.st)?-1:(a.sd+a.st)>(b.sd+b.st)?1:0});
-  var ac=T.jor.filter(function(j){return j.active});if(ac.length>1)ac.slice(0,-1).forEach(function(j){j.active=false})}
-function absorbe(k){if(!vigente())return false;var T=k===SIMKEY?SIM:REAL,t=null;try{t=localStorage.getItem(k);if(!t||t===CRUDO[k]||!BASE[k])return false;
-    var o=clean(JSON.parse(t));if(!o)return false;mezclado=true;junta(T,JSON.parse(BASE[k]),o);CRUDO[k]=t;BASE[k]=JSON.stringify(o);return true}catch(e){return false}}
-// El bloqueo cubre lectura, unión y escritura. Al obtenerlo se vuelve a leer el disco.
-// Conservamos la última petición de esta ventana si llega otra antes de entrar.
-function guarda(k){
-  if(!vigente())return;
-  absorbe(k);
-  var rev=generation;
-  function escribir(){
-    if(!vigente()||rev!==generation)return;
-    var cambio=absorbe(k),t=JSON.stringify(k===SIMKEY?SIM:REAL);
-    if(!vigente())return;
-    localStorage.setItem(k,t);CRUDO[k]=BASE[k]=t;
-    if(cambio&&!document.querySelector('.sheet.on'))render()
-  }
-  var ticket={};pendientes[k]=ticket;
-  function publicar(){
-    if(pendientes[k]!==ticket)return;
-    try{escribir()}finally{delete pendientes[k]}
-  }
-  function fallo(){
-    if(pendientes[k]===ticket)delete pendientes[k];
-    toast('No se pudo guardar en este navegador. Exporta una copia.')
-  }
-  if(navigator.locks&&navigator.locks.request){
-    navigator.locks.request(k,publicar).catch(fallo);return
-  }
-  // Sin Web Locks, IndexedDB serializa las secciones críticas de las ventanas.
-  // El almacén permanece vacío. Las jornadas siguen exclusivamente en su clave habitual.
-  if(typeof indexedDB==='undefined'){publicar();return}
-  try{
-    var req=indexedDB.open('ads360-coordinacion',1);
-    req.onupgradeneeded=function(){req.result.createObjectStore('turno')};
-    req.onerror=fallo;
-    req.onsuccess=function(){
-      var db=req.result;
-      try{
-        var tx=db.transaction('turno','readwrite');
-        tx.onabort=fallo;
-        tx.objectStore('turno').get(k).onsuccess=function(){try{publicar()}catch(e){fallo()}};
-      }catch(e){fallo()}finally{db.close()}
-    }
-  }catch(e){fallo()}
-}
-var LOADFAIL=false;function load(k){if(!canStore)return emptyData();var r=null;BASE[k]=JSON.stringify(emptyData());try{r=localStorage.getItem(k);if(r){var o=clean(JSON.parse(r));if(o){delete o.bad;delete o.dup;CRUDO[k]=r;BASE[k]=JSON.stringify(o);return o}}}catch(e){}if(r){LOADFAIL=true;BASE[k]='';try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',r)}catch(e){}}return emptyData()}
-var REAL=load(KEY),SIM=load(SIMKEY),MODE='real',S=REAL;
-if(canStore){try{var c0=JSON.parse(localStorage.getItem(CFGKEY)||'null');if(c0&&typeof c0==='object')Object.keys(CFG).forEach(function(k){if(c0[k]!==undefined&&typeof c0[k]===typeof CFG[k]||(k==='budget'||k==='saveGoal')&&(c0[k]===null||typeof c0[k]==='number'))CFG[k]=c0[k]})}catch(e){}
+var LISTAS=['jor','fin','fuel','trips','nights','veh','debts','cards'],MAPAS=['free','comp','cardLinks'],JS=JSON.stringify;
+var BP={},G={},NV={},VISTO={},LEIDO={},T0=0,TUR={},RETRASO={},NOSITIO=false;
+function datos(k){return k===SIMKEY?SIM:REAL}
+function hsh(s){var h=0x811c9dc5,q=5381;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h=Math.imul(h^c,0x01000193);q=Math.imul(q,33)+c|0}return(h>>>0).toString(36)+(q>>>0).toString(36)+s.length.toString(36)}
+function lim(o){var c=clean(o);if(c){delete c.bad;delete c.dup}return c}
+function plano(o){var p={};LISTAS.forEach(function(k){var m=p[k]=Object.create(null);(o[k]||[]).forEach(function(x){m[x.id]=JS(x)})});
+  MAPAS.forEach(function(k){var m=p[k]=Object.create(null),a=o[k]||{};Object.keys(a).forEach(function(q){m[q]=JS(a[q])})});return p}
+/* Diferencias entre dos estados: [tipo, id, antes, después]. Vacío = no existe. */
+function cambios(b,a){var L=[];LISTAS.concat(MAPAS).forEach(function(k){var B=b[k],A=a[k];
+  Object.keys(A).forEach(function(i){if(B[i]!==A[i])L.push([k,i,B[i]||'',A[i]])});Object.keys(B).forEach(function(i){if(!(i in A))L.push([k,i,B[i],''])})});return L}
+function esObj(x){return!!x&&typeof x==='object'&&!Array.isArray(x)}
+function conIds(L){return Array.isArray(L)&&L.every(function(x){return esObj(x)&&x.id!=null})}
+/* Unión campo a campo: b = antes, a = lo que se guarda, c = lo que hay ahora. */
+function une(b,a,c){
+  if(JS(a)===JS(b))return c;if(JS(c)===JS(b))return a;
+  if(esObj(b)&&esObj(a)&&esObj(c)){var r={};Object.keys(c).concat(Object.keys(a)).forEach(function(q){if(q in r)return;var ia=q in a,ib=q in b,ic=q in c;
+      if(ia&&ic)r[q]=ib?une(b[q],a[q],c[q]):a[q];else if(ia){if(!ib||JS(a[q])!==JS(b[q])&&!esObj(a[q]))r[q]=a[q]}else if(!ib||JS(c[q])!==JS(b[q]))r[q]=c[q]});return r}
+  if(conIds(b)&&conIds(a)&&conIds(c)){var ix=function(L){var m=Object.create(null);L.forEach(function(x){m[x.id]=x});return m},B=ix(b),A=ix(a),C=ix(c),out=[];
+    c.forEach(function(x){if(x.id in A)out.push(x.id in B?une(B[x.id],A[x.id],x):A[x.id]);else if(!(x.id in B)||JS(B[x.id])!==JS(x))out.push(x)});
+    /* La misma actividad cerrada en las dos ventanas es un solo tramo, aunque cada una le diera su identificador. */
+    a.forEach(function(x){if(!(x.id in C)&&!(x.id in B)&&!c.some(function(y){return!(y.id in B)&&x.type!==undefined&&y.type===x.type&&y.sd===x.sd&&y.st===x.st}))out.push(x)});return out}
+  return a}
+function copia(e){var o=Object.assign({},e.o),p={};LISTAS.forEach(function(k){o[k]=(e.o[k]||[]).slice();p[k]=Object.assign(Object.create(null),e.p[k])});
+  MAPAS.forEach(function(k){o[k]=Object.assign({},e.o[k]);p[k]=Object.assign(Object.create(null),e.p[k])});return{o:o,p:p}}
+/* Aplica los cambios sobre un estado (copia) y devuelve los que no se pueden aplicar. */
+function aplica(e,L){var no=[];L.forEach(function(x){var k=x[0],i=x[1],b=x[2],a=x[3],c=e.p[k][i],lista=LISTAS.indexOf(k)>=0,v;
+    if(!a){if(c===undefined)return;if(c!==b){no.push(x);return}delete e.p[k][i];if(lista)e.o[k]=e.o[k].filter(function(z){return z.id!==i});else delete e.o[k][i];return}
+    if(c===a)return;if(b&&c===undefined){no.push(x);return}
+    v=JSON.parse(a);
+    if(b&&c!==b){v=une(JSON.parse(b),v,JSON.parse(c));if(k==='jor')v=cleanJ(v)||JSON.parse(a);else if(k==='debts')v=cleanDebt(v)||JSON.parse(a)}
+    if(lista){if(c===undefined)e.o[k].push(v);else e.o[k]=e.o[k].map(function(z){return z.id===i?v:z})}else e.o[k][i]=v;
+    e.p[k][i]=JS(v)});
+  var ac=e.o.jor.filter(function(j){return j.active});if(ac.length>1)ac.slice(0,-1).forEach(function(j){var n=Object.assign({},j,{active:false});e.o.jor[e.o.jor.indexOf(j)]=n;e.p.jor[n.id]=JS(n)});
+  return no}
+/* Lectura del historial tal como está escrito. Mismo texto, mismo resultado (también los identificadores que falten). */
+function interpreta(raw){var m={raw:raw,o:emptyData(),bad:false,ap:{}};if(!raw){m.p=plano(m.o);return m}
+  var n=0,h=hsh(raw);UIDF=function(){return'h'+h+(n++).toString(36)};
+  try{var o=JSON.parse(raw),x=lim(o);if(x){m.o=x;var q=esObj(o._)?o._:{};if(typeof q.n==='number'){m.n=q.n;if(q.g)m.g=q.g;if(esObj(q.ap))m.ap=q.ap}}else m.bad=true}catch(e){m.bad=true}
+  UIDF=null;m.p=plano(m.o);return m}
+function lectura(k){var raw=localStorage.getItem(k),c=LEIDO[k];return c&&c.raw===raw?c:LEIDO[k]=interpreta(raw)}
+function diario(k){var L=[],pre=k+'~';for(var i=0;i<localStorage.length;i++){var q=localStorage.key(i);if(q&&q.slice(0,pre.length)===pre)L.push(q)}
+  return L.map(function(q){var e=null;try{e=JSON.parse(localStorage.getItem(q))}catch(x){}return e&&typeof e.t==='number'&&(e.all||Array.isArray(e.ops))?Object.assign(e,{q:q}):{q:q,t:0,w:'',ops:[],mal:1}})
+    .sort(function(a,b){return a.t-b.t||(a.w<b.w?-1:1)})}
+/* Aplica las anotaciones que el historial todavía no tiene. */
+function suma(m,D){var e=copia(m),g=m.g,ap=Object.assign({},m.ap),ks='',no={},nul=0;
+  D.forEach(function(d){if(d.mal||d.t<=(ap[d.w]||0))return;ap[d.w]=d.t;ks+=d.q+' ';
+    if(d.all){var c=lim(d.all);if(c){e={o:c,p:plano(c)};g=d.g;nul=d.nul||0}return}
+    if(g!==undefined&&d.g!==g)return;if(d.ops.length)nul=0;no[d.q]=aplica(e,d.ops)});
+  return{o:e.o,p:e.p,g:g,ap:ap,ks:ks,no:no,nul:nul}}
+/* Lleva a la memoria de esta ventana un estado, conservando los mismos objetos (puede haber un formulario abierto sobre ellos). */
+function parchea(x,z){Object.keys(x).forEach(function(q){if(!(q in z))delete x[q]});
+  Object.keys(z).forEach(function(q){var a=x[q],b=z[q];if(JS(a)===JS(b))return;if(esObj(a)&&esObj(b))parchea(a,b);
+    else if(conIds(a)&&conIds(b))x[q]=b.map(function(y){var v=a.filter(function(w){return w.id===y.id})[0];if(!v)return y;parchea(v,y);return v});else x[q]=b})}
+function pon(T,PT,e){LISTAS.forEach(function(k){var m=Object.create(null);(T[k]||[]).forEach(function(x){m[x.id]=x});
+    T[k]=e.o[k].map(function(z){var x=m[z.id],t=e.p[k][z.id];if(x&&PT[k][z.id]===t)return x;var n=JSON.parse(t);if(!x)return n;parchea(x,n);return x})});
+  MAPAS.forEach(function(k){var A=T[k]||(T[k]={});Object.keys(A).forEach(function(q){if(!(q in e.p[k]))delete A[q]});Object.keys(e.p[k]).forEach(function(q){if(PT[k][q]!==e.p[k][q])A[q]=JSON.parse(e.p[k][q])})})}
+/* Incorpora lo guardado por otras ventanas. Lo cambiado aquí y aún sin guardar se conserva. */
+function absorbe(k){if(!canStore||!BP[k]||!vigente())return false;
+  try{var m=lectura(k),D=diario(k),e,v=VISTO[k],ks;RETRASO[k]=false;
+    ks=D.filter(function(d){return!d.mal&&d.t>(m.ap[d.w]||0)}).map(function(d){return d.q+' '}).join('');if(v&&v.m===m&&v.ks===ks)return false;
+    if(m.bad)return false;
+    /* Otra pestaña va por delante y aquí ha llegado un texto anterior: no es un borrado, se espera y se repara. */
+    if(m.n!==undefined&&m.n<(NV[k]||0)){RETRASO[k]=true;turno(k);return false}
+    e=suma(m,D);var T=datos(k),PT=plano(lim(T)),loc=cambios(BP[k],PT),cam=cambios(BP[k],e.p).length>0;
+    NV[k]=m.n;G[k]=e.g;VISTO[k]={m:m,ks:ks,no:e.no};BP[k]=e.p;
+    if(loc.length){e=copia(e);aplica(e,loc)}
+    if(cam)pon(T,PT,e);return cam}catch(x){return false}}
+function sinSitio(){NOSITIO=true;setTimeout(function(){toast('No se pudo guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.')},0)}
+function guarda(k,nul){
+  if(!vigente(true))return false;
+  var c=lim(datos(k))||emptyData(),P=plano(c),D=diario(k),e={w:W};
+  if(SUST){e.g=SUST;e.all=c;if(nul)e.nul=1}else{e.g=G[k];e.ops=cambios(BP[k],P);if(!e.ops.length){absorbe(k);return true}}
+  e.t=T0=Math.max(Date.now(),T0+1,D.length?D[D.length-1].t+1:0);e.q=k+'~'+e.t+'~'+W;
+  try{localStorage.setItem(e.q,JS({w:e.w,g:e.g,t:e.t,ops:e.ops,all:e.all,nul:e.nul}))}
+  catch(x){/* sin sitio para la anotación: se intenta directamente sobre el historial, que ocupa casi lo mismo que antes */
+    try{var m=lectura(k),r=suma(m,D.concat([e]));localStorage.setItem(k,texto(r,Math.max(m.n||0,NV[k]||0)+1))}catch(y){sinSitio();return false}}
+  NOSITIO=false;if(SUST){SUST='';G[k]=e.g}BP[k]=P;VISTO[k]=null;absorbe(k);
+  var no=VISTO[k]&&VISTO[k].no&&VISTO[k].no[e.q];
+  if(no&&no.length)setTimeout(function(){render();toast('Ese registro cambió o se eliminó en otra ventana. Revísalo: tu último cambio no se ha aplicado.')},0);
+  apunta(e);turno(k);return true}
+function texto(r,n){var a=Object.keys(r.ap).sort(function(x,y){return r.ap[y]-r.ap[x]}).slice(0,60),ap={};a.forEach(function(w){ap[w]=r.ap[w]});return JS(Object.assign({},r.o,{_:{n:n,g:r.g,ap:ap}}))}
+/* A quién pertenecen los registros de este móvil. La copia de otra cuenta nunca se recupera. */
+function dueno(){try{var m=/"uid":"([^"]*)"/.exec(localStorage.getItem('ads360-sync-state')||'');return m?m[1]:''}catch(e){return''}}
+/* Con el turno concedido: qué hay que escribir. rec = copia de IndexedDB. */
+function consolida(k,rec,J){
+  if(!vigente())return null;
+  var m=lectura(k),D=diario(k),yo=dueno(),qj=(J||[]).map(function(e){return e.q}),atras=rec&&(!m.raw||m.bad||(m.n!==undefined?m.n<rec.n:rec.h0===hsh(m.raw))),usa=atras&&rec.txt&&rec.own===dueno();
+  if(atras&&m.n!==undefined&&(m.g||'')!==(rec.g||'')&&(TUR[k+'i']=(TUR[k+'i']||0)+1)<4)return{espera:1};
+  TUR[k+'i']=0;
+  /* Anotaciones que solo quedaron en IndexedDB porque la aplicación murió. Las de otra cuenta se descartan. */
+  (J||[]).forEach(function(e){if(e.own===yo&&!D.some(function(d){return d.q===e.q}))D.push(e)});D.sort(function(a,b){return a.t-b.t||(a.w<b.w?-1:1)});
+  var src=m;if(usa){src=interpreta(rec.txt);if(src.bad){usa=false;src=m}}
+  if(src.bad&&!D.length)return null;
+  if(rec&&rec.ap&&(m.n===undefined||rec.n>m.n)&&!usa&&!atras)src=Object.assign({},m,{ap:Object.assign({},rec.ap,m.ap)});
+  var r=suma(src,D),n=Math.max(m.n||0,rec&&rec.n||0),qs=D.map(function(d){return d.q}).concat(qj);
+  if(!r.ks&&!usa){if(m.n===undefined||rec&&rec.n>=m.n&&!atras)return qs.length?{qs:qs}:null;if(!atras)return{rec:{n:m.n,g:m.g,ap:m.ap,own:dueno(),txt:m.raw,h0:rec&&rec.h0},qs:qs}}
+  var t=texto(r,n+1);
+  return{n:n+1,txt:t,qs:qs,rec:{n:n+1,g:r.g,ap:r.ap,own:dueno(),txt:r.nul?null:t,h0:m.n===undefined&&m.raw?hsh(m.raw):rec&&rec.h0}}}
+function escribe(k,x,disco){
+  if(x.espera){setTimeout(function(){turno(k)},300);return}
+  if(x.txt&&!((lectura(k).n||0)>=x.n)){try{localStorage.setItem(k,x.txt)}catch(e){sinSitio();return}LOADFAIL=false}
+  if(disco||navigator.locks&&navigator.locks.request){x.qs.forEach(function(q){localStorage.removeItem(q)});alDia();return}
+  /* Navegador sin turnos: antes de retirar una anotación se comprueba que nadie ha pisado el historial entre tanto. */
+  setTimeout(function(){var m=lectura(k),D=diario(k);D.forEach(function(d){if(d.mal||d.t<=(m.ap[d.w]||0))localStorage.removeItem(d.q)});alDia();
+    if(D.some(function(d){return!d.mal&&d.t>(m.ap[d.w]||0)}))setTimeout(function(){turno(k)},Math.random()*300)},400)}
+/* Confirmación: cada anotación se escribe en IndexedDB en el acto y se espera a que el navegador diga que está en disco. */
+var PEND={},DUDA=false,AVISO=null;
+function pendiente(){return Object.keys(PEND).length>0}
+function confirma(q,mal){if(!PEND[q])return;clearTimeout(PEND[q]);delete PEND[q];DUDA=!!mal||DUDA&&pendiente();if(!pendiente()&&AVISO){var f=AVISO;AVISO=null;f(DUDA)}}
+function espera(q){if(PEND[q])clearTimeout(PEND[q]);PEND[q]=setTimeout(function(){confirma(q,true)},6000)||1}
+function apunta(e){if(e.nul)return;/* cerrar sesión borrando no deja copia */
+  espera(e.q);function mal(){confirma(e.q,true)}
+  try{var x=JSON.parse(JS({w:e.w,g:e.g,t:e.t,ops:e.ops,all:e.all}));x.q=e.q;x.own=dueno();
+    abreBD().then(function(d){var t=d.transaction('j','readwrite',{durability:'strict'});t.objectStore('j').put(x,e.q);t.oncomplete=function(){confirma(e.q)};t.onerror=t.onabort=mal}).catch(function(){BD=null;mal()})}catch(y){mal()}}
+/* Turno único entre ventanas: Web Locks si existe y, además, una transacción de IndexedDB. Si algo no responde en 4 s, se sigue sin la copia. */
+var BD=null;
+function abreBD(){return BD||(BD=new Promise(function(res,rej){var r=indexedDB.open('ads360-respaldo',1);r.onupgradeneeded=function(){r.result.createObjectStore('d');r.result.createObjectStore('j')};
+  r.onerror=r.onblocked=function(){BD=null;rej(r.error)};r.onsuccess=function(){var d=r.result;d.onversionchange=d.onclose=function(){try{d.close()}catch(e){}BD=null};res(d)}}))}
+function conTurno(k,fn,fin){
+  function paso(){return new Promise(function(res){var hecho=false,out=null,reloj=setTimeout(function(){cierra(!out)},4000);
+    function cierra(solo,disco){if(hecho)return;hecho=true;clearTimeout(reloj);try{if(solo)out=fn(null);if(out)fin(out,!!disco)}catch(e){}res()}
+    if(typeof indexedDB==='undefined'||!indexedDB){cierra(true);return}
+    try{abreBD().then(function(d){if(hecho)return;var t;try{t=d.transaction(['d','j'],'readwrite',{durability:'strict'})}catch(e){BD=null;cierra(true);return}
+      var s=t.objectStore('d'),j=t.objectStore('j'),g=s.get(k),a=j.getAll(IDBKeyRange.bound(k+'~',k+'~\uffff'));a.onsuccess=function(){if(hecho){try{t.abort()}catch(e){}return}
+        out=fn(g.result||null,a.result);if(out&&out.rec)s.put(out.rec,k);if(out&&out.qs&&!out.espera)out.qs.forEach(function(q){j.delete(q)})};
+      t.oncomplete=function(){cierra(false,true)};t.onerror=t.onabort=function(){cierra(!out)}},function(){cierra(true)})}catch(e){cierra(true)}})}
+  try{if(navigator.locks&&navigator.locks.request)return navigator.locks.request('ads360:'+k,paso).catch(paso)}catch(e){}
+  return paso()}
+function turno(k){if(!canStore)return;if(TUR[k]){TUR[k]=2;return}TUR[k]=1;var f=function(){var otra=TUR[k]===2;TUR[k]=0;if(otra)turno(k)};
+  conTurno(k,function(rec,J){return consolida(k,rec,J)},function(x,disco){escribe(k,x,disco)}).then(f,f)}
+function carga(k){if(!canStore){BP[k]=plano(emptyData());return emptyData()}
+  try{var m=lectura(k),e=suma(m,diario(k));BP[k]=e.p;G[k]=e.g;NV[k]=m.n;VISTO[k]={m:m,ks:e.ks,no:{}};
+    if(m.bad){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',m.raw)}catch(x){}}
+    return JSON.parse(JS(e.o))}catch(x){BP[k]=plano(emptyData());return emptyData()}}
+/* Con un formulario abierto no se toca nada: se incorpora al guardarlo o al cerrarlo. */
+function alDia(){if(!canStore||ocupado())return;var a=absorbe(KEY),b=absorbe(SIMKEY);if(a||b)render()}
+function ocupado(){return!!document.querySelector('.sheet.on')}
+/*</almacen>*/
+var LOADFAIL=false;
+var REAL=carga(KEY),SIM=carga(SIMKEY),MODE='real',S=REAL;
+function leeCfg(c0){if(c0&&typeof c0==='object')Object.keys(CFG).forEach(function(k){if(c0[k]!==undefined&&typeof c0[k]===typeof CFG[k]||(k==='budget'||k==='saveGoal')&&(c0[k]===null||typeof c0[k]==='number'))CFG[k]=c0[k]})}
+if(canStore){try{leeCfg(JSON.parse(localStorage.getItem(CFGKEY)||'null'))}catch(e){}
   try{var u0=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u0&&!localStorage.getItem(CFGKEY)){['theme','smetric','smode'].forEach(function(k){if(typeof u0[k]==='string')CFG[k]=u0[k]})}}catch(e){}}
 if(!Array.isArray(CFG.th))CFG.th=[60,30,15,10,5];
 /* 2027.3.0 · El saludo usa el nombre de cada usuario. Antes «Sanogo» era el valor por defecto y aparecía a todos. */
@@ -1702,10 +1788,25 @@ function normName(){var n=String(CFG.name||'').trim(),drv=String(CFG.prof&&CFG.p
 normName();
 function who(){return CFG.name||(CFG.lang==='fr'?'chauffeur':'conductor')}
 var AC={};try{AC=JSON.parse(localStorage.getItem(ACKEY)||'{}')||{}}catch(e){AC={}}
-function save(){if(!vigente()||!canStore)return;try{guarda(MODE==='sim'?SIMKEY:KEY)}catch(e){canStore=false;toast('No se pudo guardar en este navegador. Exporta una copia.')}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
-var CFGB=JSON.stringify(CFG),CFGT=null;try{CFGT=localStorage.getItem(CFGKEY)}catch(e){}/* igual que con los registros: un ajuste que aquí no se ha tocado no pisa el de otra ventana */
-function saveCfg(){if(!vigente()||!canStore)return;try{var t=localStorage.getItem(CFGKEY);if(t&&t!==CFGT){var b=JSON.parse(CFGB),o=JSON.parse(t);Object.keys(CFG).forEach(function(k){if(o&&o[k]!==undefined&&JSON.stringify(b[k])===JSON.stringify(CFG[k]))CFG[k]=o[k]})}}catch(e){}
-  try{localStorage.setItem(CFGKEY,CFGT=CFGB=JSON.stringify(CFG))}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+function save(){if(!vigente(true)||!canStore)return;try{guarda(MODE==='sim'?SIMKEY:KEY)}catch(e){sinSitio()}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+/* Ajustes: cada campo por separado. Lo que aquí no se ha tocado no pisa lo de otra ventana y, si dos guardan en el mismo instante, el campo perdido se repone.
+   _n numera los guardados para poder recuperar el último de IndexedDB si el sistema mata la aplicación. */
+var CFGB=JSON.stringify(CFG),CFGT=null,CFGC={},CFGH='';try{CFGT=localStorage.getItem(CFGKEY)}catch(e){}
+function cfgDisco(){try{var t=localStorage.getItem(CFGKEY),o=JSON.parse(t||'null');return{t:t,o:esObj(o)?o:null}}catch(e){return{t:null,o:null}}}
+function saveCfg(){if(!vigente(true)||!canStore)return;var d=cfgDisco(),b=JSON.parse(CFGB);
+  Object.keys(CFG).forEach(function(k){if(JS(b[k])!==JS(CFG[k]))CFGC[k]={b:JS(b[k]),t:Date.now()};else if(d.o&&d.t!==CFGT&&d.o[k]!==undefined)CFG[k]=d.o[k]});escribeCfg(d);
+  try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}
+function escribeCfg(d){if(d.o&&d.o._n===undefined)CFGH=hsh(d.t);var t=JS(Object.assign({},CFG,{_n:(d.o&&d.o._n||0)+1}));
+  try{localStorage.setItem(CFGKEY,t);CFGT=t;CFGB=JS(CFG)}catch(e){sinSitio();return}espera('c');turnoCfg()}
+function reponCfg(){if(!vigente())return;var d=cfgDisco(),falta=false;if(!d.o||d.t===CFGT)return;
+  Object.keys(CFGC).forEach(function(k){var c=CFGC[k];if(Date.now()-c.t>1500)delete CFGC[k];else if(JS(d.o[k])===c.b&&JS(CFG[k])!==c.b)falta=true});if(!falta)return;
+  var b=JSON.parse(CFGB);Object.keys(CFG).forEach(function(k){if(!CFGC[k]&&JS(b[k])===JS(CFG[k])&&d.o[k]!==undefined)CFG[k]=d.o[k]});escribeCfg(d)}
+function turnoCfg(){if(TUR.c){TUR.c=2;return}TUR.c=1;var bien=false,f=function(){var otra=TUR.c===2;TUR.c=0;if(otra)turnoCfg();else confirma('c',!bien)};
+  conTurno(CFGKEY,function(rec){bien=false;if(!vigente())return null;reponCfg();var d=cfgDisco(),n=d.o&&d.o._n;
+    if(rec&&rec.txt&&rec.own===dueno()&&rec.g===generation&&(!d.o||(n===undefined?rec.h0===hsh(d.t):n<rec.n)))return{txt:rec.txt};
+    if(n===undefined||rec&&rec.n===n&&rec.g===generation){bien=!!rec;return null}
+    return{rec:{n:n,txt:d.t,own:dueno(),g:generation,h0:CFGH||rec&&rec.h0}}},
+   function(x,disco){bien=disco;if(!x.txt)return;try{localStorage.setItem(CFGKEY,x.txt);leeCfg(JSON.parse(x.txt));CFGT=x.txt;CFGB=JS(CFG);normName();render()}catch(e){}}).then(f,f)}
 function saveAc(){if(!canStore)return;try{localStorage.setItem(ACKEY,JSON.stringify(AC))}catch(e){}}
 var persisted=null;
 if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){persisted=p},function(){})}
@@ -2349,10 +2450,10 @@ function vacInfo(y){var c=labCfg(),tk=todayK(),r={hechas:0,previstas:0,choque:[]
 function vacPlan(L){var r={nuevos:[],ya:0,otros:0,jor:0};L.forEach(function(d){if(S.free[d]==='vacaciones')r.ya++;else if(S.free[d])r.otros++;else if(dayStatus(d).s==='trab')r.jor++;else r.nuevos.push(d)});return r}
 function rango(a,b){var L=[];for(var d=a;d<=b;d=addDays(d,1))L.push(d);return L}
 function vacPon(L){absorbe(MODE==='sim'?SIMKEY:KEY);buildAll();var p=vacPlan(L),T=S;if(!p.nuevos.length)return p;p.nuevos.forEach(function(d){S.free[d]='vacaciones'});save();render();
-  toast('Vacaciones marcadas: '+nd(p.nuevos.length),function(){if(S!==T&&MODE==='sim')return;p.nuevos.forEach(function(d){if(S.free[d]==='vacaciones')delete S.free[d]});save();render()},true);return p}
+  toast('Vacaciones marcadas: '+nd(p.nuevos.length),function(){if(S!==T&&MODE==='sim')return;p.nuevos.forEach(function(d){if(S.free[d]==='vacaciones')delete S.free[d]});save();render()});return p}
 function vacQuita(a,b){var L=Object.keys(S.free).filter(function(d){return d>=a&&d<=b&&S.free[d]==='vacaciones'});if(!L.length)return;
   confirmDlg('¿Quitar estas vacaciones?',sd(a)+' → '+sd(b)+' · '+nd(L.length),'Quitar',function(){L=L.filter(function(d){return S.free[d]==='vacaciones'});L.forEach(function(d){delete S.free[d]});save();render();
-    toast('Vacaciones quitadas: '+nd(L.length),function(){L.forEach(function(d){if(!S.free[d]&&dayStatus(d).s!=='trab')S.free[d]='vacaciones'});save();render()},true)})}
+    toast('Vacaciones quitadas: '+nd(L.length),function(){L.forEach(function(d){if(!S.free[d]&&dayStatus(d).s!=='trab')S.free[d]='vacaciones'});save();render()})})}
 /* Puentes: tramos de días sin trabajo que contienen un festivo en día laborable, uniendo huecos de hasta 4 días de trabajo.
    Se ofrecen los que rinden al menos un 25 % más que una semana normal (de lunes a viernes: 9 días por 5; de lunes a sábado: 8 por 6)
    y no los que otro mejora con los mismos festivos y el mismo gasto. */
@@ -2403,7 +2504,9 @@ $('fL').onsubmit=function(e){e.preventDefault();var s=[],t=$('lDias').value.trim
   if(!s.length){$('eL').textContent='Elige al menos un día de trabajo.';return}if(t&&!(/^\d{1,2}$/.test(t)&&+t>0)){$('eL').textContent='Escribe un número entre 1 y 99, o déjalo vacío.';return}
   CFG.lab={sem:s,dias:t?+t:null,modo:$('lModo').querySelector('[aria-pressed=true]').dataset.lm};saveCfg();closeS('sL');render();toast('Ajustes laborales guardados')};
 /* Otra ventana ha guardado: se incorpora sin tocar lo que se está escribiendo aquí. */
-addEventListener('storage',function(e){if(!vigente()||!canStore||(e.key!==KEY&&e.key!==SIMKEY))return;if(absorbe(e.key)&&!document.querySelector('.sheet.on'))render()});
+addEventListener('storage',function(e){if(!canStore||!vigente()||!e.key)return;if(e.key===CFGKEY)reponCfg();else if(e.key.indexOf(KEY)===0||e.key.indexOf(SIMKEY)===0)alDia()});
+['pageshow','focus'].forEach(function(n){addEventListener(n,function(){if(vigente())alDia()})});
+setTimeout(function(){turno(KEY);turno(SIMKEY);turnoCfg()},0);
 function renderHist(){
   var mode=H0.mode,dk=H0.day,h='',lab='';
   document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.h===mode)});
@@ -2430,14 +2533,14 @@ function renderHist(){
     for(var i=0;i<lead;i++)cells+='<span></span>';
     for(var d=1;d<=daysIn(y,m);d++){var k=mk+'-'+pad(d),s=dayStatus(k),fe=festivo(k);cells+='<button type="button" data-day="'+k+'" '+(fe?'data-festivo ':'')+'class="'+s.s+(k===sel?' sel':'')+'" aria-label="'+esc(fmtDay(k)+': '+(fe?'Festivo · '+fe.n+' · ':'')+(s.mark?FREE[s.mark]:ST_L[s.s]))+'">'+d+(s.inc?'<i></i>':s.pd?'<i class="p"></i>':'')+'</button>'}
     var a=monthAgg(y,m),JM=M.A.filter(function(r){return r.J.sd.slice(0,7)===mk}).reverse();
-    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg">'+(FESTIVOS[y]?'<span><u class="fe"></u>Festivo (Sevilla capital)</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
+    h='<div class="card"><div class="cal">'+cells+'</div><div class="calleg">'+(FESTIVOS[y]?'<span><u class="fe"></u>Festivo (Sevilla capital)</span>':'')+'<span><u class="tr"></u>Trabajado</span><span><u style="background:var(--acc-bg);border:1px solid var(--acc)"></u>Descanso o día libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span><span><u style="background:var(--bad);border-radius:50%;width:8px;height:8px"></u>Incidencia</span><span><u style="background:var(--k-pausa);border-radius:50%;width:8px;height:8px"></u>Pendiente</span></div></div>'+
       '<div class="card"><div class="kpis"><div class="kpi"><small>Conducción</small><b>'+esc(fmtD(a.tot.cond))+'</b></div><div class="kpi"><small>Km</small><b>'+esc(kmF(a.km))+'</b></div><div class="kpi"><small>Días trabajados</small><b>'+a.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+a.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+a.vac+'</b></div><div class="kpi"><small>Sin información</small><b>'+a.sin+'</b></div><div class="kpi"><small>Gastos</small><b>'+esc(fv(a.gas))+'</b></div><div class="kpi"><small>Ingresos</small><b>'+esc(fv(a.ing))+'</b></div></div></div>'+
       hFestivos(festEn(mk+'-01',mk+'-31'),'fm','Festivos del mes',true)+hResumen(y,m,a)+(JM.length?JM.map(jRow).join(''):'<div class="empty">No hay jornadas en '+MESL[m-1]+'.</div>')}
   else{var y2=+dk.slice(0,4);lab='Año '+y2;
     var grid='';for(var mm=1;mm<=12;mm++){var f=y2+'-'+pad(mm)+'-01',ld=dow(f),g='';for(var z=0;z<ld;z++)g+='<i class="x"></i>';for(var dd=1;dd<=daysIn(y2,mm);dd++){var ky=y2+'-'+pad(mm)+'-'+pad(dd);g+='<i class="'+dayStatus(ky).s+(festivo(ky)?' fe':'')+'"></i>'}
       grid+='<button type="button" class="mini" data-month="'+y2+'-'+pad(mm)+'"><b>'+cap(MESL[mm-1])+'</b><span class="g">'+g+'</span></button>'}
     var ya=periodAgg(y2+'-01-01',(y2+1)+'-01-01');
-    h='<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Días trabajados</small><b>'+ya.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+ya.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+ya.vac+'</b></div><div class="kpi"><small>Días sin información</small><b>'+ya.sin+'</b></div></div><div class="labx">'+hVacaciones(y2)+hPuentes(y2)+hMeses(y2)+hFestivos(festEn(y2+'-01-01',y2+'-12-31'),'fa','Festivos de Sevilla capital',false)+'</div><div class="yr">'+grid+'</div><div class="calleg">'+(FESTIVOS[y2]?'<span><u style="box-shadow:inset 0 0 0 2px var(--k-pausa)"></u>Festivo (Sevilla capital)</span>':'')+'<span><u style="background:var(--night)"></u>Trabajado</span><span><u style="background:var(--acc)"></u>Descanso o libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span></div>'}
+    h='<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Días trabajados</small><b>'+ya.trab+'</b></div><div class="kpi"><small>Descansos y libres</small><b>'+ya.desc+'</b></div><div class="kpi"><small>Vacaciones</small><b>'+ya.vac+'</b></div><div class="kpi"><small>Días sin información</small><b>'+ya.sin+'</b></div></div><div class="labx">'+hVacaciones(y2)+hPuentes(y2)+hMeses(y2)+hFestivos(festEn(y2+'-01-01',y2+'-12-31'),'fa','Festivos de Sevilla capital',false)+'</div><div class="yr">'+grid+'</div><div class="calleg">'+(FESTIVOS[y2]?'<span><u style="box-shadow:inset 0 0 0 2px var(--k-pausa)"></u>Festivo (Sevilla capital)</span>':'')+'<span><u class="tr"></u>Trabajado</span><span><u style="background:var(--acc)"></u>Descanso o libre</span><span><u style="background:var(--silver)"></u>Vacaciones</span><span><u style="border:1px dashed var(--mute)"></u>Sin información</span></div>'}
   $('hLab').textContent=lab;$('hView').innerHTML=h;
 }
 
@@ -2933,6 +3036,7 @@ function renderAjustes(){
   $('bNotif').hidden=!((AB&&AB.requestNotifications)||(!AB&&'Notification' in window&&window.isSecureContext&&location.protocol!=='file:'));
   $('alertInfo').innerHTML=AB?nt('cf',['App Android: los avisos se programan como notificaciones del sistema y suenan aunque cierres la app. Android puede retrasarlos unos minutos con el ahorro de batería.']):nt('pd',['En el navegador, los avisos solo funcionan con ADS 360 abierta y la pantalla encendida. Para avisos en segundo plano usa la app Android.']);
   var L=[];
+  if(NOSITIO)L.push({c:'inc',t:'Lo último no se ha podido guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.'});
   if(!canStore)L.push({c:'inc',t:'Este navegador no permite guardar datos. Lo que anotes se perderá al cerrar: exporta una copia antes de salir o abre el archivo en Chrome.'});
   else{L.push({c:'cf',t:'Guardado automático activo. Historial real: '+REAL.jor.length+' jornada'+(REAL.jor.length===1?'':'s')+' y '+REAL.fin.length+' movimiento'+(REAL.fin.length===1?'':'s')+'.'+(MODE==='sim'?' Ahora estás en el simulador.':'')});
     if(AB)L.push({c:'cf',t:'App Android: los datos se guardan en la memoria interna de la app.'});
@@ -2944,26 +3048,33 @@ function renderAjustes(){
 
 /* ================= Eventos ================= */
 var tT=null,undoFn=null;
-function toast(m,fn,parcial){
-  if(fn&&!parcial&&mezclado)fn=null;
-  if(fn){var anterior=fn,r=revisionActual();fn=function(){
-    if(!vigente()||r[0]!==generation||r[1]!==MODE)return;
-    if(parcial){absorbe(MODE==='sim'?SIMKEY:KEY);buildAll()}else if(!sinCambios(r))return;
-    anterior()
-  }}$('tMsg').textContent=m;undoFn=fn||null;$('tUndo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(function(){$('toast').classList.remove('on')},fn?6000:3200)}
+/* Deshacer retira solo lo que hizo esa acción y conserva lo que se haya guardado después, también en otra ventana.
+   total: importar y borrar todo sustituyen el historial entero; solo se deshacen si nadie ha cambiado nada desde entonces. */
+var TRAS=null;
+function toast(m,fn,total){
+  if(fn){var accion=fn,g=generation,md=MODE,tr=BP[MODE==='sim'?SIMKEY:KEY],r=total?revisionActual():null;fn=function(){
+    if(!vigente()||g!==generation||md!==MODE)return;
+    if(total){if(!sinCambios(r))return}else{absorbe(MODE==='sim'?SIMKEY:KEY);buildAll()}
+    TRAS=tr;accion()
+  }}
+  AVISO=null;if(pendiente()){AVISO=function(duda){if(undoFn!==(fn||null))return;muestra(duda?'Guardado sin confirmar en el disco. No cierres la aplicación todavía.':m,fn)};muestra('Guardando…',fn);return}
+  muestra(m,fn)}
+function muestra(m,fn){$('tMsg').textContent=m;undoFn=fn||null;$('tUndo').hidden=!fn;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(function(){$('toast').classList.remove('on')},fn?6000:3200)}
 $('tUndo').onclick=function(){var action=undoFn;undoFn=null;$('toast').classList.remove('on');if(action)action()};
 function openS(id){$(id).classList.add('on')}
-function closeS(id){$(id).classList.remove('on')}
+function closeS(id){$(id).classList.remove('on');setTimeout(alDia,0)}
 document.querySelectorAll('.sheet').forEach(function(s){s.addEventListener('click',function(e){if(e.target===s||e.target.closest('[data-close]'))closeS(s.id)})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.sheet.on').forEach(function(s){closeS(s.id)})});
-function snap(){mezclado=false;return JSON.stringify(S)}
-function restore(t){var o=JSON.parse(t);if(MODE==='sim')SIM=o;else REAL=o;S=o;save();render()}
-window.ADS360_core={vigente:vigente,sessionChanged:function(){ownerTab=sessionId();undoFn=null},getReal:function(){return REAL},
-  setReal:function(d){if(!vigente())return false;var c=clean(d);if(!c)return false;delete c.bad;delete c.dup;REAL=c;if(MODE!=='sim')S=c;try{guarda(KEY)}catch(e){}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
+function snap(){return JSON.stringify(S)}
+function restore(t){var k=MODE==='sim'?SIMKEY:KEY,o=lim(JSON.parse(t))||emptyData();
+  if(SUST||!TRAS){if(MODE==='sim')SIM=o;else REAL=o;S=o;save();render();return}
+  var c=lim(S),e={o:c,p:plano(c)},PT=plano(c),no=aplica(e,cambios(TRAS,plano(o)));pon(S,PT,e);save();render();if(no.length)toast('Ese registro ha cambiado después. No se ha deshecho para no perder lo último.')}
+window.ADS360_core={vigente:vigente,ocupado:ocupado,alDia:function(){if(canStore&&!vigente())return false;absorbe(KEY);return!RETRASO[KEY]},getReal:function(){return REAL},
+  setReal:function(d){if(!vigente())return false;var c=clean(d);if(!c)return false;delete c.bad;delete c.dup;pon(REAL,plano(lim(REAL)),{o:c,p:plano(c)});try{guarda(KEY)}catch(e){sinSitio()}try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return true},
   getCfg:function(){return CFG},
   setCfg:function(o){if(!vigente())return;Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();saveCfg();render()},
   activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
-  reset:function(){if(!nuevaRevision())return false;tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=CFG.lab=null;saveCfg();try{localStorage.setItem(KEY,CRUDO[KEY]=BASE[KEY]=JSON.stringify(REAL))}catch(e){}render()},
+  reset:function(){if(!nuevaRevision())return false;tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=CFG.lab=null;saveCfg();try{guarda(KEY,1)}catch(e){sinSitio()}render()},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
@@ -3084,7 +3195,7 @@ function freePick(dk){
     var was=S.free[dk];delete S.free[dk];save();render();
     toast(FREE[was]+' quitado',function(){
       if(!S.free[dk]&&dayStatus(dk).s!=='trab'){S.free[dk]=was;save();render()}
-    },true);return
+    });return
   }
   $('tC').textContent='Marcar el '+sd(dk);$('cTxt').innerHTML='Elige el tipo de día. Un día sin registro no cuenta como descanso.<div class="seg3" style="margin-top:12px">'+Object.keys(FREE).map(function(k){return'<button type="button" data-freeset="'+k+'" data-dk="'+dk+'">'+FREE[k]+'</button>'}).join('')+'</div>';$('cOk').textContent='Cancelar';cFn=null;openS('sC')}
 
@@ -3097,7 +3208,7 @@ document.addEventListener('click',function(e){
     S.free[fecha]=marca;save();render();
     toast(FREE[marca]+' confirmado el '+sd(fecha),function(){
       if(S.free[fecha]===marca){delete S.free[fecha];save();render()}
-    },true);return
+    });return
   }
   if(d.freepick){freePick(d.freepick);return}
   if(d.labx){labAbre(d.labx);return}
@@ -3473,14 +3584,14 @@ function doImport(txt){if(!vigente())return;absorbe(MODE==='sim'?SIMKEY:KEY);var
   var ns=c.jor.reduce(function(s,j){return s+j.seg.length},0),ds=c.jor.map(function(j){return j.sd}).sort();
   $('eBak').textContent='';var nc=tcConf(c).filter(function(x){return x.opts.length>1}).length,nq=tcConfQ(c).length,nd=c.dup,rv=tcConf(c).length>0;
   confirmDlg('¿Sustituir tu historial'+(MODE==='sim'?' del simulador':'')+'?','La copia contiene '+c.jor.length+' jornada'+(c.jor.length===1?'':'s')+', '+ns+' tramo'+(ns===1?'':'s')+' y '+c.fin.length+' movimiento'+(c.fin.length===1?'':'s')+(ds.length?' (del '+ddmm(ds[0])+' al '+ddmm(ds[ds.length-1])+')':'')+(c.bad?'. Se descartarán '+c.bad+' registros no válidos':'')+'. Sustituirá tus datos actuales ('+S.jor.length+' jornadas).'+(nc?' Atención: hay movimientos vinculados a varias cuotas ('+nc+'). No se pierde nada: elige la cuota correcta en «Gastos en tiempo».':'')+(nd?' Hay registros con el identificador repetido ('+nd+'): se conservan todos.':'')+(nq?' Hay cuotas con varios movimientos posibles ('+nq+'): elige el correcto en «Gastos en tiempo».':''),'Importar copia',function(){
-    if(!sinCambios(rev)||!nuevaRevision())return;var old=snap(),oldCfg=JSON.parse(JSON.stringify(CFG));delete c.bad;delete c.dup;if(MODE==='sim')SIM=c;else REAL=c;S=c;if(o.photos)importPhotos(o.photos);if(MODE!=='sim'&&o.cfg)cfgRestore(o.cfg);save();render();toast('Copia importada: '+S.jor.length+' jornadas'+(rv?'. Revisa los vínculos en «Gastos en tiempo».':''),function(){if(!nuevaRevision())return;CFG=oldCfg;saveCfg();restore(old)})})}
+    if(!sinCambios(rev)||!nuevaRevision())return;var old=snap(),oldCfg=JSON.parse(JSON.stringify(CFG));delete c.bad;delete c.dup;if(MODE==='sim')SIM=c;else REAL=c;S=c;if(o.photos)importPhotos(o.photos);if(MODE!=='sim'&&o.cfg)cfgRestore(o.cfg);save();render();toast('Copia importada: '+S.jor.length+' jornadas'+(rv?'. Revisa los vínculos en «Gastos en tiempo».':''),function(){if(!nuevaRevision())return;CFG=oldCfg;saveCfg();restore(old)},true)})}
 $('bShow').onclick=function(){$('tCopy').value=backupText();$('tCopy').select()};
 $('bCopyTxt').onclick=function(){var t=$('tCopy');if(!t.value)t.value=backupText();t.select();
   try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t.value).then(function(){toast('Texto copiado')},function(){$('eBak').textContent='Selecciónalo y cópialo a mano.'});return}if(document.execCommand('copy')){toast('Texto copiado');return}}catch(e){}
   $('eBak').textContent='Selecciónalo y cópialo a mano.'};
 $('bPaste').onclick=function(){doImport($('tCopy').value)};
 $('bWipe').onclick=function(){var rev=revisionActual();confirmDlg('¿Borrar todos los datos'+(MODE==='sim'?' del simulador':'')+'?','Se eliminarán '+S.jor.length+' jornadas, '+S.fin.length+' movimientos y las marcas de días de este navegador. Exporta antes una copia si quieres conservarlos.','Borrar todo',function(){
-  if(!sinCambios(rev)||!nuevaRevision())return;var old=snap();var e2=emptyData();if(MODE==='sim')SIM=e2;else REAL=e2;S=e2;save();render();toast('Datos borrados',function(){if(nuevaRevision())restore(old)})})};
+  if(!sinCambios(rev)||!nuevaRevision())return;var old=snap();var e2=emptyData();if(MODE==='sim')SIM=e2;else REAL=e2;S=e2;save();render();toast('Datos borrados',function(){if(nuevaRevision())restore(old)},true)})};
 $('bPersist').onclick=function(){if(!(navigator.storage&&navigator.storage.persist)){toast('Este navegador no permite pedir guardado persistente.');return}
   navigator.storage.persist().then(function(p){persisted=p;renderAjustes();toast(p?'Guardado persistente concedido':'El navegador no lo ha concedido. Exporta copias con frecuencia.')},function(){toast('No se pudo pedir.')})};
 
@@ -4834,12 +4945,12 @@ var A=lsj(KAUTH);
 function jwtInfo(t){var p=String(t||'').split('.');return p.length===3?b64json(p[1]):null}
 function setAuth(s){
   if(!core.vigente())throw Err('Sin sesión','nosession');
-  if(!s||!s.access_token){A=null;lsj(KAUTH,null);core.sessionChanged();return}
+  if(!s||!s.access_token){A=null;lsj(KAUTH,null);return}
   var info=jwtInfo(s.access_token)||{},u=s.user||{};
   A={access_token:s.access_token,refresh_token:s.refresh_token||(A&&A.refresh_token)||'',expires_at:s.expires_at?+s.expires_at:(now()/1000|0)+(+s.expires_in||3600),
      user:{id:u.id||info.sub||'',email:u.email||info.email||'',provider:(u.app_metadata&&u.app_metadata.provider)||(info.app_metadata&&info.app_metadata.provider)||'',
        name:((u.user_metadata||info.user_metadata||{}).full_name||(u.user_metadata||info.user_metadata||{}).name||'')}};
-  lsj(KAUTH,A);core.sessionChanged()}
+  lsj(KAUTH,A)}
 function Err(msg,code,status){var e=new Error(msg);e.code=code||'';e.status=status||0;return e}
 var ERRS={invalid_credentials:'Correo o contraseña incorrectos.',invalid_grant:'Correo o contraseña incorrectos.',email_not_confirmed:'Todavía no has confirmado tu correo. Abre el enlace que te enviamos.',
   user_already_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',email_exists:'Ya existe una cuenta con ese correo. Inicia sesión o recupera la contraseña.',
@@ -4863,20 +4974,30 @@ function api(path,o){o=o||{};if(!C.ok)return Promise.reject(Err('Sin configurar'
       if(!r.ok){var code=j&&(j.error_code||j.code||j.error)||'',msg=j&&(j.msg||j.message||j.error_description||j.error)||t||r.statusText;throw Err(String(msg),String(code),r.status)}
       return j})},function(e){throw Err('red','network',0)})}
 var refreshing=null;
+function adoptaToken(){var d=lsj(KAUTH);if(d&&d.user&&d.user.id===A.user.id&&d.refresh_token!==A.refresh_token&&(d.expires_at||0)>now()/1000){A=d;return true}return false}
 function token(){var session=A;if(!A)return Promise.reject(Err('Sin sesión','nosession'));
   if(A.expires_at-(now()/1000)>90)return Promise.resolve(A.access_token);
-  if(!refreshing)refreshing=api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:A.refresh_token}}).then(function(s){refreshing=null;if(A!==session)throw Err('Sin sesión','nosession');setAuth(s);return A.access_token},function(e){refreshing=null;
+  if(!refreshing)refreshing=api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:A.refresh_token}}).then(function(s){refreshing=null;if(!A||!session||A.user.id!==session.user.id)throw Err('Sesión cambiada','cambio');setAuth(s);return A.access_token},function(e){refreshing=null;
+    /* otra ventana renovó la sesión antes: se usa la suya */if(e.status>=400&&A&&adoptaToken())return A.access_token;
+
     if(A===session&&(e.status===400||e.status===401||e.status===403)){var em=A&&A.user.email;setAuth(null);status('err','La sesión ha caducado. Vuelve a iniciar sesión'+(em?' con '+em:'')+'. Tus registros siguen en este móvil.');renderUI(true)}
     throw e});
   return refreshing}
 function authed(path,o){
   var owner=A&&A.user.id,state=ST;
-  function check(){if(!core.vigente()||!A||A.user.id!==owner||ST!==state)throw Err('Sin sesión','nosession')}
+  function check(){if(!core.vigente()||!A||A.user.id!==owner||idDisco()!==owner||ST!==state)throw Err('Sesión cambiada','cambio')}
   return token().then(function(t){check();o=o||{};o.token=t;return api(path,o).catch(function(e){
   check();if(e.status===401&&A){A.expires_at=0;return token().then(function(t2){check();o.token=t2;return api(path,o)})}throw e})}).then(function(r){check();return r})}
 
 /* ---------- Estado de sincronización ---------- */
-var ST=lsj(KSTATE)||{};function saveST(){if(core.vigente())lsj(KSTATE,ST)}
+var ST=lsj(KSTATE)||{},STT=ls(KSTATE);function saveST(){if(core.vigente()){lsj(KSTATE,ST);STT=ls(KSTATE)}}
+/* Otra ventana puede haber entrado, salido o sincronizado: se adopta su sesión y su punto de sincronización, nunca a mitad de una sincronización propia. */
+function idDisco(){var a=lsj(KAUTH);return a&&a.user&&a.user.id||''}
+function adopta(){var a=lsj(KAUTH),antes=A&&A.user.id||'',hay=a&&a.user&&a.user.id||'';
+  if(antes!==hay)A=hay?a:null;else if(a&&A&&a.refresh_token!==A.refresh_token&&(a.expires_at||0)>=(A.expires_at||0))A=a;
+  if(!busy){var t=ls(KSTATE);if(t!==STT){STT=t;ST=lsj(KSTATE)||{}}}return antes!==hay}
+addEventListener('storage',function(e){if(e.key!==KAUTH&&e.key!==KSTATE||!core.vigente())return;if(adopta()){status(A?'pend':'out');renderUI(true);if(A&&e.key===KAUTH)setTimeout(sync,1500)}});
+function libre(){return new Promise(function(ok){(function mira(){if(!core.ocupado())ok();else setTimeout(mira,400)})()})}
 function blankST(uid,email){ST={uid:uid,email:email||'',init:false,cursor:'1970-01-01T00:00:00Z',shadow:{},out:{},last:0};saveST()}
 function sh(k){return ST.shadow[k]||(ST.shadow[k]={})}
 function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)+'.'+s.length.toString(36)}
@@ -4888,7 +5009,7 @@ function snapshot(){var R=core.getReal(),s={};
 function pendingCount(){return ST.out?Object.keys(ST.out).length:0}
 var applying=false;
 function seen(ts){ts=+ts||0;if(ts>(ST.maxTs||0))ST.maxTs=ts}
-function detect(){if(applying||!ST.init||!A||ST.uid!==A.user.id)return 0;var s=snapshot(),t=Math.max(now(),(ST.maxTs||0)+1),n=0;
+function detect(){if(applying||!core.alDia())return 0;adopta();if(!ST.init||!A||ST.uid!==A.user.id)return 0;var s=snapshot(),t=Math.max(now(),(ST.maxTs||0)+1),n=0;
   KINDS.forEach(function(k){var cur=s[k]||{},S=sh(k);
     Object.keys(cur).forEach(function(rid){var h=fnv(JSON.stringify(cur[rid]));if(!S[rid]||S[rid][0]!==h){S[rid]=[h,t];ST.out[k+'|'+rid]=t;n++}});
     Object.keys(S).forEach(function(rid){if(S[rid][0]!=='-'&&!(rid in cur)){S[rid]=['-',t];ST.out[k+'|'+rid]=t;n++}})});
@@ -4911,7 +5032,7 @@ function applyRemote(rows){if(!rows.length)return;var R=JSON.parse(JSON.stringif
 function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.\d{3})\d+/,'$1'),d=new Date(Date.parse(since)-5000).toISOString(),all=[];
   function page(off){return authed('/rest/v1/'+TABLE+'?select=kind,rid,data,deleted,client_ts,updated_at&updated_at=gt.'+encodeURIComponent(d)+'&order=updated_at.asc,kind.asc,rid.asc&limit='+PAGE+'&offset='+off).then(function(rows){
     rows=rows||[];all=all.concat(rows);return rows.length===PAGE?page(off+PAGE):all})}
-  return page(0).then(function(rows){applyRemote(rows);return rows.length})}
+  return page(0).then(function(rows){var st=ST;return libre().then(function(){if(ST!==st||!core.alDia())throw Err('Sesión cambiada','cambio');applyRemote(rows);return rows.length})})}
 function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.resolve(0);var s=snapshot(),sent=0;
   function batch(i){if(i>=keys.length)return Promise.resolve(sent);var part=keys.slice(i,i+BATCH),rows=rowsFor(part,s),ts={};part.forEach(function(k){ts[k]=ST.out[k]});
     return authed('/rest/v1/'+TABLE+'?on_conflict=user_id,kind,rid',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=representation'}).then(function(back){
@@ -4929,14 +5050,19 @@ var busy=null,again=false,STATUS={k:'off',msg:''};
 function status(k,msg){STATUS={k:k,msg:msg||''};paintChip();paintState()}
 function sync(manual){if(!core.vigente())return Promise.resolve();if(!C.ok){status('off');return Promise.resolve()}if(!A){status('out');return Promise.resolve()}
   if(busy){again=true;return busy}
+  if(adopta()){renderUI(true);if(!A){status('out');return Promise.resolve()}}
+  if(core.ocupado()&&!manual){clearTimeout(deb);deb=setTimeout(function(){sync()},3000);return Promise.resolve()}
   if(!navigator.onLine){status('pend');return Promise.resolve()}
   if(ST.uid!==A.user.id){if(ST.uid&&ST.init){askOwner();return Promise.resolve()}blankST(A.user.id,A.user.email)}
   status('sync');
-  busy=(ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync())
+  /* Una sola ventana sincroniza cada vez y parte de lo último que guardó cualquiera de ellas. */
+  function ciclo(){busy=null;adopta();busy=yo;return ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync()}
+  var yo=true;busy=yo;yo=(navigator.locks&&navigator.locks.request?navigator.locks.request('ads360-sync',ciclo):Promise.resolve().then(ciclo))
     .then(function(){busy=null;status('ok');useMetaName();renderUI();if(again){again=false;return sync()}},function(e){busy=null;
+      if(e.code==='cambio'){status(A?'pend':'out');renderUI(true);clearTimeout(deb);deb=setTimeout(function(){sync()},1500);return}
       if(e.code==='nosession'){status('out');renderUI(true);return}
       status(e.status===0?'pend':'err',e.status===0?'':errText(e));renderUI()});
-  return busy}
+  if(busy)busy=yo;return yo}
 var asked=false;
 function ownerMsg(){return'Este móvil tiene registros de la cuenta '+(ST.email||'anterior')+'. Para usar '+(A&&A.user.email)+', guardaré y descargaré una copia de los registros actuales y cargaré los de la nueva cuenta.'}
 function askOwner(){status('err','Este móvil tiene registros de otra cuenta ('+(ST.email||'anterior')+'). Confírmalo en Cuenta y sincronización.');renderUI();if(asked)return;asked=true;core.confirm(ownerMsg(),'Cambiar de cuenta',switchOwner)}
@@ -5143,7 +5269,7 @@ body.kb .pwabar{display:none!important}
 <script>
 /* ===== ADS 360 PRO · capa PWA (instalación, sin conexión, actualizaciones y avisos) ===== */
 (function(){'use strict';
-var VER='2027.3.21',$=function(i){return document.getElementById(i)};
+var VER='2027.3.22',$=function(i){return document.getElementById(i)};
 var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'&&!isAndroidApp;
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}

@@ -1,17 +1,19 @@
 {
   "app": "ADS 360 PRO",
-  "version": "2027.3.21",
+  "version": "2027.3.22",
   "date": "2026-12-29",
   "critical": false,
   "notes": {
     "es": [
-      "Los guardados simultáneos se coordinan entre ventanas compatibles. Tras importar o cambiar de cuenta, recarga las demás ventanas.",
-      "Deshacer una marca de día conserva los movimientos añadidos después.",
+      "Cada cambio se guarda al instante, aunque cierres la aplicación en ese momento, y hay una copia interna si el sistema la cierra a la fuerza.",
+      "Con la aplicación abierta en varias ventanas no se pierde ni se repite nada. Tras importar o cambiar de cuenta, recarga las demás ventanas.",
+      "«Deshacer» quita solo esa acción y conserva lo que hayas guardado después.",
       "Los puentes excluyen jornadas registradas, también si cruzan la medianoche. Un festivo no confirma un descanso."
     ],
     "fr": [
-      "Les fenêtres compatibles coordonnent leurs enregistrements. Après un import ou un changement de compte, rechargez les autres fenêtres.",
-      "Annuler le marquage d’un jour conserve les opérations ajoutées ensuite.",
+      "Chaque modification est enregistrée aussitôt, même si vous fermez l’application à cet instant, avec une copie interne en cas de fermeture forcée par le système.",
+      "Avec l’application ouverte dans plusieurs fenêtres, rien ne se perd ni ne se répète. Après un import ou un changement de compte, rechargez les autres fenêtres.",
+      "« Annuler » ne retire que cette action et conserve ce que vous avez enregistré ensuite.",
       "Les ponts excluent les journées travaillées, même à cheval sur deux dates. Un jour férié ne confirme pas un repos."
     ]
   }

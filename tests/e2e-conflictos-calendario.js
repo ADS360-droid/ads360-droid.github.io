@@ -103,6 +103,9 @@ const DATOS={jor:[jor('a','2027-03-01','06:00','2027-03-01','14:00',['2027-03-01
  if(bad.length||errs.length)process.exitCode=1
 
  }
+ for(const theme of ['dark','auto']){const c=await movil({fr:true,cfg:{theme}}),p=await c.abre();await p.emulateMedia({colorScheme:'dark'});await p.click('.modes [data-h=semana]');await p.waitForTimeout(200);const L=await p.locator('.wrow b').allInnerTexts();
+ ok(L.length===7&&L[2].startsWith('M ')&&L[0].startsWith('L '),theme+', francés: miércoles es M también en la semana',L);await p.click('.modes [data-h=mes]');
+ const K=await p.evaluate(()=>['.calleg u.tr','.cal button.trab'].map(q=>getComputedStyle(document.querySelector(q)).backgroundColor));ok(K[0]===K[1]&&K[0]==='rgb(58, 90, 140)',theme+' oscuro: «Trabajado» se ve igual en la leyenda y en la celda',K);await c.close()}
  console.log('errores',errs);if(errs.length||fails)process.exitCode=1
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -42,4 +42,7 @@ echo "== Calendario laboral: festivos, vacaciones, puentes, estadísticas, dos v
 echo "== Ventanas a la vez: 20.000 partidas al azar" && node tests/ventanas-azar.js || rc=1
 echo "== Idiomas (cobertura del francés)" && node tests/i18n-coverage.js || rc=1
 echo '== Conflictos y puentes del calendario laboral' && node tests/e2e-conflictos-calendario.js || rc=1
+echo '== Cierre forzado durante el guardado: dos ventanas, sin conexión, cambio de cuenta y recuperación (ficticio)' && node tests/e2e-cierre-forzado.js || rc=1
+echo '== Dos y tres ventanas: deshacer, misma jornada, ajustes, sin turnos y sin espacio (ficticio)' && node tests/e2e-ventanas.js || rc=1
+echo '== Dos ventanas y otro móvil con la misma cuenta, sincronizando a la vez (ficticio)' && node tests/e2e-dos-ventanas-cuenta.js || rc=1
 exit $rc

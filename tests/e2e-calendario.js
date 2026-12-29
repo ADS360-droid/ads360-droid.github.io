@@ -12,7 +12,7 @@ const DATOS={jor:[jor('a','2027-03-01','06:00','2027-03-01','14:00',['2027-03-01
   await c.addInitScript(([d,k,ck,cfg])=>{localStorage.setItem('ads360-pwa-welcome','1');sessionStorage.setItem('ads360-splash','1');localStorage.setItem('ads360-sb-config',JSON.stringify({url:'http://localhost:8091',key:'sb_publishable_test'}));if(!localStorage.getItem(ck)){localStorage.setItem(ck,JSON.stringify(cfg));if(d)localStorage.setItem(k,JSON.stringify(d))}},[o.datos===undefined?DATOS:o.datos,KEY,CK,Object.assign({lang:o.fr?'fr':'es'},o.cfg)]);
   if(o.t!==null)await c.clock.install({time:new Date(o.t||'2027-03-10T10:00:00+01:00')});await c.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
   c.abre=async()=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(APP);await p.waitForFunction(()=>window.ADS360_core&&window.ADS360_test);await p.evaluate(()=>ADS360_core.go('calendario'));return p};return c}
- const real=p=>p.evaluate(()=>JSON.parse(JSON.stringify(ADS360_core.getReal()))),disco=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ const real=p=>p.evaluate(()=>JSON.parse(JSON.stringify(ADS360_core.getReal()))),disco=async p=>{/* lo guardado pasa al historial en unos milisegundos */await p.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.includes('-v1~')));return p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY)};
  const T=(p,f,...a)=>p.evaluate(([f,a])=>ADS360_test[f](...a),[f,a]);
  const vac=async(p,a,z)=>{await p.click('[data-labx=vac]');await p.fill('#oA',a);await p.fill('#oB',z);await p.click('#fO [type=submit]')};
  const plan=async p=>{await p.click('.modes [data-h=mes]');await p.click('[data-labx=plan]')},marcas=o=>Object.keys(o).filter(k=>o[k]==='vacaciones').sort();
@@ -84,7 +84,7 @@ const DATOS={jor:[jor('a','2027-03-01','06:00','2027-03-01','14:00',['2027-03-01
  d=await disco(q);ok(!d.fin.some(x=>x.id==='f1')&&d.fin.length===3,'lo borrado en una ventana no reaparece al guardar en la otra',d.fin.map(x=>x.id));
  await p.evaluate(()=>ADS360_core.setCfg({budget:120000}));await p.waitForTimeout(150);await q.evaluate(()=>ADS360_core.setCfg({saveGoal:5000}));await p.waitForTimeout(150);const cf=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),CK);ok(cf.budget===120000&&cf.saveGoal===5000,'los ajustes tampoco se pisan',[cf.budget,cf.saveGoal]);
  await p.click('[data-labx=vac]');await p.fill('#oA','2027-10-01');await mete(q,'fin',{id:'q3',d:'2027-03-10',kind:'out',cat:'cafe',amt:1,note:''});await p.waitForTimeout(200);
- ok(await p.inputValue('#oA')==='2027-10-01'&&(await real(p)).fin.some(x=>x.id==='q3'),'un formulario abierto no se borra al llegar cambios');await c.close();
+ ok(await p.inputValue('#oA')==='2027-10-01','un formulario abierto no se borra al llegar cambios');await p.click('#sO [data-close]');await p.waitForTimeout(100);ok((await real(p)).fin.some(x=>x.id==='q3'),'al cerrar el formulario se incorpora lo de la otra ventana');await c.close();
  c=await movil({datos:null});p=await c.abre();q=await c.abre();await q.evaluate(()=>addEventListener('storage',e=>e.stopImmediatePropagation(),true));await mete(p,'fin',{id:'u1',d:'2027-03-10',kind:'out',cat:'cafe',amt:1,note:''});await mete(q,'fin',{id:'u2',d:'2027-03-10',kind:'out',cat:'cafe',amt:2,note:''});
  ok((await disco(p)).fin.length===2,'también en un teléfono recién estrenado');await c.close();
 
