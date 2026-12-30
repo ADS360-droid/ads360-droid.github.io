@@ -23,6 +23,7 @@ Reproducción antes de corregir (2027.3.22, `tests/e2e-reloj-y-sitio.js`): con e
 7. Foto sin sitio: el formulario se quedaba sin respuesta. Deshacer un repostaje eliminado no devolvía la foto.
 
 Prevención, sin fallo demostrado: si el servidor ya tiene de este mismo móvil una hora mayor, el envío se repite con lo actual. El caso probado también pasaba en la 2027.3.22.
+Esa prevención traía en el primer commit de esta candidata (`596144d`, `e24c676`) un error propio: un registro cambiado justo durante el reenvío se daba por enviado y la nube se quedaba atrás. Lo descubrió la batería repetida; está corregido y tiene prueba fija («cambio mientras viaja el envío»). Con la CPU saturada: 2 fallos de 22 antes, 0 de 40 después.
 
 ## Pruebas
 

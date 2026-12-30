@@ -5082,7 +5082,7 @@ function pull(){var since=String(ST.cursor||'1970-01-01T00:00:00Z').replace(/(\.
 function push(){var keys=Object.keys(ST.out||{});if(!keys.length)return Promise.resolve(0);var s=snapshot(),sent=0;
   function batch(i){if(i>=keys.length)return Promise.resolve(sent);var part=keys.slice(i,i+BATCH),rows=rowsFor(part,s),ts={};part.forEach(function(k){ts[k]=ST.out[k]});
     return authed('/rest/v1/'+TABLE+'?on_conflict=user_id,kind,rid',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=representation'}).then(function(back){
-      var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid,S=sh(r.kind);seen(r.client_ts);if(+r.client_ts>ts[key]){if(r.device===DEV&&S[r.rid])ST.out[key]=S[r.rid][1]=+r.client_ts+1;/* envío anterior de este móvil: se repite con lo actual */else newer.push(r)}
+      var newer=[];(back||[]).forEach(function(r){var key=r.kind+'|'+r.rid,S=sh(r.kind);seen(r.client_ts);if(+r.client_ts>ts[key]){if(r.device===DEV&&S[r.rid]){/* envío anterior de este móvil: se repite con lo actual */var otro=Math.max(ST.maxTs,ST.out[key]||0)+1;ST.out[key]=S[r.rid][1]=otro;seen(otro)}else newer.push(r)}
         else if(+r.client_ts<ts[key]&&S[r.rid]&&S[r.rid][1]===ts[key])S[r.rid][1]=+r.client_ts});
       part.forEach(function(k){if(ST.out[k]===ts[k])delete ST.out[k]});sent+=part.length;saveST();if(newer.length)applyRemote(newer);return batch(i+BATCH)})}
   return batch(0)}
