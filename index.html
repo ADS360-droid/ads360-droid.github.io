@@ -1643,7 +1643,7 @@ function sinCambios(r){
   return true
 }
 var LISTAS=['jor','fin','fuel','trips','nights','veh','debts','cards'],MAPAS=['free','comp','cardLinks'],JS=JSON.stringify;
-var BP={},G={},NV={},VISTO={},LEIDO={},T0=0,TUR={},RETRASO={},NR={},LISTO={},ROTO=false;
+var BP={},G={},NV={},VISTO={},LEIDO={},T0=0,TUR={},RETRASO={},NR={},LISTO={},BASE={},LIMPIO=false,VENTANAS=60;
 function datos(k){return k===SIMKEY?SIM:REAL}
 function hsh(s){var h=0x811c9dc5,q=5381;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h=Math.imul(h^c,0x01000193);q=Math.imul(q,33)+c|0}return(h>>>0).toString(36)+(q>>>0).toString(36)+s.length.toString(36)}
 function lim(o){var c=clean(o);if(c){delete c.bad;delete c.dup}return c}
@@ -1667,35 +1667,42 @@ function une(b,a,c){
 function copia(e){var o=Object.assign({},e.o),p={};LISTAS.forEach(function(k){o[k]=(e.o[k]||[]).slice();p[k]=Object.assign(Object.create(null),e.p[k])});
   MAPAS.forEach(function(k){o[k]=Object.assign({},e.o[k]);p[k]=Object.assign(Object.create(null),e.p[k])});return{o:o,p:p}}
 /* Aplica los cambios sobre un estado (copia) y devuelve los que no se pueden aplicar. */
-function aplica(e,L){var no=[];L.forEach(function(x){var k=x[0],i=x[1],b=x[2],a=x[3],c=e.p[k][i],lista=LISTAS.indexOf(k)>=0,v;
-    if(!a){if(c===undefined)return;if(c!==b){no.push(x);return}delete e.p[k][i];if(lista)e.o[k]=e.o[k].filter(function(z){return z.id!==i});else delete e.o[k][i];return}
-    if(c===a)return;if(b&&c===undefined){no.push(x);return}
+/* conserva: ops de una anotación. Si el registro ya no está, su borrado no se conocía al anotarla (ver guarda): vale lo último, la edición. */
+function aplica(e,L,conserva){var no=[];L.forEach(function(x){var k=x[0],i=x[1],b=x[2],a=x[3],c=e.p[k][i],lista=LISTAS.indexOf(k)>=0,v;
+    if(!a){if(c===undefined)return;if(c!==b&&'#'+hsh(c)!==b){no.push(x);return}delete e.p[k][i];if(lista)e.o[k]=e.o[k].filter(function(z){return z.id!==i});else delete e.o[k][i];return}
+    if(c===a)return;if(b&&c===undefined&&!conserva){no.push(x);return}
     v=JSON.parse(a);
-    if(b&&c!==b){v=une(JSON.parse(b),v,JSON.parse(c));if(k==='jor')v=cleanJ(v)||JSON.parse(a);else if(k==='debts')v=cleanDebt(v)||JSON.parse(a)}
+    if(b&&c!==undefined&&c!==b){v=une(JSON.parse(b),v,JSON.parse(c));if(k==='jor')v=cleanJ(v)||JSON.parse(a);else if(k==='debts')v=cleanDebt(v)||JSON.parse(a)}
     if(lista){if(c===undefined)e.o[k].push(v);else e.o[k]=e.o[k].map(function(z){return z.id===i?v:z})}else e.o[k][i]=v;
     e.p[k][i]=JS(v)});
   var ac=e.o.jor.filter(function(j){return j.active});if(ac.length>1)ac.slice(0,-1).forEach(function(j){var n=Object.assign({},j,{active:false});e.o.jor[e.o.jor.indexOf(j)]=n;e.p.jor[n.id]=JS(n)});
   return no}
 /* Mayor número de orden conocido. La 2027.3.22 numeraba con la hora y no lo guardaba aparte. */
-function mayor(q){return Object.keys(q.ap||{}).reduce(function(a,w){return Math.max(a,+q.ap[w]||0)},Math.max(+q.sq||0,+q.pm||0))}
+function mayor(q){return Object.keys(q.ap||{}).reduce(function(a,w){return Math.max(a,+q.ap[w]||0)},+q.sq||0)}
 /* Lectura del historial tal como está escrito. Mismo texto, mismo resultado (también los identificadores que falten). */
-function interpreta(raw){var m={raw:raw,o:emptyData(),bad:false,ap:{},sq:0,pm:0};if(!raw){m.p=plano(m.o);return m}
+function interpreta(raw){var m={raw:raw,o:emptyData(),bad:false,ap:{},sq:0,d:[],inc:raw?0:1};if(!raw){m.p=plano(m.o);return m}
   var n=0,h=hsh(raw);UIDF=function(){return'h'+h+(n++).toString(36)};
-  try{var o=JSON.parse(raw),x=lim(o);if(x){m.o=x;var q=esObj(o._)?o._:{};if(typeof q.n==='number'){m.n=q.n;if(q.g)m.g=q.g;if(esObj(q.ap))m.ap=q.ap;m.pm=+q.pm||0;m.sq=mayor(q);m.bd=q.bd}}else m.bad=true}catch(e){m.bad=true}
+  try{var o=JSON.parse(raw),x=lim(o);if(x){m.o=x;var q=esObj(o._)?o._:{};if(typeof q.n==='number'){m.n=q.n;if(q.g)m.g=q.g;if(esObj(q.ap))m.ap=q.ap;m.sq=mayor(q);m.bd=q.bd;m.d=Array.isArray(q.d)?q.d:[];m.inc=q.inc?1:0}}else m.bad=true}catch(e){m.bad=true}
+  if(m.bad)m.inc=1;
   UIDF=null;m.p=plano(m.o);return m}
 function lectura(k){var raw=localStorage.getItem(k),c=LEIDO[k];return c&&c.raw===raw?c:LEIDO[k]=interpreta(raw)}
+/* Lo más avanzado que se conoce: lo de localStorage o, si no ha cabido allí, lo recuperado de IndexedDB. */
+function base(k){var m=lectura(k),b=BASE[k];if(b&&(m.n||0)<b.n)return b;BASE[k]=null;return m}
+/* inc: falta parte del historial (desapareció o estaba dañado y no había copia). Se arrastra hasta volver a descargarlo de la nube. */
+function roto(){var m=base(KEY);return!LIMPIO&&!!m.inc}
 function diario(k){var L=[],pre=k+'~';for(var i=0;i<localStorage.length;i++){var q=localStorage.key(i);if(q&&q.slice(0,pre.length)===pre)L.push(q)}
   return L.map(function(q){var e=null;try{e=JSON.parse(localStorage.getItem(q))}catch(x){}return e&&typeof e.t==='number'&&(e.all||Array.isArray(e.ops))?Object.assign(e,{q:q}):{q:q,t:0,w:'',ops:[],mal:1}})
-    .sort(function(a,b){return a.t-b.t||(a.w<b.w?-1:1)})}
-/* ¿Está ya en el historial? pm: mayor número de las ventanas antiguas que ya no se guardan una a una. */
-function aplicada(d,ap,pm){return d.t<=(d.w in ap?ap[d.w]:pm||0)}
+    /* d: anotaciones que no cabían aparte y se escribieron dentro del propio historial (ver guarda). */
+    .concat(lectura(k).d.filter(function(d){return L.indexOf(d.q)<0}).map(function(d){return Object.assign({},d)})).sort(function(a,b){return a.t-b.t||(a.w<b.w?-1:1)})}
+/* ¿Está ya en el historial? Se sabe por la ventana que la escribió. De una ventana desconocida, nunca se supone que ya estaba. */
+function aplicada(d,ap){return d.t<=(ap[d.w]||0)}
 /* Aplica las anotaciones que el historial todavía no tiene. */
-function suma(m,D){var e=copia(m),g=m.g,ap=Object.assign({},m.ap),ks='',no={},nul=0,sq=m.sq||0;
-  D.forEach(function(d){if(d.mal||aplicada(d,ap,m.pm))return;delete ap[d.w];ap[d.w]=d.t;sq=Math.max(sq,d.t);ks+=d.q+' ';
-    if(d.all){var c=lim(d.all);if(c){e={o:c,p:plano(c)};g=d.g;nul=d.nul||0}return}
+function suma(m,D){var e=copia(m),g=m.g,ap=Object.assign({},m.ap),ks='',no={},nul=0,sq=m.sq||0,inc=m.inc;
+  D.forEach(function(d){if(d.mal||aplicada(d,ap))return;delete ap[d.w];ap[d.w]=d.t;sq=Math.max(sq,d.t);ks+=d.q+' ';
+    if(d.all){var c=lim(d.all);if(c){e={o:c,p:plano(c)};g=d.g;nul=d.nul||0;inc=0}return}
     /* De un historial ya sustituido no se aplica nada, salvo lo anotado al abrir sin saber aún que había otro más nuevo por recuperar. */
-    if(g!==undefined&&d.g!==g&&!d.pre)return;if(d.ops.length)nul=0;no[d.q]=aplica(e,d.ops)});
-  return{o:e.o,p:e.p,g:g,ap:ap,sq:sq,pm:m.pm||0,ks:ks,no:no,nul:nul}}
+    if(g!==undefined&&d.g!==g&&!d.pre)return;if(d.ops.length)nul=0;no[d.q]=aplica(e,d.ops,true)});
+  return{o:e.o,p:e.p,g:g,ap:ap,sq:sq,inc:inc,ks:ks,no:no,nul:nul}}
 /* Lleva a la memoria de esta ventana un estado, conservando los mismos objetos (puede haber un formulario abierto sobre ellos). */
 function parchea(x,z){Object.keys(x).forEach(function(q){if(!(q in z))delete x[q]});
   Object.keys(z).forEach(function(q){var a=x[q],b=z[q];if(JS(a)===JS(b))return;if(esObj(a)&&esObj(b))parchea(a,b);
@@ -1705,8 +1712,8 @@ function pon(T,PT,e){LISTAS.forEach(function(k){var m=Object.create(null);(T[k]|
   MAPAS.forEach(function(k){var A=T[k]||(T[k]={});Object.keys(A).forEach(function(q){if(!(q in e.p[k]))delete A[q]});Object.keys(e.p[k]).forEach(function(q){if(PT[k][q]!==e.p[k][q])A[q]=JSON.parse(e.p[k][q])})})}
 /* Incorpora lo guardado por otras ventanas. Lo cambiado aquí y aún sin guardar se conserva. */
 function absorbe(k){if(!canStore||!BP[k]||!vigente())return false;
-  try{var m=lectura(k),D=diario(k),e,v=VISTO[k],ks;RETRASO[k]=false;
-    ks=D.filter(function(d){return!d.mal&&!aplicada(d,m.ap,m.pm)}).map(function(d){return d.q+' '}).join('');if(v&&v.m===m&&v.ks===ks)return false;
+  try{var m=base(k),D=diario(k),e,v=VISTO[k],ks;RETRASO[k]=false;
+    ks=D.filter(function(d){return!d.mal&&!aplicada(d,m.ap)}).map(function(d){return d.q+' '}).join('');if(v&&v.m===m&&v.ks===ks)return false;
     if(m.bad)return false;
     /* Otra pestaña va por delante y aquí ha llegado un texto anterior: no es un borrado, se espera y se repara. */
     if(m.n!==undefined&&m.n<(NV[k]||0)){RETRASO[k]=true;turno(k);return false}
@@ -1718,37 +1725,45 @@ function absorbe(k){if(!canStore||!BP[k]||!vigente())return false;
    hasta que se consigue guardar. Lo escrito queda en pantalla y se reintenta solo. */
 var FALTA={},FALLO=false,RELOJF=null;
 function hayFalta(){return Object.keys(FALTA).length>0}
-function avisaFalta(){muestra('No se pudo guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.',null,true)}
+function avisaFalta(){muestra('No se pudo guardar: el navegador no tiene sitio. Exporta una copia y libera espacio.',null,hayFalta())}
+function rearma(){if(!RELOJF)RELOJF=setTimeout(function(){RELOJF=null;reintenta()},3000)}
 function fallo(k){if(k!=='g')FALTA[k]=1;FALLO=true;AVISO=null;setTimeout(function(){FALLO=false;avisaFalta()},0);
-  if(!RELOJF&&k!=='g')RELOJF=setTimeout(function(){RELOJF=null;reintenta()},3000);return false}
-function reintenta(){if(!hayFalta()||!vigente())return;Object.keys(FALTA).forEach(function(k){if(k==='c')saveCfg();else if(k==='a')saveAc();else guarda(k)});
-  if(!hayFalta()){toast('Los cambios pendientes ya están guardados.');try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}}
+  if(k!=='g')rearma();return false}
+/* FALTA: k, cambios de esta ventana sin guardar; r:k, historial recuperado que aún no cabe en localStorage. */
+function reintenta(){if(!hayFalta()||!vigente())return;Object.keys(FALTA).forEach(function(k){if(k==='c')saveCfg();else if(k==='a')saveAc();else if(k.slice(0,2)==='r:')turno(k.slice(2));else guarda(k)});resuelto()}
+function resuelto(){if(!hayFalta()){toast('Los cambios pendientes ya están guardados.');try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}}}
 addEventListener('beforeunload',function(e){if(hayFalta()&&!blocked){e.preventDefault();e.returnValue=''}});
 function guarda(k,nul){
   if(!vigente(true)||!canStore)return false;
-  var c=lim(datos(k))||emptyData(),P=plano(c),D=diario(k),e={w:W},m=lectura(k);
-  if(SUST){e.g=SUST;e.all=c;if(nul)e.nul=1}else{e.g=G[k];e.ops=cambios(BP[k],P);if(!e.ops.length){delete FALTA[k];absorbe(k);return true}}
+  var c=lim(datos(k))||emptyData(),P=plano(c),D=diario(k),e={w:W},m=base(k);
+  if(SUST){e.g=SUST;e.all=c;if(nul)e.nul=1}else{e.g=G[k];var hoy=suma(m,D).p,fuera=0;
+    /* Editar algo que otra ventana ya ha borrado no lo resucita: se avisa. */
+    e.ops=cambios(BP[k],P).filter(function(x){var no=x[2]&&x[3]&&hoy[x[0]][x[1]]===undefined;if(no)fuera++;return!no});
+    if(fuera)setTimeout(function(){render();toast('Ese registro cambió o se eliminó en otra ventana. Revísalo: tu último cambio no se ha aplicado.')},0);
+    if(!e.ops.length){delete FALTA[k];if(fuera){BP[k]=P;VISTO[k]=null}absorbe(k);return true}}
   e.t=T0=Math.max(T0,m.sq,D.length?D[D.length-1].t:0)+1;e.q=k+'~'+('00000000000'+e.t).slice(-12)+'~'+W;
   /* pre: escrita antes de haber consultado la copia de IndexedDB; v: anotaciones pendientes que se tuvieron en cuenta. */
   if(!LISTO[k])e.pre=1;e.v=D.map(function(d){return d.q});
   try{localStorage.setItem(e.q,JS({w:e.w,g:e.g,t:e.t,ops:e.ops,all:e.all,nul:e.nul,pre:e.pre,v:e.v}))}
-  catch(x){/* sin sitio para la anotación: se intenta sobre el historial, que solo crece en lo cambiado */
-    if(!LISTO[k])return fallo(k);
-    try{if(nul)localStorage.removeItem(k);var r=suma(m,D.concat([e]));localStorage.setItem(k,texto(r,Math.max(m.n||0,NV[k]||0,NR[k]||0)+1,m.bd))}catch(y){return fallo(k)}}
-  delete FALTA[k];if(SUST){SUST='';G[k]=e.g}BP[k]=P;VISTO[k]=null;absorbe(k);
+  catch(x){/* Sin sitio para la anotación (por ejemplo, al borrar para hacer sitio): se escribe sobre el historial, con el mismo número y la anotación dentro (d).
+      Si entre tanto otra escritura estaba a medias, así se sabe qué le falta. Un historial entero sustituye a cualquiera: su número salta por delante. */
+    if(!LISTO[k]||!e.all&&m.n===undefined)return fallo(k);
+    try{if(nul)localStorage.removeItem(k);var r=suma(m,D.concat([e])),de=e.all?[]:m.d.concat([{q:e.q,w:e.w,g:e.g,t:e.t,v:e.v,ops:e.ops.map(function(o){return o[3]?o:[o[0],o[1],'#'+hsh(o[2]),'']})}]);
+      localStorage.setItem(k,texto(r,e.all?Math.max(m.n||0,NV[k]||0,NR[k]||0)+1000:m.n,m.bd,D,de))}catch(y){return fallo(k)}}
+  delete FALTA[k];if(nul)BASE[k]=null;if(SUST){SUST='';G[k]=e.g}BP[k]=P;VISTO[k]=null;absorbe(k);
   var no=VISTO[k]&&VISTO[k].no&&VISTO[k].no[e.q];
   if(no&&no.length)setTimeout(function(){render();toast('Ese registro cambió o se eliminó en otra ventana. Revísalo: tu último cambio no se ha aplicado.')},0);
   apunta(e);turno(k);return true}
-/* ap: último número aplicado de cada ventana, de la más antigua a la más reciente. */
-function texto(r,n,bd){var a=Object.keys(r.ap),pm=r.pm||0,ap={};a.slice(0,-60).forEach(function(w){pm=Math.max(pm,r.ap[w])});a.slice(-60).forEach(function(w){ap[w]=r.ap[w]});
-  return JS(Object.assign({},r.o,{_:{n:n,g:r.g,ap:ap,sq:r.sq,pm:pm,bd:bd}}))}
+/* ap: último número aplicado de cada ventana, de la más antigua a la más reciente. Solo se olvida una ventana antigua si no le queda ninguna anotación (D). */
+function texto(r,n,bd,D,d){var a=Object.keys(r.ap),ap={},vive={};D.forEach(function(d){vive[d.w]=1});a.forEach(function(w,i){if(i>=a.length-VENTANAS||vive[w])ap[w]=r.ap[w]});
+  return JS(Object.assign({},r.o,{_:{n:n,g:r.g,ap:ap,sq:r.sq,bd:bd,d:d&&d.length?d:undefined,inc:r.inc&&!LIMPIO?1:undefined}}))}
 /* Orden de aplicación. L: anotaciones que solo están en IndexedDB (se perdieron de localStorage al morir el navegador).
-   Lo escrito al volver a abrir, antes de consultar esa copia (pre), va detrás de ellas aunque su número sea menor,
-   salvo que la anotación perdida ya la tuviera en cuenta (v). */
-function ordena(D,L){var f=function(a,b){return a.t-b.t||(a.w<b.w?-1:1)},R=D.slice().sort(f),desde=0;
-  L.sort(f).forEach(function(x){var v=x.v||[],p=desde;
-    R.forEach(function(y,i){if(i>=p&&!y.rec&&(v.indexOf(y.q)>=0||!y.pre&&f(y,x)<0))p=i+1});
-    x.rec=1;R.splice(p,0,x);desde=p+1});
+   Manda, por este orden: lo que cada anotación tuvo en cuenta (v); el número que da IndexedDB al confirmarla (s), igual para todas las ventanas
+   y ajeno al reloj; y si aún no está confirmada, que lo escrito al abrir sin haber consultado la copia (pre) va detrás de lo recuperado. */
+function ordena(D,L){var f=function(a,b){return a.t-b.t||(a.w<b.w?-1:1)},ve=function(a,b){return(a.v||[]).indexOf(b.q)>=0},
+    antes=function(y,x){return ve(x,y)||!ve(y,x)&&(y.s&&x.s?y.s<x.s:!y.pre&&f(y,x)<0)},R=D.slice().sort(f),Q=L.slice().sort(function(a,b){return a.s&&b.s?a.s-b.s:f(a,b)}),O=[],desde=0;
+  while(Q.length){var i=0;for(;i<Q.length-1;i++)if(!Q.some(function(b){return b!==Q[i]&&ve(Q[i],b)}))break;O.push(Q.splice(i,1)[0])}
+  O.forEach(function(x){var p=desde;R.forEach(function(y,i){if(i>=p&&O.indexOf(y)<0&&antes(y,x))p=i+1});R.splice(p,0,x);desde=p+1});
   return R}
 /* Con el turno concedido: qué hay que escribir. rec = copia de IndexedDB. */
 function consolida(k,rec,J){
@@ -1759,24 +1774,27 @@ function consolida(k,rec,J){
   if(atras&&m.n!==undefined&&(m.g||'')!==(rec.g||'')&&(TUR[k+'i']=(TUR[k+'i']||0)+1)<4)return{espera:1};
   TUR[k+'i']=0;
   /* Anotaciones que solo quedaron en IndexedDB porque la aplicación murió. Las de otro historial se descartan. */
+  D.forEach(function(d){(J||[]).forEach(function(e){if(e.q===d.q)d.s=e.s})});
   D=ordena(D,(J||[]).filter(function(e){return e.own===yo&&!D.some(function(d){return d.q===e.q})}));
   var src=m;if(usa){src=interpreta(rec.txt);if(src.bad){usa=false;src=m}}
   var bd=J?1:m.bd;LISTO[k]=true;
   if(src.bad&&!D.length)return null;
-  if(m.n===undefined&&rec&&!usa&&rec.own===yo)src=Object.assign({},m,{ap:Object.assign({},rec.ap,m.ap),sq:Math.max(m.sq,mayor(rec)),pm:Math.max(m.pm,rec.pm||0)});
+  if(m.n===undefined&&rec&&!usa&&rec.own===yo)src=Object.assign({},m,{ap:Object.assign({},rec.ap,m.ap),sq:Math.max(m.sq,mayor(rec))});
   var r=suma(src,D),n=Math.max(m.n||0,rec&&rec.n||0),qs=D.map(function(d){return d.q}).concat(qj);NR[k]=n;
-  if(!r.ks&&!usa){if(m.n===undefined||rec&&rec.n>=m.n&&!atras)return qs.length?{qs:qs}:null;if(!atras)return{rec:{n:m.n,g:m.g,ap:m.ap,sq:m.sq,pm:m.pm,own:yo,txt:m.raw,h0:rec&&rec.h0},qs:qs}}
+  if(!r.ks&&!usa&&!m.d.length&&!(m.inc&&LIMPIO&&m.raw)){if(m.n===undefined||rec&&rec.n>=m.n&&!atras)return qs.length?{qs:qs}:null;if(!atras)return{rec:{n:m.n,g:m.g,ap:m.ap,sq:m.sq,own:yo,txt:m.raw,h0:rec&&rec.h0},qs:qs}}
   if(src.bad)r.sq=Math.max(r.sq,T0);
-  var t=texto(r,n+1,bd),x=JSON.parse(t)._;NR[k]=n+1;
-  return{n:n+1,txt:t,qs:qs,rec:{n:n+1,g:r.g,ap:x.ap,sq:x.sq,pm:x.pm,own:yo,txt:r.nul?null:t,h0:m.n===undefined&&m.raw?hsh(m.raw):rec&&rec.h0}}}
+  var t=texto(r,n+1,bd,D),x=JSON.parse(t)._;NR[k]=n+1;
+  return{n:n+1,txt:t,qs:qs,rec:{n:n+1,g:r.g,ap:x.ap,sq:x.sq,own:yo,txt:r.nul?null:t,h0:m.n===undefined&&m.raw?hsh(m.raw):rec&&rec.h0}}}
 function escribe(k,x,disco){
   if(x.espera){setTimeout(function(){turno(k)},300);return}
-  /* Si el historial no cabe, no se pierde nada: las anotaciones siguen en su sitio y se vuelve a intentar con el próximo guardado. */
-  if(x.txt&&!((lectura(k).n||0)>=x.n)){try{localStorage.setItem(k,x.txt)}catch(e){return}LOADFAIL=false;if(k===KEY)ROTO=false}
+  /* Mientras se escribía la copia, otra ventana anotó algo dentro del historial: no se pisa, se incorpora. */
+  if(x.txt&&lectura(k).d.some(function(d){return!aplicada(d,x.rec.ap)})){turno(k);return}
+  /* Si el historial no cabe, se sigue trabajando con el más avanzado. Si lo de localStorage por sí solo no bastaría para reconstruirlo, se avisa y se reintenta. */
+  if(x.txt&&!((lectura(k).n||0)>=x.n)){try{localStorage.setItem(k,x.txt)}catch(e){var b=BASE[k]=interpreta(x.txt);if(cambios(suma(lectura(k),diario(k)).p,b.p).length)fallo('r:'+k);alDia();return}LOADFAIL=false}
   if(disco||navigator.locks&&navigator.locks.request){x.qs.forEach(function(q){localStorage.removeItem(q)});alDia();return}
   /* Navegador sin turnos: antes de retirar una anotación se comprueba que nadie ha pisado el historial entre tanto. */
-  setTimeout(function(){var m=lectura(k),D=diario(k);D.forEach(function(d){if(d.mal||aplicada(d,m.ap,m.pm))localStorage.removeItem(d.q)});alDia();
-    if(D.some(function(d){return!d.mal&&!aplicada(d,m.ap,m.pm)}))setTimeout(function(){turno(k)},Math.random()*300)},400)}
+  setTimeout(function(){var m=lectura(k),D=diario(k);D.forEach(function(d){if(d.mal||aplicada(d,m.ap))localStorage.removeItem(d.q)});alDia();
+    if(D.some(function(d){return!d.mal&&!aplicada(d,m.ap)}))setTimeout(function(){turno(k)},Math.random()*300)},400)}
 /* Confirmación: cada anotación se escribe en IndexedDB en el acto y se espera a que el navegador diga que está en disco. */
 var PEND={},DUDA=false,AVISO=null;
 function pendiente(){return Object.keys(PEND).length>0}
@@ -1785,7 +1803,7 @@ function espera(q){if(PEND[q])clearTimeout(PEND[q]);PEND[q]=setTimeout(function(
 function apunta(e){if(e.nul)return;/* cerrar sesión borrando no deja copia */
   espera(e.q);function mal(){confirma(e.q,true)}
   try{var x=JSON.parse(JS({w:e.w,g:e.g,t:e.t,ops:e.ops,all:e.all,pre:e.pre,v:e.v}));x.q=e.q;x.own=dueno();
-    abreBD().then(function(d){var t=d.transaction('j','readwrite',{durability:'strict'});t.objectStore('j').put(x,e.q);t.oncomplete=function(){confirma(e.q)};t.onerror=t.onabort=mal}).catch(function(){BD=null;mal()})}catch(y){mal()}}
+    abreBD().then(function(d){var t=d.transaction(['d','j'],'readwrite',{durability:'strict'}),c=t.objectStore('d'),g=c.get('~s');g.onsuccess=function(){x.s=(g.result||0)+1;c.put(x.s,'~s');t.objectStore('j').put(x,e.q)};t.oncomplete=function(){confirma(e.q)};t.onerror=t.onabort=mal}).catch(function(){BD=null;mal()})}catch(y){mal()}}
 /* Turno único entre ventanas: Web Locks si existe y, además, una transacción de IndexedDB. Si algo no responde en 4 s, se sigue sin la copia. */
 var BD=null;
 function abreBD(){return BD||(BD=new Promise(function(res,rej){var r=indexedDB.open('ads360-respaldo',1);r.onupgradeneeded=function(){r.result.createObjectStore('d');r.result.createObjectStore('j')};
@@ -1801,12 +1819,12 @@ function conTurno(k,fn,fin){
   try{if(navigator.locks&&navigator.locks.request)return navigator.locks.request('ads360:'+k,paso).catch(paso)}catch(e){}
   return paso()}
 var PREP=function(){},PREPARADO=new Promise(function(ok){PREP=ok});
-function turno(k){if(!canStore){PREP();return}if(TUR[k]){TUR[k]=2;return}TUR[k]=1;var f=function(){var otra=TUR[k]===2;TUR[k]=0;LISTO[k]=true;if(k===KEY)PREP();if(otra)turno(k)};
+function turno(k){if(!canStore){PREP();return}if(TUR[k]){TUR[k]=2;return}TUR[k]=1;var f=function(){var otra=TUR[k]===2;TUR[k]=0;LISTO[k]=true;if(k===KEY)PREP();if(FALTA['r:'+k]){if(BASE[k]&&base(k)===BASE[k])rearma();else{delete FALTA['r:'+k];resuelto()}}if(otra)turno(k)};
   conTurno(k,function(rec,J){return consolida(k,rec,J)},function(x,disco){escribe(k,x,disco)}).then(f,f)}
 function carga(k){if(!canStore){BP[k]=plano(emptyData());return emptyData()}
   try{var m=lectura(k),e=suma(m,diario(k));BP[k]=e.p;G[k]=e.g;NV[k]=m.n;VISTO[k]={m:m,ks:e.ks,no:{}};
-    if(m.bad){LOADFAIL=true;if(k===KEY)ROTO=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',m.raw)}catch(x){}}
-    return JSON.parse(JS(e.o))}catch(x){if(k===KEY)ROTO=true;BP[k]=plano(emptyData());return emptyData()}}
+    if(m.bad){LOADFAIL=true;try{if(!localStorage.getItem(k+'-rescate'))localStorage.setItem(k+'-rescate',m.raw)}catch(x){}}
+    return JSON.parse(JS(e.o))}catch(x){BP[k]=plano(emptyData());return emptyData()}}
 /* Con un formulario abierto no se toca nada: se incorpora al guardarlo o al cerrarlo. */
 function alDia(){if(!canStore||ocupado())return;var a=absorbe(KEY),b=absorbe(SIMKEY);if(a||b)render()}
 function ocupado(){return!!document.querySelector('.sheet.on')}
@@ -1843,8 +1861,8 @@ function turnoCfg(){if(TUR.c){TUR.c=2;return}TUR.c=1;var bien=false,f=function()
     if(rec&&rec.txt&&rec.own===dueno()&&rec.txt!==d.t&&(!d.o||(n===undefined?rec.h0===hsh(d.t):(!CFGL&&d.t===CFGT&&CFG0!==undefined?CFG0:n)<rec.n)))return{txt:rec.txt};
     if(n===undefined||rec&&rec.txt===d.t&&rec.own===dueno()){bien=!!rec;return null}
     return{rec:{n:n,txt:d.t,own:dueno(),h0:CFGH||rec&&rec.h0}}},
-   function(x,disco){bien=disco;if(!x.txt)return;try{localStorage.setItem(CFGKEY,x.txt);/* lo que se tocó antes de recuperar la copia va encima de ella */var mio={};Object.keys(CFGN).forEach(function(k){mio[k]=CFG[k]});
-     leeCfg(JSON.parse(x.txt));CFGT=x.txt;CFGB=JS(CFG);CFGL=true;if(Object.keys(mio).length){Object.assign(CFG,mio);saveCfg()}normName();render()}catch(e){}}).then(f,f)}
+   function(x,disco){bien=disco;if(!x.txt)return;var cabe=true;try{localStorage.setItem(CFGKEY,x.txt)}catch(e){cabe=false}try{/* lo que se tocó antes de recuperar la copia va encima de ella */var mio={};Object.keys(CFGN).forEach(function(k){mio[k]=CFG[k]});
+     leeCfg(JSON.parse(x.txt));if(cabe){CFGT=x.txt;CFGB=JS(CFG)}CFGL=true;if(!cabe){Object.assign(CFG,mio);fallo('c')}else if(Object.keys(mio).length){Object.assign(CFG,mio);saveCfg()}normName();render()}catch(e){}}).then(f,f)}
 function saveAc(){if(!canStore)return;try{localStorage.setItem(ACKEY,JSON.stringify(AC));delete FALTA.a}catch(e){fallo('a')}}
 var persisted=null;
 if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){persisted=p},function(){})}
@@ -3109,12 +3127,12 @@ function restore(t){var k=MODE==='sim'?SIMKEY:KEY,o=lim(JSON.parse(t))||emptyDat
   if(SUST||!TRAS){if(MODE==='sim')SIM=o;else REAL=o;S=o;save();render();return}
   var c=lim(S),e={o:c,p:plano(c)},PT=plano(c),no=aplica(e,cambios(TRAS,plano(o)));pon(S,PT,e);save();render();if(no.length)toast('Ese registro ha cambiado después. No se ha deshecho para no perder lo último.')}
 window.ADS360_core={vigente:vigente,ocupado:ocupado,/* Solo se compara con la nube un historial leído y guardado de verdad. Si no, lo que falta aquí parecería un borrado. */
-  alDia:function(){if(!canStore||ROTO||!LISTO[KEY]||!vigente())return false;absorbe(KEY);return!RETRASO[KEY]&&!hayFalta()},listo:PREPARADO,falta:hayFalta,roto:function(){return ROTO},sano:function(){ROTO=false},getReal:function(){return REAL},
+  alDia:function(){if(!canStore||roto()||!LISTO[KEY]||!vigente())return false;absorbe(KEY);return!RETRASO[KEY]&&!hayFalta()},listo:PREPARADO,falta:hayFalta,roto:roto,sano:function(){LIMPIO=true;turno(KEY)},pendiente:pendiente,getReal:function(){return REAL},
   setReal:function(d){if(!vigente())return false;var c=clean(d);if(!c)return false;delete c.bad;delete c.dup;pon(REAL,plano(lim(REAL)),{o:c,p:plano(c)});var bien;try{bien=guarda(KEY)}catch(e){bien=fallo(KEY)}if(bien)try{if(window.ADS360_onSave)window.ADS360_onSave()}catch(e){}render();return bien},
   getCfg:function(){return CFG},
   setCfg:function(o){if(!vigente())return false;Object.keys(o||{}).forEach(function(k){if(k!=='pinHash'&&Object.prototype.hasOwnProperty.call(CFG,k))CFG[k]=o[k]});normName();var bien=saveCfg();render();return bien},
   activeJ:function(){return REAL.jor.some(function(J){return J.active&&!J.ed})},
-  reset:function(){if(!nuevaRevision(true))return false;tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=CFG.lab=null;var bien;try{bien=guarda(KEY,1)}catch(e){bien=fallo(KEY)}saveCfg();ROTO=false;render();return bien?true:null/* null: el historial ya es otro, pero falta guardarlo */},
+  reset:function(){if(!nuevaRevision(true))return false;tcClear(true);bcClose();bcFilter='';REAL=emptyData();if(MODE!=='sim')S=REAL;CFG.mplan={};CFG.tcRef=CFG.tcPay=CFG.lab=null;var bien;try{bien=guarda(KEY,1)}catch(e){bien=fallo(KEY)}saveCfg();render();return bien?true:null/* null: el historial ya es otro, pero falta guardarlo */},
   confirm:function(txt,title,fn){confirmDlg(title,txt,title,fn)},toast:function(m){toast(m)},go:function(t){go(t)},mode:function(){return MODE}};
 var cFn=null;
 function confirmDlg(title,txt,ok,fn){$('tC').textContent=title;$('cTxt').textContent=txt;$('cOk').textContent=ok;cFn=fn;openS('sC')}
@@ -3619,8 +3637,8 @@ function cfgRestore(c){if(!c||typeof c!=='object')return false;Object.keys(c).fo
 $('bExp').onclick=function(){if(download('ADS360_copia_'+(MODE==='sim'?'simulador_':'')+todayK()+'.json',backupText(),'application/json')){$('eBak').textContent='';toast('Copia exportada'+(AB?' en Descargas.':'. Búscala en Descargas.'))}else $('eBak').textContent='No se pudo descargar. Usa «Copiar o pegar la copia como texto».'};
 $('bImp').onclick=function(){$('fImp').value='';$('fImp').click()};
 $('fImp').onchange=function(){var f=$('fImp').files[0];if(!f)return;if(f.size>20*1024*1024){$('eBak').textContent='El archivo es demasiado grande para ser una copia de ADS 360.';return}var rd=new FileReader();rd.onload=function(){doImport(String(rd.result))};rd.onerror=function(){$('eBak').textContent='No se pudo leer el archivo.'};rd.readAsText(f)};
-function sustituye(c,old){var pon=function(x){if(MODE==='sim')SIM=x;else REAL=x;S=x};pon(c);if(save())return true;
-  SUST='';delete FALTA[MODE==='sim'?SIMKEY:KEY];pon(JSON.parse(old));render();return false}
+function sustituye(c,old){var kk=MODE==='sim'?SIMKEY:KEY,previo=FALTA[kk],pon=function(x){if(MODE==='sim')SIM=x;else REAL=x;S=x};pon(c);if(save())return true;
+  SUST='';/* si ya había algo sin guardar, sigue pendiente */if(!previo)delete FALTA[kk];pon(JSON.parse(old));render();return false}
 function doImport(txt){if(!vigente())return;absorbe(MODE==='sim'?SIMKEY:KEY);var rev=revisionActual(),o;try{o=JSON.parse(txt)}catch(e){$('eBak').textContent='El archivo no es un JSON válido.';return}
   var c=clean(o);if(!c){$('eBak').textContent='Esta copia no tiene el formato de ADS 360.';return}
   var ns=c.jor.reduce(function(s,j){return s+j.seg.length},0),ds=c.jor.map(function(j){return j.sd}).sort();
@@ -5105,7 +5123,9 @@ function sync(manual){if(!core.vigente())return Promise.resolve();if(!C.ok){stat
   status('sync');
   /* Una sola ventana sincroniza cada vez y parte de lo último que guardó cualquiera de ellas. */
   function ciclo(){return core.listo.then(function(){busy=null;adopta();busy=yo;if(!A)throw Err('Sin sesión','nosession');if(core.falta())throw Err('Sin sitio','sitio');
-    /* historial local ilegible: se vuelve a descargar todo, sin comparar */if(core.roto()&&ST.uid===A.user.id){blankST(ST.uid,ST.email);core.sano()}
+    /* historial local ilegible: se vuelve a descargar todo, sin comparar */if(core.roto()&&ST.uid===A.user.id){
+      if(Object.keys(ST.shadow||{}).some(function(k){return k!=='cfg'&&Object.keys(ST.shadow[k]).some(function(q){return ST.shadow[k][q][0]!=='-'})})){blankST(ST.uid,ST.email);if((lsj(KSTATE)||{}).init!==false)throw Err('Sin sitio','sitio')}
+      core.sano()}
     return ST.init?Promise.resolve().then(function(){detect();return push()}).then(pull).then(function(){detect();return push()}).then(function(){ST.last=now();saveST()}):firstSync()})}
   var yo=true;busy=yo;yo=(navigator.locks&&navigator.locks.request?navigator.locks.request('ads360-sync',ciclo):Promise.resolve().then(ciclo))
     .then(function(){busy=null;status('ok');useMetaName();renderUI();if(again){again=false;return sync()}},function(e){busy=null;
@@ -5324,7 +5344,7 @@ var isAndroidApp=!!window.AndroidBridge,canSW='serviceWorker' in navigator&&wind
 var deferred=null,reg=null,refreshing=false;
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function toastP(m){var t=$('tMsg'),b=$('toast');if(t&&b){t.textContent=m;var u=$('tUndo');if(u)u.hidden=true;b.classList.add('on');setTimeout(function(){b.classList.remove('on')},4000)}}
+function toastP(m){ADS360_core.toast(m)}
 function goMenu(m){var a=document.querySelector('[data-tab=mas]');if(a)a.click();var b=document.querySelector('[data-menu='+m+']');if(b)b.click()}
 /* -- pantalla de bienvenida (splash) -- */
 var sp=$('splash'),t0=Date.now(),seen=false;try{seen=sessionStorage.getItem('ads360-splash')==='1';sessionStorage.setItem('ads360-splash','1')}catch(e){}
@@ -5359,6 +5379,9 @@ function watch(r){reg=r;if(r.waiting&&navigator.serviceWorker.controller){swRead
 var NEW=null,swReady=false,snoozed=0;
 function cmpV(a,b){a=String(a||'0').split('.');b=String(b||'0').split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i]||0,10),y=parseInt(b[i]||0,10);if(x!==y)return x>y?1:-1}return 0}
 function lang(){try{return(window.ADS360_i18n&&ADS360_i18n.lang())||'es'}catch(e){return'es'}}
+/* Nunca se recarga sola con algo a medio guardar. */
+function quieta(){try{return onJob()||ADS360_core.falta()||ADS360_core.pendiente()}catch(e){return onJob()}}
+function recarga(){if(refreshing)return;if(quieta()){setTimeout(recarga,1500);return}refreshing=true;location.reload()}
 function onJob(){try{return!!(window.ADS360_core&&ADS360_core.activeJ())}catch(e){return false}}
 function checkVersion(manual){if(!navigator.onLine||location.protocol==='file:')return Promise.resolve(null);
   return fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
@@ -5374,13 +5397,14 @@ function openNews(v,after){v=v||NEW;if(!v)return;$('updDlgT').textContent=after?
   $('updDlgL').innerHTML=notesFor(v).map(function(t){return'<li>'+String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</li>'}).join('');
   $('updDlgGo').hidden=!!after||onJob();$('updDlgH').textContent=after?'':onJob()?'Tienes una jornada en curso: podrás actualizar cuando la termines.':'La aplicación se recargará en unos segundos. No perderás registros ni la sesión.';
   $('updDlg').hidden=false}
-function applyUpd(){var go=function(){$('updBar').hidden=true;$('updDlg').hidden=true;updAsked=true;toastP('Actualizando…');
+function applyUpd(){if(ADS360_core.falta()){$('updDlg').hidden=true;toastP('Hay cambios sin guardar. Libera espacio antes de actualizar.');return}
+  var go=function(){$('updBar').hidden=true;$('updDlg').hidden=true;updAsked=true;toastP('Actualizando…');
     try{if(window.ADS360_sync)ADS360_sync.sync()}catch(e){}
-    if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){if(!refreshing&&!onJob())location.reload()},4000);return}
-    if(reg){reg.update().then(function(){var w=reg.waiting||reg.installing;if(!w){location.reload();return}
+    if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){recarga()},4000);return}
+    if(reg){reg.update().then(function(){var w=reg.waiting||reg.installing;if(!w){recarga();return}
       if(w.state==='installed'){w.postMessage({type:'SKIP_WAITING'});return}
-      w.addEventListener('statechange',function(){if(w.state==='installed')w.postMessage({type:'SKIP_WAITING'})})}).catch(function(){location.reload()});setTimeout(function(){if(!refreshing&&!onJob())location.reload()},15000);return}
-    location.reload()};
+      w.addEventListener('statechange',function(){if(w.state==='installed')w.postMessage({type:'SKIP_WAITING'})})}).catch(recarga);setTimeout(function(){recarga()},15000);return}
+    recarga()};
   /* Con una jornada activa nunca se recarga ni se aplica la actualización: queda pendiente hasta que la termines. */
   if(onJob()){$('updDlg').hidden=true;toastP('Tienes una jornada en curso: la actualización se aplicará cuando la termines. Tus registros están guardados.');return}
   go()}
@@ -5397,7 +5421,7 @@ setInterval(function(){if(document.visibilityState==='visible')checkVersion()},3
 $('pwaUpd').onclick=function(){if(location.protocol==='file:'){toastP('Las actualizaciones automáticas solo funcionan en la versión publicada con https.');return}
   if(!navigator.onLine){toastP('Sin conexión: inténtalo cuando tengas internet.');return}
   toastP('Buscando actualizaciones…');checkVersion(true).then(function(v){if(NEW){showUpd(true);openNews()}else if(reg)reg.update().then(function(){setTimeout(function(){if(reg.waiting){swReady=true;showUpd(true)}else toastP('Tienes la última versión ('+VER+').')},1500)}).catch(function(){toastP('Tienes la versión '+VER+'.')});else toastP(v?'Tienes la última versión ('+VER+').':'No se pudo comprobar. Inténtalo más tarde.')})};
-var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(refreshing||!updAsked||onJob())return;refreshing=true;location.reload()});
+var updAsked=false;if(canSW){navigator.serviceWorker.addEventListener('controllerchange',function(){if(updAsked&&!onJob())recarga()});
   addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js',{scope:'./'}).then(watch).catch(function(){card()})});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&navigator.onLine){if(reg)reg.update().catch(function(){});checkVersion()}})}
 /* -- notificaciones -- */

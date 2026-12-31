@@ -239,7 +239,8 @@ let b;
         await control.goto(APP + 'version.json');
         await p.close();
         const pm = await control.evaluate(async (k) => {
-          const previo = JSON.parse(localStorage[k])._.pm;
+          // Antes se leía _.pm. Ese campo era la causa del defecto 3 y ya no existe: se comprueba el recorte.
+          const previo = Object.keys(JSON.parse(localStorage[k])._.ap).length;
           localStorage.removeItem(k);
           await new Promise((ok) =>
             navigator.locks.request(
@@ -253,7 +254,7 @@ let b;
           );
           return previo;
         }, K);
-        assert.equal(pm, n === 60 ? 1 : 0);
+        assert.equal(pm, 60); // 59 + 1 sin recorte; 60 + 1 recortadas a 60
         await c.clock.setFixedTime(new Date('2026-12-29T12:00Z'));
         const q = await c.newPage();
         await q.goto(APP);
